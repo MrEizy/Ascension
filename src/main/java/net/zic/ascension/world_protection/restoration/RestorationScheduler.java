@@ -8,7 +8,7 @@ import net.zic.ascension.world_protection.snapshot.SnapshotStore;
 import org.slf4j.Logger;
 
 public final class RestorationScheduler {
-    public static final int UPDATE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
+    private static final int UPDATE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final long RETRY_DELAY_TICKS = 20L;
     private static final long ERROR_RETRY_DELAY_TICKS = 200L;
