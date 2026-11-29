@@ -1,7 +1,7 @@
 {
   "type": "ascension:active",
   "name": {
-    "text": "WPE AOE Test"
+    "text": "WPE AOE Test 1"
   },
   "description": {
     "text": "Temporary Creative-mode test skill. Removes terrain around the caster and restores it after a delay."
@@ -20,8 +20,7 @@
   "actions": [
     {
       "type": "ascension:wpe_aoe_test",
-      "radius": 32,
-      "restoration_delay_ticks": 200
+      "radius": 8
     }
   ]
 }
