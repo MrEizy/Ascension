@@ -91,7 +91,7 @@ public record WorldProtectionAoeTestAction(int radius, int restorationDelayTicks
         }).iterator();
 
         player.sendSystemMessage(Component.literal("WPE AOE Test: radius " + radius
-                + ", center " + center.toShortString() + ", restoration delay " + restorationDelayTicks + " ticks."));
+                + ", center " + center.toShortString() + ", effective restoration delay " + WorldProtectionAPI.effectiveRestorationDelayTicks(restorationDelayTicks) + " ticks."));
 
         jobs.addLast(new DestructionJob(context.level(), player.getUUID(), context.skill(), positions.iterator(),
                 restorationDelayTicks));
@@ -144,6 +144,7 @@ public record WorldProtectionAoeTestAction(int radius, int restorationDelayTicks
                         + " | extended=" + count(Status.EXTENDED)
                         + " | unchanged=" + count(Status.UNCHANGED)
                         + " | protected=" + count(Status.PROTECTED)
+                        + " | disabled=" + count(Status.DISABLED)
                         + " | unavailable=" + count(Status.UNAVAILABLE)
                         + " | conflicts=" + count(Status.CONFLICT)
                         + " | capacityRejected=" + count(Status.CAPACITY_REJECTED)

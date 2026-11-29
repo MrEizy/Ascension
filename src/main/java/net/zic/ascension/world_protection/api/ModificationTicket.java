@@ -2,7 +2,7 @@ package net.zic.ascension.world_protection.api;
 
 public interface ModificationTicket extends AutoCloseable {
     enum Status {
-        READY, MODIFIED, EXTENDED, UNCHANGED, PROTECTED, UNAVAILABLE, CONFLICT, CAPACITY_REJECTED, FAILED, CANCELLED
+        READY, DISABLED, MODIFIED, EXTENDED, UNCHANGED, PROTECTED, UNAVAILABLE, CONFLICT, CAPACITY_REJECTED, FAILED, CANCELLED
     }
 
     Status status();

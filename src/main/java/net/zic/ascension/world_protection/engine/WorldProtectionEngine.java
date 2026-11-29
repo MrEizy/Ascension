@@ -8,6 +8,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
 import net.zic.ascension.world_protection.api.ModificationTicket;
 import net.zic.ascension.world_protection.api.ModificationTicket.Status;
+import net.zic.ascension.world_protection.config.WorldProtectionConfig;
+import net.zic.ascension.world_protection.protection.ProtectionRules;
 import net.zic.ascension.world_protection.restoration.RestorationScheduler;
 import net.zic.ascension.world_protection.snapshot.BlockSnapshot;
 import net.zic.ascension.world_protection.snapshot.SnapshotStore;
@@ -20,8 +22,6 @@ import java.util.Objects;
 
 public final class WorldProtectionEngine {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int RESTORATIONS_PER_TICK = 128;
-    private static final int MAX_PENDING_SNAPSHOTS = 100_000;
     private static final Map<MinecraftServer, WorldProtectionEngine> ENGINES = new IdentityHashMap<>();
 
     private final SnapshotStore snapshots = new SnapshotStore();
@@ -38,11 +38,12 @@ public final class WorldProtectionEngine {
         Objects.requireNonNull(source, "source");
         Objects.requireNonNull(position, "position");
         Objects.requireNonNull(expectedState, "expectedState");
-        if (delayTicks < 1 || delayTicks > Integer.MAX_VALUE) {
-            throw new IllegalArgumentException("Restoration delay must be between 1 and Integer.MAX_VALUE ticks");
+        long effectiveDelay = WorldProtectionConfig.effectiveDelay(delayTicks);
+        if (!WorldProtectionConfig.ENABLED.get()) {
+            return RejectedTicket.DISABLED;
         }
         return ENGINES.computeIfAbsent(server, ignored -> new WorldProtectionEngine())
-                .begin(level, source, position, expectedState, delayTicks);
+                .begin(level, source, position, expectedState, effectiveDelay);
     }
 
     public static boolean isPending(ServerLevel level, BlockPos position) {
@@ -50,12 +51,23 @@ public final class WorldProtectionEngine {
         return engine != null && engine.snapshots.get(level, position) != null;
     }
 
+    public static boolean isTracked(ServerLevel level, BlockPos position) {
+        WorldProtectionEngine engine = ENGINES.get(requireServerThread(level));
+        return engine != null && (engine.active.containsKey(new PositionKey(level, position.asLong()))
+                || engine.snapshots.get(level, position) != null);
+    }
+
+    public static boolean hasTrackedPositions(MinecraftServer server) {
+        WorldProtectionEngine engine = ENGINES.get(server);
+        return engine != null && (!engine.active.isEmpty() || engine.snapshots.size() != 0);
+    }
+
     public static void tick(MinecraftServer server) {
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
             engine.tick++;
             engine.finishOpenTickets();
-            RestorationScheduler.tick(engine.snapshots, engine.tick, RESTORATIONS_PER_TICK);
+            RestorationScheduler.tick(engine.snapshots, engine.tick, WorldProtectionConfig.RESTORATION_ATTEMPTS_PER_TICK.get());
         }
     }
 
@@ -63,7 +75,7 @@ public final class WorldProtectionEngine {
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
             if (engine.snapshots.size() > 0 || !engine.active.isEmpty()) {
-                LOGGER.warn("Discarding {} unrestored snapshots and {} open tickets on server stop; Phase 1 has no persistence",
+                LOGGER.warn("Discarding {} unrestored snapshots and {} open tickets on server stop; persistence is not implemented",
                         engine.snapshots.size(), engine.active.size());
             }
             for (ActiveTicket ticket : engine.active.values()) {
@@ -89,18 +101,21 @@ public final class WorldProtectionEngine {
         if (previous != null && !current.equals(previous.temporaryState())) {
             return RejectedTicket.CONFLICT;
         }
-        if (isProtected(level, position, current) || isProtected(level, position, expectedState)
-                || level.getBlockEntity(position) != null) {
-            return RejectedTicket.PROTECTED;
-        }
         if (previous == null && current.equals(expectedState)) {
             return RejectedTicket.UNCHANGED;
         }
-        if (previous == null && snapshots.size() + reservedSnapshots >= MAX_PENDING_SNAPSHOTS) {
+        BlockState original = previous == null ? current : previous.originalState();
+        if (!ProtectionRules.allows(level, position, original, current, expectedState)) {
+            return RejectedTicket.PROTECTED;
+        }
+        if (previous == null && snapshots.size() + reservedSnapshots >= WorldProtectionConfig.MAX_PENDING_SNAPSHOTS.get()) {
             return RejectedTicket.CAPACITY_REJECTED;
         }
+        long deadline = previous == null ? tick + delayTicks
+                : WorldProtectionConfig.EXTEND_ON_REPEATED_DAMAGE.get()
+                ? Math.max(tick + delayTicks, previous.restoreAt()) : previous.restoreAt();
         ActiveTicket ticket = new ActiveTicket(key, source, position.immutable(), current, expectedState, previous,
-                tick + delayTicks);
+                deadline);
         active.put(key, ticket);
         if (previous == null) {
             reservedSnapshots++;
@@ -128,15 +143,11 @@ public final class WorldProtectionEngine {
         return server;
     }
 
-    private static boolean isProtected(ServerLevel level, BlockPos position, BlockState state) {
-        return state.hasBlockEntity() || !state.getFluidState().isEmpty()
-                || state.getDestroySpeed(level, position) < 0.0F;
-    }
-
     private record PositionKey(ServerLevel level, long position) {
     }
 
     private enum RejectedTicket implements ModificationTicket {
+        DISABLED(Status.DISABLED),
         UNAVAILABLE(Status.UNAVAILABLE),
         CONFLICT(Status.CONFLICT),
         PROTECTED(Status.PROTECTED),
@@ -225,7 +236,7 @@ public final class WorldProtectionEngine {
                 return Status.UNAVAILABLE;
             }
             BlockState actual = level.getBlockState(position);
-            long deadline = previous == null ? restoreAt : Math.max(restoreAt, previous.restoreAt());
+            long deadline = restoreAt;
             if (actual.equals(before)) {
                 if (!committed) {
                     return Status.CANCELLED;
