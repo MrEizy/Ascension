@@ -32,6 +32,8 @@
 * Elemental and Weapon Dao comprehension now increases respective damage
 * Rebalanced Strength, Vitality, Agility and Spirit attribute contributions
 * Overhauled health, Qi and stamina regeneration to better accommodate higher cultivation realms
+* Uncapped weapon cultivation progress gain per hit (still capped naturally by health of damaged entity)
+* Changed path progress bar display tooltip in GUI to be clearer at lower percentages
 
 
 ### Fixes
