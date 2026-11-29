@@ -6,16 +6,13 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public record BlockSnapshot(
         ServerLevel level,
-        BlockPos position,
+        long packedPosition,
         BlockState originalState,
         BlockState temporaryState,
-        long restoreAt
+        long restoreAt,
+        long sequence
 ) {
-    public BlockSnapshot {
-        position = position.immutable();
-    }
-
-    public BlockSnapshot reschedule(long restoreAt) {
-        return new BlockSnapshot(level, position, originalState, temporaryState, restoreAt);
+    public BlockPos position() {
+        return BlockPos.of(packedPosition);
     }
 }

@@ -1,7 +1,7 @@
 {
   "type": "ascension:active",
   "name": {
-    "text": "WPE AOE Test 3"
+    "text": "WPE AOE Test 4"
   },
   "description": {
     "text": "Temporary Creative-mode test skill. Removes terrain around the caster and restores it after a delay."

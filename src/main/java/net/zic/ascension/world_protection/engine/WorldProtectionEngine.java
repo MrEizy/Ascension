@@ -62,6 +62,23 @@ public final class WorldProtectionEngine {
         return engine != null && (!engine.active.isEmpty() || engine.snapshots.size() != 0);
     }
 
+    public static void startBenchmark(MinecraftServer server) {
+        requireServerThread(server);
+        ENGINES.computeIfAbsent(server, ignored -> new WorldProtectionEngine()).snapshots.startBenchmark();
+    }
+
+    public static String benchmarkReport(MinecraftServer server, boolean stop) {
+        requireServerThread(server);
+        WorldProtectionEngine engine = ENGINES.get(server);
+        return engine == null ? "WSPE benchmark inactive | pending=0" : engine.snapshots.benchmarkReport(stop);
+    }
+
+    private static void requireServerThread(MinecraftServer server) {
+        if (!server.isSameThread()) {
+            throw new IllegalStateException("World protection must be accessed on the server thread");
+        }
+    }
+
     public static void tick(MinecraftServer server) {
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
@@ -245,7 +262,7 @@ public final class WorldProtectionEngine {
                     return Status.FAILED;
                 }
                 if (previous != null && deadline > previous.restoreAt()) {
-                    snapshots.put(previous.reschedule(deadline));
+                    snapshots.reschedule(previous, deadline);
                     return Status.EXTENDED;
                 }
                 return Status.UNCHANGED;
@@ -256,7 +273,7 @@ public final class WorldProtectionEngine {
                     snapshots.remove(previous);
                 }
             } else {
-                snapshots.put(new BlockSnapshot(level, position, original, actual, deadline));
+                snapshots.put(level, position, original, actual, deadline);
             }
             return actual.equals(expected) ? Status.MODIFIED : Status.FAILED;
         }
