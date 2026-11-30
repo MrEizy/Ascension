@@ -206,7 +206,7 @@ public final class WorldProtectionEngine {
             BlockSnapshot existing = snapshots.peek(level, record.packedPosition());
             if (existing == null || !existing.originalState().equals(record.originalState())
                     || !existing.temporaryState().equals(temporary) || existing.restoreAt() < deadline) {
-                snapshots.put(level, position, record.originalState(), temporary, deadline);
+                snapshots.putRecovered(level, position, record.originalState(), temporary, deadline);
                 if (existing == null) {
                     recovered++;
                 }

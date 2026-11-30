@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.zic.ascension.world_protection.snapshot.BlockSnapshot;
+import net.zic.ascension.world_protection.config.WorldProtectionConfig;
 import net.zic.ascension.world_protection.performance.AdaptiveBudget;
 import net.zic.ascension.world_protection.snapshot.SnapshotStore;
 import net.zic.ascension.world_protection.storage.WorldProtectionStorage;
@@ -25,7 +26,7 @@ public final class RestorationScheduler {
         long start = System.nanoTime();
         snapshots.beginTick(tick);
         int attempts = 0, restored = 0, alreadyRestored = 0, stateConflicts = 0;
-        int blockEntityConflicts = 0, unloadedChunks = 0, retried = 0;
+        int blockEntityConflicts = 0, unloadedChunks = 0, retried = 0, flowingFluidRestored = 0;
         for (int i = 0; i < AdaptiveBudget.MAX_ATTEMPTS; i++) {
             if (i != 0 && System.nanoTime() - start >= budgetNanos) {
                 break;
@@ -38,6 +39,10 @@ public final class RestorationScheduler {
             try {
                 switch (restore(snapshots, snapshot, tick)) {
                     case RESTORED -> restored++;
+                    case FLOWING_FLUID_RESTORED -> {
+                        restored++;
+                        flowingFluidRestored++;
+                    }
                     case ALREADY_RESTORED -> alreadyRestored++;
                     case STATE_CONFLICT -> stateConflicts++;
                     case BLOCK_ENTITY_CONFLICT -> blockEntityConflicts++;
@@ -57,7 +62,7 @@ public final class RestorationScheduler {
         }
         if (attempts != 0) {
             snapshots.recordRestoration(attempts, restored, alreadyRestored, stateConflicts,
-                    blockEntityConflicts, unloadedChunks, retried, System.nanoTime() - start);
+                    blockEntityConflicts, unloadedChunks, retried, flowingFluidRestored, System.nanoTime() - start);
         }
     }
 
@@ -78,21 +83,36 @@ public final class RestorationScheduler {
         if (level.getBlockEntity(position) != null || current.hasBlockEntity()) {
             WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
             snapshots.remove(snapshot);
+            logConflict(snapshots, snapshot, current, true);
             return Outcome.BLOCK_ENTITY_CONFLICT;
         }
-        if (!current.equals(snapshot.temporaryState())) {
+        boolean mismatch = !current.equals(snapshot.temporaryState());
+        boolean flowingFluid = mismatch && RestorationConflictPolicy.canRestoreThroughFlow(
+                snapshot.originalState(), snapshot.temporaryState(), current,
+                WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get());
+        if (mismatch && !flowingFluid) {
             WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
             snapshots.remove(snapshot);
+            logConflict(snapshots, snapshot, current, false);
             return Outcome.STATE_CONFLICT;
         }
         if (level.setBlock(position, snapshot.originalState(), UPDATE_FLAGS)
                 && level.getBlockState(position).equals(snapshot.originalState())) {
             WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
             snapshots.remove(snapshot);
-            return Outcome.RESTORED;
+            return flowingFluid ? Outcome.FLOWING_FLUID_RESTORED : Outcome.RESTORED;
         }
         retry(snapshots, snapshot, tick + RETRY_DELAY_TICKS);
         return Outcome.RETRIED;
+    }
+
+    private static void logConflict(SnapshotStore snapshots, BlockSnapshot snapshot,
+                                    net.minecraft.world.level.block.state.BlockState current, boolean blockEntity) {
+        if (snapshots.shouldLogConflict(blockEntity)) {
+            LOGGER.warn("WSPE conflict | reason={} | dimension={} | pos={} | original={} | expected={} | encountered={}",
+                    blockEntity ? "block_entity" : "state", snapshot.level().dimension(), snapshot.position(),
+                    snapshot.originalState(), snapshot.temporaryState(), current);
+        }
     }
 
     private static void retry(SnapshotStore snapshots, BlockSnapshot snapshot, long deadline) {
@@ -106,6 +126,6 @@ public final class RestorationScheduler {
     }
 
     private enum Outcome {
-        RESTORED, ALREADY_RESTORED, STATE_CONFLICT, BLOCK_ENTITY_CONFLICT, UNLOADED_CHUNK, RETRIED
+        RESTORED, FLOWING_FLUID_RESTORED, ALREADY_RESTORED, STATE_CONFLICT, BLOCK_ENTITY_CONFLICT, UNLOADED_CHUNK, RETRIED
     }
 }

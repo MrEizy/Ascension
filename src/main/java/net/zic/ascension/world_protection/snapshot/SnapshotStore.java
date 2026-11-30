@@ -27,6 +27,9 @@ public final class SnapshotStore {
     private long totalAttempts, totalRestored, totalAlreadyRestored, totalStateConflicts;
     private long totalBlockEntityConflicts, totalUnloadedChunks, totalRetried, totalRestorationNanos;
     private int peakAttemptsPerTick;
+    private long totalFlowingFluidRestored;
+    private int stateConflictSamples, blockEntityConflictSamples;
+    private static final int MAX_CONFLICT_SAMPLES = 16;
 
     public BlockSnapshot get(ServerLevel level, BlockPos position) {
         long start = benchmark == null ? 0 : System.nanoTime();
@@ -46,6 +49,16 @@ public final class SnapshotStore {
 
     public void put(ServerLevel level, BlockPos position, BlockState originalState, BlockState temporaryState,
                     long restoreAt) {
+        put(level, position, originalState, temporaryState, restoreAt, false);
+    }
+
+    public void putRecovered(ServerLevel level, BlockPos position, BlockState originalState, BlockState temporaryState,
+                             long restoreAt) {
+        put(level, position, originalState, temporaryState, restoreAt, true);
+    }
+
+    private void put(ServerLevel level, BlockPos position, BlockState originalState, BlockState temporaryState,
+                     long restoreAt, boolean recovered) {
         long start = benchmark == null ? 0 : System.nanoTime();
         var dimension = dimensions.computeIfAbsent(level, DimensionQueue::new);
         long packed = position.asLong();
@@ -64,14 +77,14 @@ public final class SnapshotStore {
         } else {
             chunk = previous.chunk;
         }
-        replace(chunk, packed, originalState, temporaryState, restoreAt, previous, start);
+        replace(chunk, packed, originalState, temporaryState, restoreAt, previous, start, recovered);
         if (chunk.parked) {
             wake(chunk);
         }
     }
 
     private void replace(ChunkQueue chunk, long packed, BlockState originalState, BlockState temporaryState,
-                         long restoreAt, BlockSnapshot previous, long start) {
+                         long restoreAt, BlockSnapshot previous, long start, boolean recovered) {
         if (previous != null) {
             unlink(previous);
         } else {
@@ -87,7 +100,11 @@ public final class SnapshotStore {
         refresh(chunk);
         if (benchmark != null) {
             if (previous == null) {
-                benchmark.captures++;
+                if (recovered) {
+                    benchmark.recovered++;
+                } else {
+                    benchmark.captures++;
+                }
                 benchmark.peak = Math.max(benchmark.peak, size);
             } else {
                 benchmark.updates++;
@@ -102,7 +119,7 @@ public final class SnapshotStore {
         }
         long start = benchmark == null ? 0 : System.nanoTime();
         replace(snapshot.chunk, snapshot.packedPosition(), snapshot.originalState(), snapshot.temporaryState(),
-                restoreAt, snapshot, start);
+                restoreAt, snapshot, start, false);
     }
 
     private boolean isCurrent(BlockSnapshot snapshot) {
@@ -266,6 +283,9 @@ public final class SnapshotStore {
         }
         chunk.count = 0;
         size -= released;
+        if (benchmark != null) {
+            benchmark.released += released;
+        }
         chunks--;
         refresh(chunk);
         if (dimension.snapshots.isEmpty()) {
@@ -300,14 +320,31 @@ public final class SnapshotStore {
 
     public void startBenchmark() {
         benchmark = new Benchmark(size);
+        stateConflictSamples = 0;
+        blockEntityConflictSamples = 0;
     }
 
     public boolean isBenchmarking() {
         return benchmark != null;
     }
 
+    public boolean shouldLogConflict(boolean blockEntity) {
+        if (blockEntity) {
+            if (blockEntityConflictSamples >= MAX_CONFLICT_SAMPLES) {
+                return false;
+            }
+            blockEntityConflictSamples++;
+        } else {
+            if (stateConflictSamples >= MAX_CONFLICT_SAMPLES) {
+                return false;
+            }
+            stateConflictSamples++;
+        }
+        return true;
+    }
+
     public void recordRestoration(int attempts, int restored, int alreadyRestored, int stateConflicts,
-                                  int blockEntityConflicts, int unloadedChunks, int retried, long nanos) {
+                                  int blockEntityConflicts, int unloadedChunks, int retried, int flowingFluidRestored, long nanos) {
         totalAttempts += attempts;
         totalRestored += restored;
         totalAlreadyRestored += alreadyRestored;
@@ -315,10 +352,13 @@ public final class SnapshotStore {
         totalBlockEntityConflicts += blockEntityConflicts;
         totalUnloadedChunks += unloadedChunks;
         totalRetried += retried;
+        totalFlowingFluidRestored += flowingFluidRestored;
         totalRestorationNanos += nanos;
         peakAttemptsPerTick = Math.max(peakAttemptsPerTick, attempts);
         if (benchmark != null) {
             benchmark.attempts += attempts;
+            benchmark.flowingFluidRestored += flowingFluidRestored;
+            benchmark.peakAttemptsPerTick = Math.max(benchmark.peakAttemptsPerTick, attempts);
             benchmark.restored += restored;
             benchmark.alreadyRestored += alreadyRestored;
             benchmark.stateConflicts += stateConflicts;
@@ -334,7 +374,8 @@ public final class SnapshotStore {
                 + " | sessionAlreadyRestored=" + totalAlreadyRestored + " | sessionStateConflicts=" + totalStateConflicts
                 + " | sessionBlockEntityConflicts=" + totalBlockEntityConflicts + " | sessionUnloadedChunks=" + totalUnloadedChunks
                 + " | sessionRetried=" + totalRetried + " | sessionRestorationNanos=" + totalRestorationNanos
-                + " | peakAttemptsPerTick=" + peakAttemptsPerTick;
+                + " | peakAttemptsPerTick=" + peakAttemptsPerTick
+                + " | sessionFlowingFluidRestored=" + totalFlowingFluidRestored;
     }
 
     public String benchmarkReport(boolean stop) {
@@ -350,11 +391,14 @@ public final class SnapshotStore {
                         + " | trackedChunks=%d | parkedChunks=%d | parkedSnapshots=%d | chunkWakes=%d | chunkProbes=%d",
                 (System.nanoTime() - b.started) / 1_000_000_000.0, size, b.peak, dimensions.size(), b.captures,
                 b.updates, b.removals, b.lookups, average(b.lookupNanos, b.lookups),
-                average(b.putNanos, b.captures + b.updates), average(b.removeNanos, b.removals),
+                average(b.putNanos, b.captures + b.recovered + b.updates), average(b.removeNanos, b.removals),
                 b.attempts, b.restored, b.alreadyRestored + b.stateConflicts + b.blockEntityConflicts,
                 b.retried, b.restorationNanos / 1_000_000.0, average(b.restorationNanos, b.attempts),
                 b.alreadyRestored, b.stateConflicts, b.blockEntityConflicts, b.unloadedChunks,
                 chunks, parked.size(), parkedSnapshots, b.chunkWakes, b.chunkProbes);
+        report += " | initialPending=" + b.initialPending + " | benchmarkRecovered=" + b.recovered
+                + " | benchmarkReleased=" + b.released + " | flowingFluidRestored=" + b.flowingFluidRestored
+                + " | benchmarkPeakAttemptsPerTick=" + b.peakAttemptsPerTick;
         if (stop) {
             benchmark = null;
         }
@@ -433,12 +477,15 @@ public final class SnapshotStore {
 
     private static final class Benchmark {
         private final long started = System.nanoTime();
-        private int peak;
+        private int peak, peakAttemptsPerTick;
+        private long flowingFluidRestored, recovered, released;
+        private final int initialPending;
         private long captures, updates, removals, lookups, lookupNanos, putNanos, removeNanos;
         private long attempts, restored, alreadyRestored, stateConflicts, blockEntityConflicts, unloadedChunks;
         private long retried, restorationNanos, chunkWakes, chunkProbes;
 
         private Benchmark(int size) {
+            initialPending = size;
             peak = size;
         }
     }

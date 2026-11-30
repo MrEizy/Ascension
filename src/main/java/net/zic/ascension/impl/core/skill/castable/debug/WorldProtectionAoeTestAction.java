@@ -37,7 +37,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
 
-public record WorldProtectionAoeTestAction(int radius, int restorationDelayTicks) implements SkillAction {
+public record WorldProtectionAoeTestAction(int radius, int restorationDelayTicks, int destructionAttemptsPerTick) implements SkillAction {
     private static final Identifier ID = AscensionCraft.prefix("wpe_aoe_test");
 
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -47,9 +47,11 @@ public record WorldProtectionAoeTestAction(int radius, int restorationDelayTicks
     private static final Map<MinecraftServer, ArrayDeque<DestructionJob>> JOBS = new IdentityHashMap<>();
 
     public static final MapCodec<WorldProtectionAoeTestAction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.intRange(1, 64).optionalFieldOf("radius", 32).forGetter(WorldProtectionAoeTestAction::radius),
+            Codec.intRange(1, 96).optionalFieldOf("radius", 32).forGetter(WorldProtectionAoeTestAction::radius),
             Codec.intRange(1, 72000).optionalFieldOf("restoration_delay_ticks", (int) WorldProtectionAPI.DEFAULT_RESTORATION_DELAY_TICKS)
-                    .forGetter(WorldProtectionAoeTestAction::restorationDelayTicks)
+                    .forGetter(WorldProtectionAoeTestAction::restorationDelayTicks),
+            Codec.intRange(1, 2048).optionalFieldOf("destruction_attempts_per_tick", DESTRUCTION_ATTEMPTS_PER_TICK)
+                    .forGetter(WorldProtectionAoeTestAction::destructionAttemptsPerTick)
     ).apply(instance, WorldProtectionAoeTestAction::new));
 
     private static final CodecType<SkillAction> TYPE = new CodecType<>(CODEC);
@@ -94,7 +96,7 @@ public record WorldProtectionAoeTestAction(int radius, int restorationDelayTicks
                 + ", center " + center.toShortString() + ", effective restoration delay " + WorldProtectionAPI.effectiveRestorationDelayTicks(restorationDelayTicks) + " ticks."));
 
         jobs.addLast(new DestructionJob(context.level(), player.getUUID(), context.skill(), positions.iterator(),
-                restorationDelayTicks));
+                restorationDelayTicks, destructionAttemptsPerTick));
     }
 
     private static final class DestructionJob {
@@ -102,16 +104,17 @@ public record WorldProtectionAoeTestAction(int radius, int restorationDelayTicks
         private final UUID caster;
         private final Identifier source;
         private final Iterator<BlockPos> positions;
-        private final int delayTicks;
+        private final int delayTicks, attemptsPerTick;
         private final Map<Status, Integer> counts = new EnumMap<>(Status.class);
 
         private DestructionJob(ServerLevel level, UUID caster, Identifier source, Iterator<BlockPos> positions,
-                               int delayTicks) {
+                               int delayTicks, int attemptsPerTick) {
             this.level = level;
             this.caster = caster;
             this.source = source;
             this.positions = positions;
             this.delayTicks = delayTicks;
+            this.attemptsPerTick = attemptsPerTick;
         }
 
         private void destroyNext() {
@@ -161,7 +164,11 @@ public record WorldProtectionAoeTestAction(int radius, int restorationDelayTicks
             if (jobs == null) {
                 return;
             }
-            for (int i = 0; i < DESTRUCTION_ATTEMPTS_PER_TICK && !jobs.isEmpty(); i++) {
+            int attempts = DESTRUCTION_ATTEMPTS_PER_TICK;
+            if (!jobs.isEmpty()) {
+                attempts = jobs.stream().mapToInt(job -> job.attemptsPerTick).min().orElse(DESTRUCTION_ATTEMPTS_PER_TICK);
+            }
+            for (int i = 0; i < attempts && !jobs.isEmpty(); i++) {
                 DestructionJob job = jobs.removeFirst();
                 try {
                     if (!job.positions.hasNext()) {

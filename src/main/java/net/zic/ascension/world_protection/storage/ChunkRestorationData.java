@@ -42,8 +42,8 @@ public final class ChunkRestorationData {
     public ChunkRestorationData() {
     }
 
-    private ChunkRestorationData(int version, List<SavedBlock> blocks) {
-        for (SavedBlock block : blocks) {
+    private ChunkRestorationData(int version, List<RestorationRecord> blocks) {
+        for (RestorationRecord block : blocks) {
             if (records.put(block.packedPosition(), block) != null) {
                 throw new IllegalArgumentException("Duplicate WSPE restoration position " + block.packedPosition());
             }
@@ -129,24 +129,20 @@ public final class ChunkRestorationData {
         hydrated = false;
     }
 
-    private synchronized List<SavedBlock> encodeRecords() {
-        List<SavedBlock> result = new ArrayList<>(records.size());
-        for (RestorationRecord record : records.values()) {
-            result.add(SavedBlock.copyOf(record));
-        }
-        return result;
+    private synchronized List<RestorationRecord> encodeRecords() {
+        return new ArrayList<>(records.values());
     }
 
     public record SavedBlock(long packedPosition, BlockState originalState, BlockState temporaryState,
                              long restoreAt, Optional<BlockState> fallbackState,
                              long fallbackRestoreAt) implements RestorationRecord {
-        private static final Codec<SavedBlock> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.LONG.fieldOf("position").forGetter(SavedBlock::packedPosition),
-                BlockState.CODEC.fieldOf("original").forGetter(SavedBlock::originalState),
-                BlockState.CODEC.fieldOf("temporary").forGetter(SavedBlock::temporaryState),
-                NON_NEGATIVE_LONG.fieldOf("restore_at").forGetter(SavedBlock::restoreAt),
-                BlockState.CODEC.optionalFieldOf("fallback").forGetter(SavedBlock::fallbackState),
-                NON_NEGATIVE_LONG.optionalFieldOf("fallback_restore_at", 0L).forGetter(SavedBlock::fallbackRestoreAt)
+        private static final Codec<RestorationRecord> CODEC = RecordCodecBuilder.<RestorationRecord>create(instance -> instance.group(
+                Codec.LONG.fieldOf("position").forGetter(RestorationRecord::packedPosition),
+                BlockState.CODEC.fieldOf("original").forGetter(RestorationRecord::originalState),
+                BlockState.CODEC.fieldOf("temporary").forGetter(RestorationRecord::temporaryState),
+                NON_NEGATIVE_LONG.fieldOf("restore_at").forGetter(RestorationRecord::restoreAt),
+                BlockState.CODEC.optionalFieldOf("fallback").forGetter(RestorationRecord::fallbackState),
+                NON_NEGATIVE_LONG.optionalFieldOf("fallback_restore_at", 0L).forGetter(RestorationRecord::fallbackRestoreAt)
         ).apply(instance, SavedBlock::new));
 
         static SavedBlock copyOf(RestorationRecord record) {
