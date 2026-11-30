@@ -11,6 +11,7 @@ import net.zic.ascension.world_protection.api.ModificationTicket;
 import net.zic.ascension.world_protection.api.ModificationTicket.Status;
 import net.zic.ascension.world_protection.config.WorldProtectionConfig;
 import net.zic.ascension.world_protection.protection.ProtectionRules;
+import net.zic.ascension.world_protection.performance.AdaptiveBudget;
 import net.zic.ascension.world_protection.restoration.RestorationScheduler;
 import net.zic.ascension.world_protection.snapshot.BlockSnapshot;
 import net.zic.ascension.world_protection.snapshot.SnapshotStore;
@@ -30,7 +31,12 @@ public final class WorldProtectionEngine {
 
     private final SnapshotStore snapshots = new SnapshotStore();
     private final Map<PositionKey, ActiveTicket> active = new HashMap<>();
-    private int reservedSnapshots;
+    private final AdaptiveBudget budget = new AdaptiveBudget();
+    private long tickStarted;
+    private long recoveredSnapshots, recoveredChunks, releasedSnapshots, releasedChunks;
+    private long lastDiagnosticTick = Long.MIN_VALUE;
+    private long lastReportedRecovery, lastReportedRelease;
+    private boolean hadPending, drained;
     private long tick;
 
     private WorldProtectionEngine() {
@@ -74,7 +80,7 @@ public final class WorldProtectionEngine {
     public static String benchmarkReport(MinecraftServer server, boolean stop) {
         requireServerThread(server);
         WorldProtectionEngine engine = ENGINES.get(server);
-        return engine == null ? "WSPE benchmark inactive | pending=0" : engine.snapshots.benchmarkReport(stop);
+        return engine == null ? "WSPE benchmark inactive | pending=0" : engine.snapshots.benchmarkReport(stop) + engine.diagnostics();
     }
 
     private static void requireServerThread(MinecraftServer server) {
@@ -83,12 +89,32 @@ public final class WorldProtectionEngine {
         }
     }
 
+    public static void beginTick(MinecraftServer server) {
+        WorldProtectionEngine engine = ENGINES.get(server);
+        if (engine != null) {
+            engine.tickStarted = System.nanoTime();
+        }
+    }
+
     public static void tick(MinecraftServer server) {
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
             engine.tick = server.overworld().getGameTime();
             engine.finishOpenTickets();
-            RestorationScheduler.tick(engine.snapshots, engine.tick, WorldProtectionConfig.RESTORATION_ATTEMPTS_PER_TICK.get());
+            engine.budget.sampleMemory();
+            if (engine.snapshots.size() != 0) {
+                long target = server.tickRateManager().nanosecondsPerTick();
+                long average = server.getAverageTickTimeNanos();
+                long elapsed = engine.tickStarted == 0L ? average
+                        : Math.max(average, System.nanoTime() - engine.tickStarted);
+                long work = engine.budget.restorationBudget(target, elapsed);
+                RestorationScheduler.tick(engine.snapshots, engine.tick, work);
+            }
+            engine.tickStarted = 0L;
+            boolean pending = engine.snapshots.size() != 0;
+            engine.drained |= engine.hadPending && !pending;
+            engine.hadPending = pending;
+            engine.logDiagnostics();
         }
     }
 
@@ -109,10 +135,60 @@ public final class WorldProtectionEngine {
         }
     }
 
+    public static void onChunkUnload(ServerLevel level, LevelChunk chunk) {
+        MinecraftServer server = level.getServer();
+        if (!server.isSameThread()) {
+            return;
+        }
+        WorldProtectionEngine engine = ENGINES.get(server);
+        if (engine == null) {
+            return;
+        }
+        for (ActiveTicket ticket : engine.active.values()) {
+            if (ticket.chunk == chunk) {
+                return;
+            }
+        }
+        LevelChunk current = level.getChunkSource().getChunkNow(chunk.getPos().x(), chunk.getPos().z());
+        if (current != null && current != chunk) {
+            return;
+        }
+        ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
+        if (data == null || !data.isReadable() || !data.isHydrated()) {
+            return;
+        }
+        data.detachSnapshots();
+        int released = engine.snapshots.releaseChunk(level, chunk.getPos().x(), chunk.getPos().z());
+        if (released != 0) {
+            engine.releasedSnapshots += released;
+            engine.releasedChunks++;
+        }
+    }
+
+    private String diagnostics() {
+        return budget.report() + snapshots.sessionReport() + " | recoveredSnapshots=" + recoveredSnapshots + " | recoveredChunks=" + recoveredChunks
+                + " | releasedSnapshots=" + releasedSnapshots + " | releasedChunks=" + releasedChunks
+                + " | " + ChunkRestorationData.serializationReport();
+    }
+
+    private void logDiagnostics() {
+        if (lastDiagnosticTick != Long.MIN_VALUE && tick - lastDiagnosticTick < 100) {
+            return;
+        }
+        if (drained || recoveredSnapshots != lastReportedRecovery || releasedSnapshots != lastReportedRelease) {
+            LOGGER.info("WSPE persistence | pending={}{}", snapshots.size(), diagnostics());
+            drained = false;
+            lastReportedRecovery = recoveredSnapshots;
+            lastReportedRelease = releasedSnapshots;
+            lastDiagnosticTick = tick;
+        }
+    }
+
     private void hydrate(ServerLevel level, LevelChunk chunk, ChunkRestorationData data) {
         if (data.isHydrated() || !data.isReadable()) {
             return;
         }
+        int recovered = 0;
         for (var record : data.records()) {
             BlockPos position = BlockPos.of(record.packedPosition());
             if ((position.getX() >> 4) != chunk.getPos().x() || (position.getZ() >> 4) != chunk.getPos().z()
@@ -131,10 +207,17 @@ public final class WorldProtectionEngine {
             if (existing == null || !existing.originalState().equals(record.originalState())
                     || !existing.temporaryState().equals(temporary) || existing.restoreAt() < deadline) {
                 snapshots.put(level, position, record.originalState(), temporary, deadline);
+                if (existing == null) {
+                    recovered++;
+                }
             }
             data.put(snapshots.peek(level, record.packedPosition()));
         }
         data.markHydrated();
+        if (recovered != 0) {
+            recoveredSnapshots += recovered;
+            recoveredChunks++;
+        }
     }
 
     private static WorldProtectionEngine hydrateAt(ServerLevel level, BlockPos position) {
@@ -163,12 +246,11 @@ public final class WorldProtectionEngine {
     public static void stop(MinecraftServer server) {
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
-            LOGGER.debug("Releasing {} in-memory WSPE snapshots on server stop", engine.snapshots.size());
+            LOGGER.info("WSPE shutdown | pending={}{}", engine.snapshots.size(), engine.diagnostics());
             for (ActiveTicket ticket : engine.active.values()) {
                 ticket.status = Status.CANCELLED;
             }
             engine.active.clear();
-            engine.reservedSnapshots = 0;
             ENGINES.remove(server);
         }
     }
@@ -207,7 +289,7 @@ public final class WorldProtectionEngine {
         if (!ProtectionRules.allows(level, position, original, current, expectedState)) {
             return RejectedTicket.PROTECTED;
         }
-        if (previous == null && snapshots.size() + reservedSnapshots >= WorldProtectionConfig.MAX_PENDING_SNAPSHOTS.get()) {
+        if (previous == null && !budget.admit()) {
             return RejectedTicket.CAPACITY_REJECTED;
         }
         long now = level.getServer().overworld().getGameTime();
@@ -221,9 +303,6 @@ public final class WorldProtectionEngine {
                 previous == null ? 0 : previous.restoreAt()));
         WorldProtectionStorage.getOrCreate(chunk).markHydrated();
         active.put(key, ticket);
-        if (previous == null) {
-            reservedSnapshots++;
-        }
         return ticket;
     }
 
@@ -347,9 +426,6 @@ public final class WorldProtectionEngine {
                 throw exception;
             } finally {
                 active.remove(key, this);
-                if (previous == null) {
-                    reservedSnapshots--;
-                }
             }
         }
 

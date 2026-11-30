@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.zic.ascension.world_protection.snapshot.BlockSnapshot;
+import net.zic.ascension.world_protection.performance.AdaptiveBudget;
 import net.zic.ascension.world_protection.snapshot.SnapshotStore;
 import net.zic.ascension.world_protection.storage.WorldProtectionStorage;
 import org.slf4j.Logger;
@@ -17,13 +18,18 @@ public final class RestorationScheduler {
     private RestorationScheduler() {
     }
 
-    public static void tick(SnapshotStore snapshots, long tick, int budget) {
+    public static void tick(SnapshotStore snapshots, long tick, long budgetNanos) {
+        if (budgetNanos <= 0) {
+            return;
+        }
+        long start = System.nanoTime();
         snapshots.beginTick(tick);
-        boolean measuring = snapshots.isBenchmarking();
-        long start = measuring ? System.nanoTime() : 0;
         int attempts = 0, restored = 0, alreadyRestored = 0, stateConflicts = 0;
         int blockEntityConflicts = 0, unloadedChunks = 0, retried = 0;
-        for (int i = 0; i < budget; i++) {
+        for (int i = 0; i < AdaptiveBudget.MAX_ATTEMPTS; i++) {
+            if (i != 0 && System.nanoTime() - start >= budgetNanos) {
+                break;
+            }
             BlockSnapshot snapshot = snapshots.nextDue(tick);
             if (snapshot == null) {
                 break;
@@ -41,11 +47,15 @@ public final class RestorationScheduler {
             } catch (RuntimeException exception) {
                 LOGGER.error("Failed to restore temporary world modification at {} in {}", snapshot.position(),
                         snapshot.level().dimension(), exception);
-                snapshots.reschedule(snapshot, tick + ERROR_RETRY_DELAY_TICKS);
+                try {
+                    retry(snapshots, snapshot, tick + ERROR_RETRY_DELAY_TICKS);
+                } catch (RuntimeException retryException) {
+                    LOGGER.error("Failed to persist WSPE restoration retry at {}", snapshot.position(), retryException);
+                }
                 retried++;
             }
         }
-        if (measuring && attempts != 0) {
+        if (attempts != 0) {
             snapshots.recordRestoration(attempts, restored, alreadyRestored, stateConflicts,
                     blockEntityConflicts, unloadedChunks, retried, System.nanoTime() - start);
         }
@@ -81,8 +91,18 @@ public final class RestorationScheduler {
             snapshots.remove(snapshot);
             return Outcome.RESTORED;
         }
-        snapshots.reschedule(snapshot, tick + RETRY_DELAY_TICKS);
+        retry(snapshots, snapshot, tick + RETRY_DELAY_TICKS);
         return Outcome.RETRIED;
+    }
+
+    private static void retry(SnapshotStore snapshots, BlockSnapshot snapshot, long deadline) {
+        snapshots.reschedule(snapshot, deadline);
+        BlockSnapshot updated = snapshots.peek(snapshot.level(), snapshot.packedPosition());
+        var pos = snapshot.position();
+        var chunk = snapshot.level().getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (updated != null && chunk != null) {
+            WorldProtectionStorage.put(chunk, updated);
+        }
     }
 
     private enum Outcome {

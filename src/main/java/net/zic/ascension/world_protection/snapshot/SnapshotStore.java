@@ -24,6 +24,9 @@ public final class SnapshotStore {
     private long currentTick;
     private long nextProbe;
     private Benchmark benchmark;
+    private long totalAttempts, totalRestored, totalAlreadyRestored, totalStateConflicts;
+    private long totalBlockEntityConflicts, totalUnloadedChunks, totalRetried, totalRestorationNanos;
+    private int peakAttemptsPerTick;
 
     public BlockSnapshot get(ServerLevel level, BlockPos position) {
         long start = benchmark == null ? 0 : System.nanoTime();
@@ -240,6 +243,37 @@ public final class SnapshotStore {
         refresh(chunk);
     }
 
+    public int releaseChunk(ServerLevel level, int x, int z) {
+        DimensionQueue dimension = dimensions.get(level);
+        if (dimension == null) {
+            return 0;
+        }
+        ChunkQueue chunk = dimension.chunks.remove(ChunkPos.pack(x, z));
+        if (chunk == null) {
+            return 0;
+        }
+        int released = chunk.count;
+        for (DeadlineBucket bucket : chunk.deadlines.values()) {
+            for (BlockSnapshot snapshot = bucket.head; snapshot != null; snapshot = snapshot.next) {
+                dimension.snapshots.remove(snapshot.packedPosition());
+            }
+        }
+        chunk.deadlines.clear();
+        if (chunk.parked) {
+            parked.remove(chunk);
+            parkedSnapshots -= released;
+            chunk.parked = false;
+        }
+        chunk.count = 0;
+        size -= released;
+        chunks--;
+        refresh(chunk);
+        if (dimension.snapshots.isEmpty()) {
+            dimensions.remove(level);
+        }
+        return released;
+    }
+
     public void onChunkLoad(ServerLevel level, int x, int z) {
         DimensionQueue dimension = dimensions.get(level);
         if (dimension != null) {
@@ -274,6 +308,15 @@ public final class SnapshotStore {
 
     public void recordRestoration(int attempts, int restored, int alreadyRestored, int stateConflicts,
                                   int blockEntityConflicts, int unloadedChunks, int retried, long nanos) {
+        totalAttempts += attempts;
+        totalRestored += restored;
+        totalAlreadyRestored += alreadyRestored;
+        totalStateConflicts += stateConflicts;
+        totalBlockEntityConflicts += blockEntityConflicts;
+        totalUnloadedChunks += unloadedChunks;
+        totalRetried += retried;
+        totalRestorationNanos += nanos;
+        peakAttemptsPerTick = Math.max(peakAttemptsPerTick, attempts);
         if (benchmark != null) {
             benchmark.attempts += attempts;
             benchmark.restored += restored;
@@ -284,6 +327,14 @@ public final class SnapshotStore {
             benchmark.retried += retried;
             benchmark.restorationNanos += nanos;
         }
+    }
+
+    public String sessionReport() {
+        return " | sessionAttempts=" + totalAttempts + " | sessionRestored=" + totalRestored
+                + " | sessionAlreadyRestored=" + totalAlreadyRestored + " | sessionStateConflicts=" + totalStateConflicts
+                + " | sessionBlockEntityConflicts=" + totalBlockEntityConflicts + " | sessionUnloadedChunks=" + totalUnloadedChunks
+                + " | sessionRetried=" + totalRetried + " | sessionRestorationNanos=" + totalRestorationNanos
+                + " | peakAttemptsPerTick=" + peakAttemptsPerTick;
     }
 
     public String benchmarkReport(boolean stop) {

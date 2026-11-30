@@ -14,10 +14,15 @@ import org.slf4j.Logger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.atomic.LongAdder;
 
 public final class ChunkRestorationData {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final int FORMAT_VERSION = 1;
+    private static final LongAdder ENCODE_COUNT = new LongAdder();
+    private static final LongAdder ENCODE_NANOS = new LongAdder();
+    private static final LongAdder DECODE_COUNT = new LongAdder();
+    private static final LongAdder DECODE_NANOS = new LongAdder();
     private final Long2ObjectOpenHashMap<RestorationRecord> records = new Long2ObjectOpenHashMap<>();
     private boolean hydrated;
     private CompoundTag unreadable;
@@ -46,6 +51,7 @@ public final class ChunkRestorationData {
     }
 
     private static ChunkRestorationData decode(CompoundTag tag) {
+        long started = System.nanoTime();
         try {
             Optional<ChunkRestorationData> decoded = VERSION_ONE.codec().parse(NbtOps.INSTANCE, tag).result();
             if (decoded.isPresent()) {
@@ -53,6 +59,9 @@ public final class ChunkRestorationData {
             }
         } catch (RuntimeException exception) {
             LOGGER.error("Failed to decode WSPE restoration data", exception);
+        } finally {
+            DECODE_COUNT.increment();
+            DECODE_NANOS.add(System.nanoTime() - started);
         }
         LOGGER.error("Unreadable WSPE restoration data retained without modification; check block registries and storage version");
         ChunkRestorationData data = new ChunkRestorationData();
@@ -61,12 +70,28 @@ public final class ChunkRestorationData {
     }
 
     private synchronized CompoundTag encode() {
-        if (unreadable != null) {
-            return unreadable.copy();
+        long started = System.nanoTime();
+        try {
+            if (unreadable != null) {
+                return unreadable.copy();
+            }
+            CompoundTag tag = new CompoundTag();
+            tag.store(VERSION_ONE, this);
+            return tag;
+        } finally {
+            ENCODE_COUNT.increment();
+            ENCODE_NANOS.add(System.nanoTime() - started);
         }
-        CompoundTag tag = new CompoundTag();
-        tag.store(VERSION_ONE, this);
-        return tag;
+    }
+
+    public static String serializationReport() {
+        return "jvmEncodedChunks=" + ENCODE_COUNT.sum() + " | jvmEncodeNanos=" + ENCODE_NANOS.sum()
+                + " | jvmDecodedChunks=" + DECODE_COUNT.sum() + " | jvmDecodeNanos=" + DECODE_NANOS.sum();
+    }
+
+    public synchronized void detachSnapshots() {
+        records.replaceAll((position, record) -> SavedBlock.copyOf(record));
+        hydrated = false;
     }
 
     public boolean isReadable() {

@@ -12,8 +12,6 @@ public final class WorldProtectionConfig {
     public static final ModConfigSpec.IntValue RESTORATION_DELAY_TICKS;
     public static final ModConfigSpec.BooleanValue ALLOW_CUSTOM_DELAY;
     public static final ModConfigSpec.BooleanValue EXTEND_ON_REPEATED_DAMAGE;
-    public static final ModConfigSpec.IntValue MAX_PENDING_SNAPSHOTS;
-    public static final ModConfigSpec.IntValue RESTORATION_ATTEMPTS_PER_TICK;
     public static final ModConfigSpec.BooleanValue PROTECT_INVENTORIES;
     public static final ModConfigSpec.BooleanValue PROTECT_UNBREAKABLE;
     public static final ModConfigSpec.BooleanValue PROTECT_FLUIDS;
@@ -32,11 +30,6 @@ public final class WorldProtectionConfig {
         RESTORATION_DELAY_TICKS = builder.defineInRange("delay_ticks", DEFAULT_RESTORATION_DELAY_TICKS, 1, Integer.MAX_VALUE);
         ALLOW_CUSTOM_DELAY = builder.define("allow_custom_delay", false);
         EXTEND_ON_REPEATED_DAMAGE = builder.define("extend_on_repeated_damage", true);
-        builder.pop();
-
-        builder.push("performance");
-        MAX_PENDING_SNAPSHOTS = builder.defineInRange("max_pending_snapshots", 100_000, 1, 10_000_000);
-        RESTORATION_ATTEMPTS_PER_TICK = builder.defineInRange("restoration_attempts_per_tick", 128, 1, 65_536);
         builder.pop();
 
         builder.push("protection");

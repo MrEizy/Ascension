@@ -2,6 +2,7 @@ package net.zic.ascension.world_protection.event;
 
 import net.minecraft.server.level.ServerLevel;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -15,7 +16,12 @@ public final class WorldProtectionEvents {
     private WorldProtectionEvents() {
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void onServerTickStart(ServerTickEvent.Pre event) {
+        WorldProtectionEngine.beginTick(event.getServer());
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onServerTick(ServerTickEvent.Post event) {
         WorldProtectionEngine.tick(event.getServer());
     }
@@ -24,6 +30,13 @@ public final class WorldProtectionEvents {
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (event.getChunk().getLevel() instanceof ServerLevel level) {
             WorldProtectionEngine.onChunkLoad(level, event.getChunk());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onChunkUnload(ChunkEvent.Unload event) {
+        if (event.getChunk().getLevel() instanceof ServerLevel level) {
+            WorldProtectionEngine.onChunkUnload(level, event.getChunk());
         }
     }
 

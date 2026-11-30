@@ -47,13 +47,6 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.configuration.allow_custom_delay.tooltip", "Allows skills and other systems to specify their own restoration delays instead of using the server default.");
         add("ascension.configuration.extend_on_repeated_damage", "Extend on Repeated Damage");
         add("ascension.configuration.extend_on_repeated_damage.tooltip", "Extends the restoration timer when a pending block is modified again.");
-        add("ascension.configuration.performance", "Performance");
-        add("ascension.configuration.performance.button", "Configure");
-        add("ascension.configuration.performance.tooltip", "Controls memory capacity and restoration workload.");
-        add("ascension.configuration.max_pending_snapshots", "Maximum Pending Snapshots");
-        add("ascension.configuration.max_pending_snapshots.tooltip", "Maximum number of block snapshots that can be tracked across all dimensions. Higher values may increase memory usage.");
-        add("ascension.configuration.restoration_attempts_per_tick", "Restoration Attempts per Tick");
-        add("ascension.configuration.restoration_attempts_per_tick.tooltip", "Maximum number of block restoration attempts per server tick. Higher values increase restoration throughput but may impact server performance.");
         add("ascension.configuration.protection", "Block Protection");
         add("ascension.configuration.protection.button", "Configure");
         add("ascension.configuration.protection.tooltip", "Controls which blocks may be temporarily modified.");
