@@ -36,6 +36,11 @@ public final class SnapshotStore {
         return snapshot;
     }
 
+    public BlockSnapshot peek(ServerLevel level, long position) {
+        var dimension = dimensions.get(level);
+        return dimension == null ? null : dimension.snapshots.get(position);
+    }
+
     public void put(ServerLevel level, BlockPos position, BlockState originalState, BlockState temporaryState,
                     long restoreAt) {
         long start = benchmark == null ? 0 : System.nanoTime();

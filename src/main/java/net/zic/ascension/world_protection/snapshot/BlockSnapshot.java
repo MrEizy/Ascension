@@ -3,8 +3,9 @@ package net.zic.ascension.world_protection.snapshot;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.zic.ascension.world_protection.storage.RestorationRecord;
 
-public final class BlockSnapshot {
+public final class BlockSnapshot implements RestorationRecord {
     final SnapshotStore.ChunkQueue chunk;
     private final long packedPosition;
     private final BlockState originalState;

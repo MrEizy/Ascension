@@ -5,6 +5,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.zic.ascension.world_protection.snapshot.BlockSnapshot;
 import net.zic.ascension.world_protection.snapshot.SnapshotStore;
+import net.zic.ascension.world_protection.storage.WorldProtectionStorage;
 import org.slf4j.Logger;
 
 public final class RestorationScheduler {
@@ -53,25 +54,30 @@ public final class RestorationScheduler {
     private static Outcome restore(SnapshotStore snapshots, BlockSnapshot snapshot, long tick) {
         ServerLevel level = snapshot.level();
         var position = snapshot.position();
-        if (!level.hasChunkAt(position)) {
+        var chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+        if (chunk == null) {
             snapshots.suspend(snapshot);
             return Outcome.UNLOADED_CHUNK;
         }
         var current = level.getBlockState(position);
         if (current.equals(snapshot.originalState())) {
+            WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
             snapshots.remove(snapshot);
             return Outcome.ALREADY_RESTORED;
         }
         if (level.getBlockEntity(position) != null || current.hasBlockEntity()) {
+            WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
             snapshots.remove(snapshot);
             return Outcome.BLOCK_ENTITY_CONFLICT;
         }
         if (!current.equals(snapshot.temporaryState())) {
+            WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
             snapshots.remove(snapshot);
             return Outcome.STATE_CONFLICT;
         }
         if (level.setBlock(position, snapshot.originalState(), UPDATE_FLAGS)
                 && level.getBlockState(position).equals(snapshot.originalState())) {
+            WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
             snapshots.remove(snapshot);
             return Outcome.RESTORED;
         }

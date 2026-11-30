@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.zic.ascension.world_protection.api.ModificationTicket;
 import net.zic.ascension.world_protection.api.ModificationTicket.Status;
 import net.zic.ascension.world_protection.config.WorldProtectionConfig;
@@ -13,12 +14,15 @@ import net.zic.ascension.world_protection.protection.ProtectionRules;
 import net.zic.ascension.world_protection.restoration.RestorationScheduler;
 import net.zic.ascension.world_protection.snapshot.BlockSnapshot;
 import net.zic.ascension.world_protection.snapshot.SnapshotStore;
+import net.zic.ascension.world_protection.storage.ChunkRestorationData;
+import net.zic.ascension.world_protection.storage.WorldProtectionStorage;
 import org.slf4j.Logger;
 
 import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 public final class WorldProtectionEngine {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -47,12 +51,12 @@ public final class WorldProtectionEngine {
     }
 
     public static boolean isPending(ServerLevel level, BlockPos position) {
-        WorldProtectionEngine engine = ENGINES.get(requireServerThread(level));
+        WorldProtectionEngine engine = hydrateAt(level, position);
         return engine != null && engine.snapshots.get(level, position) != null;
     }
 
     public static boolean isTracked(ServerLevel level, BlockPos position) {
-        WorldProtectionEngine engine = ENGINES.get(requireServerThread(level));
+        WorldProtectionEngine engine = hydrateAt(level, position);
         return engine != null && (engine.active.containsKey(new PositionKey(level, position.asLong()))
                 || engine.snapshots.get(level, position) != null);
     }
@@ -82,31 +86,84 @@ public final class WorldProtectionEngine {
     public static void tick(MinecraftServer server) {
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
-            engine.tick++;
+            engine.tick = server.overworld().getGameTime();
             engine.finishOpenTickets();
             RestorationScheduler.tick(engine.snapshots, engine.tick, WorldProtectionConfig.RESTORATION_ATTEMPTS_PER_TICK.get());
         }
     }
 
-    public static void onChunkLoad(ServerLevel level, int x, int z) {
+    public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
         MinecraftServer server = level.getServer();
         if (!server.isSameThread()) {
-            server.execute(() -> onChunkLoad(level, x, z));
+            server.execute(() -> onChunkLoad(level, chunk));
+            return;
+        }
+        ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
+        WorldProtectionEngine engine = ENGINES.get(server);
+        if (data != null && !data.isEmpty()) {
+            engine = ENGINES.computeIfAbsent(server, ignored -> new WorldProtectionEngine());
+            engine.hydrate(level, chunk, data);
+        }
+        if (engine != null) {
+            engine.snapshots.onChunkLoad(level, chunk.getPos().x(), chunk.getPos().z());
+        }
+    }
+
+    private void hydrate(ServerLevel level, LevelChunk chunk, ChunkRestorationData data) {
+        if (data.isHydrated() || !data.isReadable()) {
+            return;
+        }
+        for (var record : data.records()) {
+            BlockPos position = BlockPos.of(record.packedPosition());
+            if ((position.getX() >> 4) != chunk.getPos().x() || (position.getZ() >> 4) != chunk.getPos().z()
+                    || !level.isInWorldBounds(position)) {
+                LOGGER.error("Invalid WSPE restoration position {} in chunk {}", position, chunk.getPos());
+                continue;
+            }
+            BlockState temporary = record.temporaryState();
+            long deadline = record.restoreAt();
+            if (record.fallbackState().isPresent() && !chunk.getBlockState(position).equals(temporary)
+                    && chunk.getBlockState(position).equals(record.fallbackState().get())) {
+                temporary = record.fallbackState().get();
+                deadline = record.fallbackRestoreAt();
+            }
+            BlockSnapshot existing = snapshots.peek(level, record.packedPosition());
+            if (existing == null || !existing.originalState().equals(record.originalState())
+                    || !existing.temporaryState().equals(temporary) || existing.restoreAt() < deadline) {
+                snapshots.put(level, position, record.originalState(), temporary, deadline);
+            }
+            data.put(snapshots.peek(level, record.packedPosition()));
+        }
+        data.markHydrated();
+    }
+
+    private static WorldProtectionEngine hydrateAt(ServerLevel level, BlockPos position) {
+        MinecraftServer server = requireServerThread(level);
+        LevelChunk chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+        if (chunk != null) {
+            ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
+            if (data != null && data.isReadable() && !data.isHydrated() && !data.isEmpty()) {
+                WorldProtectionEngine engine = ENGINES.computeIfAbsent(server, ignored -> new WorldProtectionEngine());
+                engine.hydrate(level, chunk, data);
+            }
+        }
+        return ENGINES.get(server);
+    }
+
+    public static void beforeStop(MinecraftServer server) {
+        if (!server.isSameThread()) {
             return;
         }
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
-            engine.snapshots.onChunkLoad(level, x, z);
+            engine.finishOpenTickets();
         }
     }
 
     public static void stop(MinecraftServer server) {
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
-            if (engine.snapshots.size() > 0 || !engine.active.isEmpty()) {
-                LOGGER.warn("Discarding {} unrestored snapshots and {} open tickets on server stop; persistence is not implemented",
-                        engine.snapshots.size(), engine.active.size());
-            }
+            LOGGER.debug("Releasing {} in-memory WSPE snapshots on server stop", engine.snapshots.size());
             for (ActiveTicket ticket : engine.active.values()) {
                 ticket.status = Status.CANCELLED;
             }
@@ -118,8 +175,21 @@ public final class WorldProtectionEngine {
 
     private ModificationTicket begin(ServerLevel level, Identifier source, BlockPos position,
                                      BlockState expectedState, long delayTicks) {
-        if (!level.isInWorldBounds(position) || !level.hasChunkAt(position)) {
+        if (!level.isInWorldBounds(position)) {
             return RejectedTicket.UNAVAILABLE;
+        }
+        LevelChunk chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+        if (chunk == null) {
+            return RejectedTicket.UNAVAILABLE;
+        }
+        ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
+        if (data != null) {
+            if (!data.isReadable()) {
+                return RejectedTicket.PROTECTED;
+            }
+            if (!data.isHydrated()) {
+                hydrate(level, chunk, data);
+            }
         }
         PositionKey key = new PositionKey(level, position.asLong());
         if (active.containsKey(key)) {
@@ -140,11 +210,16 @@ public final class WorldProtectionEngine {
         if (previous == null && snapshots.size() + reservedSnapshots >= WorldProtectionConfig.MAX_PENDING_SNAPSHOTS.get()) {
             return RejectedTicket.CAPACITY_REJECTED;
         }
-        long deadline = previous == null ? tick + delayTicks
+        long now = level.getServer().overworld().getGameTime();
+        long deadline = previous == null ? now + delayTicks
                 : WorldProtectionConfig.EXTEND_ON_REPEATED_DAMAGE.get()
-                ? Math.max(tick + delayTicks, previous.restoreAt()) : previous.restoreAt();
+                ? Math.max(now + delayTicks, previous.restoreAt()) : previous.restoreAt();
         ActiveTicket ticket = new ActiveTicket(key, source, position.immutable(), current, expectedState, previous,
-                deadline);
+                deadline, chunk);
+        WorldProtectionStorage.put(chunk, new ChunkRestorationData.SavedBlock(position.asLong(), original,
+                expectedState, deadline, previous == null ? Optional.empty() : Optional.of(previous.temporaryState()),
+                previous == null ? 0 : previous.restoreAt()));
+        WorldProtectionStorage.getOrCreate(chunk).markHydrated();
         active.put(key, ticket);
         if (previous == null) {
             reservedSnapshots++;
@@ -212,10 +287,11 @@ public final class WorldProtectionEngine {
         private final BlockState expected;
         private final BlockSnapshot previous;
         private final long restoreAt;
+        private final LevelChunk chunk;
         private Status status = Status.READY;
 
         private ActiveTicket(PositionKey key, Identifier source, BlockPos position, BlockState before,
-                             BlockState expected, BlockSnapshot previous, long restoreAt) {
+                             BlockState expected, BlockSnapshot previous, long restoreAt, LevelChunk chunk) {
             this.key = key;
             this.source = source;
             this.position = position;
@@ -223,6 +299,7 @@ public final class WorldProtectionEngine {
             this.expected = expected;
             this.previous = previous;
             this.restoreAt = restoreAt;
+            this.chunk = chunk;
         }
 
         @Override
@@ -247,9 +324,26 @@ public final class WorldProtectionEngine {
             }
             try {
                 status = reconcile(committed);
+                if (status == Status.UNAVAILABLE) {
+                    WorldProtectionStorage.getOrCreate(chunk).markUnhydrated();
+                } else {
+                    BlockSnapshot snapshot = snapshots.peek(key.level(), key.position());
+                    if (snapshot == null) {
+                        WorldProtectionStorage.remove(chunk, key.position());
+                    } else {
+                        WorldProtectionStorage.put(chunk, snapshot);
+                    }
+                }
                 return status;
             } catch (RuntimeException exception) {
                 status = Status.FAILED;
+                ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
+                if (data != null) {
+                    data.markUnhydrated();
+                    if (key.level().getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4) == chunk) {
+                        hydrate(key.level(), chunk, data);
+                    }
+                }
                 throw exception;
             } finally {
                 active.remove(key, this);
@@ -261,7 +355,7 @@ public final class WorldProtectionEngine {
 
         private Status reconcile(boolean committed) {
             ServerLevel level = key.level();
-            if (!level.hasChunkAt(position)) {
+            if (level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4) != chunk) {
                 return Status.UNAVAILABLE;
             }
             BlockState actual = level.getBlockState(position);

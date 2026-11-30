@@ -5,6 +5,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.world_protection.engine.WorldProtectionEngine;
@@ -22,9 +23,13 @@ public final class WorldProtectionEvents {
     @SubscribeEvent
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (event.getChunk().getLevel() instanceof ServerLevel level) {
-            var position = event.getChunk().getPos();
-            WorldProtectionEngine.onChunkLoad(level, position.x(), position.z());
+            WorldProtectionEngine.onChunkLoad(level, event.getChunk());
         }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        WorldProtectionEngine.beforeStop(event.getServer());
     }
 
     @SubscribeEvent
