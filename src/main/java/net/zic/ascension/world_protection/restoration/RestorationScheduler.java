@@ -17,9 +17,11 @@ public final class RestorationScheduler {
     }
 
     public static void tick(SnapshotStore snapshots, long tick, int budget) {
+        snapshots.beginTick(tick);
         boolean measuring = snapshots.isBenchmarking();
         long start = measuring ? System.nanoTime() : 0;
-        int attempts = 0, restored = 0, discarded = 0, retried = 0;
+        int attempts = 0, restored = 0, alreadyRestored = 0, stateConflicts = 0;
+        int blockEntityConflicts = 0, unloadedChunks = 0, retried = 0;
         for (int i = 0; i < budget; i++) {
             BlockSnapshot snapshot = snapshots.nextDue(tick);
             if (snapshot == null) {
@@ -29,7 +31,10 @@ public final class RestorationScheduler {
             try {
                 switch (restore(snapshots, snapshot, tick)) {
                     case RESTORED -> restored++;
-                    case DISCARDED -> discarded++;
+                    case ALREADY_RESTORED -> alreadyRestored++;
+                    case STATE_CONFLICT -> stateConflicts++;
+                    case BLOCK_ENTITY_CONFLICT -> blockEntityConflicts++;
+                    case UNLOADED_CHUNK -> unloadedChunks++;
                     case RETRIED -> retried++;
                 }
             } catch (RuntimeException exception) {
@@ -40,7 +45,8 @@ public final class RestorationScheduler {
             }
         }
         if (measuring && attempts != 0) {
-            snapshots.recordRestoration(attempts, restored, discarded, retried, System.nanoTime() - start);
+            snapshots.recordRestoration(attempts, restored, alreadyRestored, stateConflicts,
+                    blockEntityConflicts, unloadedChunks, retried, System.nanoTime() - start);
         }
     }
 
@@ -48,17 +54,21 @@ public final class RestorationScheduler {
         ServerLevel level = snapshot.level();
         var position = snapshot.position();
         if (!level.hasChunkAt(position)) {
-            snapshots.reschedule(snapshot, tick + RETRY_DELAY_TICKS);
-            return Outcome.RETRIED;
+            snapshots.suspend(snapshot);
+            return Outcome.UNLOADED_CHUNK;
         }
         var current = level.getBlockState(position);
-        if (!current.equals(snapshot.temporaryState()) || current.equals(snapshot.originalState())) {
+        if (current.equals(snapshot.originalState())) {
             snapshots.remove(snapshot);
-            return Outcome.DISCARDED;
+            return Outcome.ALREADY_RESTORED;
         }
-        if (level.getBlockEntity(position) != null) {
+        if (level.getBlockEntity(position) != null || current.hasBlockEntity()) {
             snapshots.remove(snapshot);
-            return Outcome.DISCARDED;
+            return Outcome.BLOCK_ENTITY_CONFLICT;
+        }
+        if (!current.equals(snapshot.temporaryState())) {
+            snapshots.remove(snapshot);
+            return Outcome.STATE_CONFLICT;
         }
         if (level.setBlock(position, snapshot.originalState(), UPDATE_FLAGS)
                 && level.getBlockState(position).equals(snapshot.originalState())) {
@@ -70,6 +80,6 @@ public final class RestorationScheduler {
     }
 
     private enum Outcome {
-        RESTORED, DISCARDED, RETRIED
+        RESTORED, ALREADY_RESTORED, STATE_CONFLICT, BLOCK_ENTITY_CONFLICT, UNLOADED_CHUNK, RETRIED
     }
 }

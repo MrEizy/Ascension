@@ -88,6 +88,18 @@ public final class WorldProtectionEngine {
         }
     }
 
+    public static void onChunkLoad(ServerLevel level, int x, int z) {
+        MinecraftServer server = level.getServer();
+        if (!server.isSameThread()) {
+            server.execute(() -> onChunkLoad(level, x, z));
+            return;
+        }
+        WorldProtectionEngine engine = ENGINES.get(server);
+        if (engine != null) {
+            engine.snapshots.onChunkLoad(level, x, z);
+        }
+    }
+
     public static void stop(MinecraftServer server) {
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
