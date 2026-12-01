@@ -1,0 +1,231 @@
+{
+  "type": "ascension:active_advanced",
+  "name": "Bloodfeast Banquet",
+  "description": "Hold to drain the life of everything around you and feed it into your cultivation. The red field marks how far your hunger reaches.",
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "cast": {
+    "mode": "channel",
+    "movement": {
+      "horizontal_drag": 0.35,
+      "disable_sprinting": true
+    }
+  },
+  "actions": [
+    {
+      "type": "ascension:render",
+      "key": "ascension:bloodfeast_banquet/ring",
+      "kind": "ring",
+      "follow": true,
+      "duration": 8,
+      "fade_in": 4,
+      "fade_out": 6,
+      "size": {
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        },
+        "width": 0.55
+      },
+      "style": {
+        "color": "#BF050A",
+        "alpha": 0.88
+      },
+      "audience": {
+        "targets": "tracking",
+        "interval": 4
+      },
+      "pulse": {
+        "speed": 0.19,
+        "amplitude": 0.12
+      }
+    },
+    {
+      "type": "ascension:render",
+      "key": "ascension:bloodfeast_banquet/wave",
+      "kind": "wave",
+      "follow": true,
+      "duration": 8,
+      "fade_in": 0,
+      "fade_out": 0,
+      "size": {
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        }
+      },
+      "style": {
+        "color": "#BF050A"
+      },
+      "wave_speed": {
+        "start": 2.4,
+        "per_major_realm": 0.6,
+        "per_mastery": 0.4,
+        "path": "ascension:foundation/soul",
+        "max": 16.0
+      },
+      "expand": {
+        "period": 60,
+        "count": 1
+      },
+      "audience": {
+        "targets": "tracking",
+        "interval": 4
+      }
+    },
+    {
+      "type": "ascension:render",
+      "key": "ascension:bloodfeast_banquet/mist",
+      "kind": "column",
+      "follow": true,
+      "duration": 8,
+      "fade_in": 4,
+      "fade_out": 6,
+      "size": {
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        },
+        "height": 2.0
+      },
+      "style": {
+        "color": "#BF050A",
+        "alpha": 0.45
+      },
+      "audience": {
+        "targets": "tracking",
+        "interval": 4
+      },
+      "pulse": {
+        "speed": 0.19,
+        "amplitude": 0.18
+      },
+      "comment": "a wall of mist with bands of light flowing upward"
+    },
+    {
+      "type": "ascension:area_effect",
+      "area": {
+        "type": "sphere",
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        }
+      },
+      "filter": {
+        "players": true,
+        "monsters": true,
+        "other": true
+      },
+      "damage": {
+        "amount": {
+          "start": 0.5,
+          "per_major_realm": 0.1,
+          "path": "ascension:foundation/soul"
+        },
+        "damage_type": "minecraft:magic"
+      },
+      "on_complete": [
+        {
+          "type": "ascension:cultivate",
+          "path": "ascension:foundation/soul",
+          "consume_atmospheric_qi": false,
+          "rate": {
+            "base": 0.0,
+            "terms": [
+              {
+                "source": {
+                  "type": "ascension:context",
+                  "key": "ascension:area/targets"
+                },
+                "scale": 0.8
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "ascension:particle_stream",
+      "area": {
+        "type": "sphere",
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        }
+      },
+      "filter": {
+        "players": true,
+        "monsters": true,
+        "other": true
+      },
+      "flow": "to_subject",
+      "points": 5,
+      "jitter": 0.15,
+      "from_height": 0.5,
+      "to_height": 0.75,
+      "emitter": {
+        "particle": "minecraft:crimson_spore",
+        "motion": "toward_center",
+        "speed": 0.06
+      },
+      "on_target": {
+        "shape": {
+          "type": "sphere_volume",
+          "radius": 0.5,
+          "points": 4,
+          "placement": "random",
+          "frame": "world"
+        },
+        "emitter": {
+          "particle": "minecraft:dust",
+          "color": "#BF050A",
+          "size": 1.0,
+          "motion": "up",
+          "speed": 0.04
+        }
+      }
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "operation": "ascension:consume",
+    "source": "ascension:skill_casting",
+    "amount": {
+      "base": 2.0,
+      "terms": [
+        {
+          "source": {
+            "type": "ascension:path_realm_multiplier",
+            "path": "ascension:foundation/soul",
+            "bonus_per_major_realm": 0.5
+          },
+          "operation": "multiply"
+        }
+      ]
+    }
+  },
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  }
+}

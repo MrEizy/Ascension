@@ -1,0 +1,811 @@
+{
+  "type": "ascension:active_advanced",
+  "name": "Indestructible Vajra",
+  "description": "Wrap yourself in a golden bell that absorbs all damage, then shatters and returns it as a shockwave.",
+  "cooldown": 2400,
+  "actions": [
+    {
+      "type": "ascension:aura",
+      "key": "ascension:indestructible_vajra",
+      "duration": {
+        "start": 100,
+        "per_major_realm": 20,
+        "per_mastery": 25,
+        "path": "ascension:foundation/body"
+      },
+      "stacking": "ignore",
+      "hurt": {
+        "absorb": 1.0,
+        "store_variable": "ascension:vajra/stored",
+        "actions": [
+          {
+            "type": "ascension:sound",
+            "sound": "minecraft:block.bell.use",
+            "volume": 1.4,
+            "pitch": 0.7
+          },
+          {
+            "type": "ascension:particle_shape",
+            "shape": {
+              "type": "ring",
+              "radius": 2.8,
+              "points": 40,
+              "offset": [
+                0,
+                0.1,
+                0
+              ],
+              "frame": "world"
+            },
+            "emitter": {
+              "particle": "minecraft:dust",
+              "color": "#FFE9A0",
+              "size": 1.6,
+              "motion": "radial_out",
+              "speed": 0.12
+            },
+            "anim": {
+              "duration": 8,
+              "grow_from": 0.4
+            }
+          },
+          {
+            "comment": "absorbed force pulled into the bell",
+            "type": "ascension:particle_shape",
+            "shape": {
+              "type": "sphere_volume",
+              "radius": 1.4,
+              "points": 10,
+              "placement": "random",
+              "frame": "world"
+            },
+            "emitter": {
+              "particle": "minecraft:dust",
+              "color": "#FFCC00",
+              "size": 1.2,
+              "motion": "radial_in",
+              "speed": 0.15
+            }
+          },
+          {
+            "comment": "the striking log swings in",
+            "type": "ascension:particle_shape",
+            "shape": {
+              "type": "line",
+              "length": 1.5,
+              "points": 8,
+              "offset": [
+                0,
+                0.2,
+                -2.1
+              ]
+            },
+            "emitter": {
+              "particle": "minecraft:end_rod",
+              "motion": "tangent",
+              "speed": 0.4
+            }
+          },
+          {
+            "type": "ascension:screen_fx",
+            "targets": "caster",
+            "duration": 6,
+            "fade_in": 1,
+            "fade_out": 4,
+            "shake": 0.6,
+            "shake_speed": 3.0
+          }
+        ]
+      },
+      "on_start": [
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:block.bell.use",
+          "volume": 2.0,
+          "pitch": 0.5
+        },
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 1.0,
+          "pitch": 0.5
+        },
+        {
+          "comment": "the bell forms from the mouth upward",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "profile",
+            "radius": 1.6,
+            "height": 2.5,
+            "points": 18,
+            "spacing": 0.15,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "profile": [
+              {
+                "at": 0.0,
+                "scale": 1.0
+              },
+              {
+                "at": 0.05,
+                "scale": 0.9
+              },
+              {
+                "at": 0.14,
+                "scale": 0.78
+              },
+              {
+                "at": 0.45,
+                "scale": 0.76
+              },
+              {
+                "at": 0.75,
+                "scale": 0.7
+              },
+              {
+                "at": 0.88,
+                "scale": 0.52
+              },
+              {
+                "at": 0.95,
+                "scale": 0.3
+              },
+              {
+                "at": 1.0,
+                "scale": 0.12
+              }
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFE9A0",
+            "size": 1.2
+          },
+          "anim": {
+            "duration": 12,
+            "reveal": true
+          }
+        },
+        {
+          "comment": "bell body: flared mouth, straight waist, rounded shoulders, crown",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "profile",
+            "radius": 1.6,
+            "height": 2.5,
+            "points": 12,
+            "spacing": 0.25,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "profile": [
+              {
+                "at": 0.0,
+                "scale": 1.0
+              },
+              {
+                "at": 0.05,
+                "scale": 0.9
+              },
+              {
+                "at": 0.14,
+                "scale": 0.78
+              },
+              {
+                "at": 0.45,
+                "scale": 0.76
+              },
+              {
+                "at": 0.75,
+                "scale": 0.7
+              },
+              {
+                "at": 0.88,
+                "scale": 0.52
+              },
+              {
+                "at": 0.95,
+                "scale": 0.3
+              },
+              {
+                "at": 1.0,
+                "scale": 0.12
+              }
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#C9A227",
+            "size": 1.0
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "eight vertical ribs (casting seams)",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "profile",
+            "radius": 1.6,
+            "height": 2.5,
+            "points": 8,
+            "spacing": 0.25,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "profile": [
+              {
+                "at": 0.0,
+                "scale": 1.0
+              },
+              {
+                "at": 0.05,
+                "scale": 0.9
+              },
+              {
+                "at": 0.14,
+                "scale": 0.78
+              },
+              {
+                "at": 0.45,
+                "scale": 0.76
+              },
+              {
+                "at": 0.75,
+                "scale": 0.7
+              },
+              {
+                "at": 0.88,
+                "scale": 0.52
+              },
+              {
+                "at": 0.95,
+                "scale": 0.3
+              },
+              {
+                "at": 1.0,
+                "scale": 0.12
+              }
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#8C6A1E",
+            "size": 0.8
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.25,
+            "points": 24,
+            "offset": [
+              0,
+              -0.55,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFE9A0",
+            "size": 1.4
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.22,
+            "points": 24,
+            "offset": [
+              0,
+              0.22,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFE9A0",
+            "size": 1.4
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.12,
+            "points": 24,
+            "offset": [
+              0,
+              0.97,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFE9A0",
+            "size": 1.4
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "heavy rim at the mouth",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.62,
+            "points": 36,
+            "offset": [
+              0,
+              -0.87,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#8C6A1E",
+            "size": 1.8
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "eight lotus-petal flames around the mouth",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.78,
+            "points": 8,
+            "offset": [
+              0,
+              -0.84,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:flame"
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "studs, first row",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.18,
+            "points": 12,
+            "offset": [
+              0,
+              0.5,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFF1B8",
+            "size": 2.0
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "studs, second row, offset half a step",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.16,
+            "points": 12,
+            "rotation": [
+              0,
+              15,
+              0
+            ],
+            "offset": [
+              0,
+              0.7,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFF1B8",
+            "size": 2.0
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "hanging loop on top",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 0.3,
+            "points": 14,
+            "rotation": [
+              90,
+              0,
+              0
+            ],
+            "offset": [
+              0,
+              1.92,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#8C6A1E",
+            "size": 1.4
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "neck between crown and loop",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "line",
+            "length": 0.32,
+            "points": 4,
+            "rotation": [
+              90,
+              0,
+              0
+            ],
+            "offset": [
+              0,
+              1.6,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#8C6A1E",
+            "size": 1.4
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "striking log hanging behind the bell",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "line",
+            "length": 1.5,
+            "points": 8,
+            "offset": [
+              0,
+              0.2,
+              -2.1
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#6B4423",
+            "size": 1.8
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "light on the ground inside the bell",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "disc",
+            "radius": 1.5,
+            "points": 10,
+            "placement": "random",
+            "offset": [
+              0,
+              -0.85,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:end_rod",
+            "motion": "up",
+            "speed": 0.02
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 8,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "type": "ascension:screen_fx",
+          "targets": "caster",
+          "duration": 20,
+          "fade_in": 2,
+          "fade_out": 18,
+          "tint": "#FFCC00",
+          "vignette": 0.4,
+          "fov_delta": -4.0
+        }
+      ],
+      "on_end": [
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 2.0,
+          "pitch": 0.5
+        },
+        {
+          "type": "ascension:repeat",
+          "times": 3,
+          "interval": 6,
+          "actions": [
+            {
+              "type": "ascension:sound",
+              "sound": "minecraft:block.bell.use",
+              "volume": 2.0,
+              "pitch": 0.5
+            },
+            {
+              "type": "ascension:particle_shape",
+              "shape": {
+                "type": "ring",
+                "radius": 2.8,
+                "points": 40,
+                "offset": [
+                  0,
+                  0.1,
+                  0
+                ],
+                "frame": "world"
+              },
+              "emitter": {
+                "particle": "minecraft:dust",
+                "color": "#FFE9A0",
+                "size": 1.6,
+                "motion": "radial_out",
+                "speed": 0.12
+              },
+              "anim": {
+                "duration": 8,
+                "grow_from": 0.4
+              }
+            }
+          ]
+        },
+        {
+          "comment": "bell shatters",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 2.2,
+            "points": 40,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFCC00",
+            "motion": "radial_out",
+            "speed": 0.3,
+            "speed_jitter": 0.5
+          }
+        },
+        {
+          "comment": "expanding shockwave ring, 10 ticks, same radius as the damage area",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": {
+              "start": 5.0,
+              "per_major_realm": 1.0,
+              "per_mastery": 0.5,
+              "path": "ascension:foundation/body"
+            },
+            "points": 48,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "frame": "world",
+            "thickness": 1.0
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFD633",
+            "per_point": 2
+          },
+          "anim": {
+            "duration": 10,
+            "grow_from": 0.1
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": {
+              "start": 5.0,
+              "per_major_realm": 1.0,
+              "per_mastery": 0.5,
+              "path": "ascension:foundation/body"
+            },
+            "points": 36,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:flame",
+            "motion": "radial_out",
+            "speed": 0.1
+          },
+          "anim": {
+            "duration": 10,
+            "grow_from": 0.1,
+            "interval": 2
+          }
+        },
+        {
+          "type": "ascension:area_effect",
+          "area": {
+            "type": "sphere",
+            "radius": {
+              "start": 5.0,
+              "per_major_realm": 1.0,
+              "per_mastery": 0.5,
+              "path": "ascension:foundation/body"
+            }
+          },
+          "filter": {
+            "players": true,
+            "monsters": true,
+            "other": true
+          },
+          "damage": {
+            "amount": {
+              "start": 0.0,
+              "per_mastery": 1.0
+            },
+            "from_variable": "ascension:vajra/stored",
+            "variable_multiplier": 0.5,
+            "minimum": 2.0,
+            "falloff": "linear",
+            "damage_type": "minecraft:magic",
+            "knockback": {
+              "damage_scale": 0.2,
+              "upward": 0.3,
+              "mode": "away"
+            }
+          },
+          "hit_burst": {
+            "shape": {
+              "type": "sphere_volume",
+              "radius": 0.4,
+              "points": 6,
+              "placement": "random",
+              "frame": "world"
+            },
+            "emitter": {
+              "particle": "minecraft:firework",
+              "motion": "random",
+              "speed": 0.1
+            }
+          }
+        },
+        {
+          "type": "ascension:screen_fx",
+          "targets": "radius",
+          "radius": 24.0,
+          "duration": 14,
+          "fade_in": 1,
+          "fade_out": 10,
+          "shake": 1.0,
+          "shake_speed": 3.0
+        },
+        {
+          "type": "ascension:mastery_gate",
+          "minimum": "perfection",
+          "actions": [
+            {
+              "type": "ascension:area_effect",
+              "area": {
+                "type": "sphere",
+                "radius": {
+                  "start": 5.0,
+                  "per_major_realm": 1.0,
+                  "per_mastery": 0.5,
+                  "path": "ascension:foundation/body"
+                }
+              },
+              "filter": {
+                "players": true,
+                "monsters": true,
+                "other": true
+              },
+              "damage": {
+                "amount": 0.0,
+                "ignite_ticks": 100
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  },
+  "cost": {
+    "resource": "ascension:qi",
+    "amount": 10
+  }
+}
