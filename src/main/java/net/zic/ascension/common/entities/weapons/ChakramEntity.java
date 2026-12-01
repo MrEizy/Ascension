@@ -12,7 +12,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -50,6 +49,8 @@ import net.zic.ascension.common.util.ModTags;
 import net.zic.ascension.impl.core.skill.castable.QiCoatingManager;
 import net.zic.ascension.impl.core.skill.castable.QiCoatingSelectionService;
 import net.zic.ascension.impl.core.skill.castable.QiCoatingService;
+import net.zic.ascension.world_protection.api.ModificationTicket;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -57,6 +58,7 @@ import java.util.Set;
 public class ChakramEntity extends Projectile {
 
     public static final int OFFHAND_SLOT = -1;
+    private static final Identifier DESTRUCTION_SOURCE = Identifier.parse("ascension:chakram");
     private static final EntityDataAccessor<ItemStack> DATA_ITEM =
             SynchedEntityData.defineId(ChakramEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<Boolean> DATA_RETURNING =
@@ -186,15 +188,28 @@ public class ChakramEntity extends Projectile {
     }
 
     private boolean tryBreakDestructible(BlockHitResult hit) {
-        BlockState state = level().getBlockState(hit.getBlockPos());
+        if (!(level() instanceof ServerLevel server)) return false;
+        BlockPos pos = hit.getBlockPos();
+        if (!server.isInWorldBounds(pos)) return false;
+        var chunk = server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+        if (chunk == null) return false;
+        BlockState state = chunk.getBlockState(pos);
         if (!state.is(ModTags.Blocks.CHAKRAM_DESTRUCTION)) return false;
 
-        if (level() instanceof ServerLevel server) {
-            server.destroyBlock(hit.getBlockPos(), false, this);
-            server.sendParticles(ParticleTypes.CRIT,
-                    hit.getLocation().x, hit.getLocation().y, hit.getLocation().z,
-                    6, 0.2, 0.2, 0.2, 0.1);
+        BlockState replacement = state.getFluidState().createLegacyBlock();
+        try (ModificationTicket ticket = WorldProtectionAPI.beginModification(server, DESTRUCTION_SOURCE, pos, replacement)) {
+            if (ticket.status() == ModificationTicket.Status.DISABLED) {
+                if (!server.destroyBlock(pos, false, this)) return false;
+            } else {
+                if (!ticket.allowed()) return false;
+                boolean destroyed = server.destroyBlock(pos, false, this);
+                ModificationTicket.Status result = ticket.commit();
+                if (!destroyed || result != ModificationTicket.Status.MODIFIED) return false;
+            }
         }
+        server.sendParticles(ParticleTypes.CRIT,
+                hit.getLocation().x, hit.getLocation().y, hit.getLocation().z,
+                6, 0.2, 0.2, 0.2, 0.1);
         return true;
     }
 
