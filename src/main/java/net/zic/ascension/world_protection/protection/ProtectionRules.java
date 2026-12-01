@@ -47,6 +47,14 @@ public final class ProtectionRules {
         return !WorldProtectionConfig.PROTECT_INVENTORIES.get() || current.isAir() || !hasInventory(level, pos);
     }
 
+    public static boolean allowsAdministrativeReplacement(ServerLevel level, BlockPos position,
+                                                          BlockState original, BlockState current) {
+        return !original.hasBlockEntity() && !current.hasBlockEntity()
+                && level.getBlockEntity(position) == null
+                && current.getDestroySpeed(level, position) >= 0.0F
+                && (current.isAir() || !hasInventory(level, position));
+    }
+
     private static boolean protectedState(ServerLevel level, BlockPos pos, BlockState state) {
         return (WorldProtectionConfig.PROTECT_FLUIDS.get() && !state.getFluidState().isEmpty())
                 || (WorldProtectionConfig.PROTECT_UNBREAKABLE.get() && state.getDestroySpeed(level, pos) < 0.0F);

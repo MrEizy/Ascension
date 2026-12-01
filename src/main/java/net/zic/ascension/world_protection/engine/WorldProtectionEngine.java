@@ -13,6 +13,7 @@ import net.zic.ascension.world_protection.config.WorldProtectionConfig;
 import net.zic.ascension.world_protection.protection.ProtectionRules;
 import net.zic.ascension.world_protection.performance.AdaptiveBudget;
 import net.zic.ascension.world_protection.restoration.RestorationScheduler;
+import net.zic.ascension.world_protection.restoration.RestorationConflictPolicy;
 import net.zic.ascension.world_protection.snapshot.BlockSnapshot;
 import net.zic.ascension.world_protection.snapshot.SnapshotStore;
 import net.zic.ascension.world_protection.storage.ChunkRestorationData;
@@ -91,6 +92,101 @@ public final class WorldProtectionEngine {
     public static boolean hasTrackedPositions(MinecraftServer server) {
         WorldProtectionEngine engine = ENGINES.get(server);
         return engine != null && (!engine.active.isEmpty() || engine.snapshots.size() != 0);
+    }
+
+    public static String administrativeStatus(MinecraftServer server) {
+        requireServerThread(server);
+        WorldProtectionEngine engine = ENGINES.get(server);
+        return "WSPE | activePending=" + (engine == null ? 0 : engine.snapshots.size())
+                + " | openTickets=" + (engine == null ? 0 : engine.active.size())
+                + " | Unloaded records and retained conflicts are not included; use status with a region.";
+    }
+
+    public enum AdministrativeAction {
+        RESTORE, RETRY, FORCE, FORGET
+    }
+
+    public enum AdministrativeResult {
+        QUEUED, FORGOTTEN, ALREADY_DUE, NOT_FOUND, WRONG_STATUS, UNSAFE, BUSY, UNAVAILABLE, UNREADABLE, MEMORY_PRESSURE
+    }
+
+    public static AdministrativeResult administer(ServerLevel level, BlockPos position, AdministrativeAction action) {
+        MinecraftServer server = requireServerThread(level);
+        if (!level.isInWorldBounds(position)) {
+            return AdministrativeResult.UNAVAILABLE;
+        }
+        LevelChunk chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+        if (chunk == null) {
+            return AdministrativeResult.UNAVAILABLE;
+        }
+        ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
+        if (data == null) {
+            return AdministrativeResult.NOT_FOUND;
+        }
+        if (!data.isReadable()) {
+            return AdministrativeResult.UNREADABLE;
+        }
+        WorldProtectionEngine engine = ENGINES.computeIfAbsent(server, ignored -> new WorldProtectionEngine());
+        long packed = position.asLong();
+        if (engine.active.containsKey(new PositionKey(level, packed))) {
+            return AdministrativeResult.BUSY;
+        }
+        var record = data.get(packed);
+        if (record == null) {
+            return AdministrativeResult.NOT_FOUND;
+        }
+        if (record.conflicted() != (action != AdministrativeAction.RESTORE)) {
+            return AdministrativeResult.WRONG_STATUS;
+        }
+        if (action == AdministrativeAction.FORGET) {
+            if (engine.snapshots.peek(level, packed) != null) {
+                return AdministrativeResult.BUSY;
+            }
+            WorldProtectionStorage.remove(chunk, packed);
+            return AdministrativeResult.FORGOTTEN;
+        }
+        long now = server.overworld().getGameTime();
+        if (action == AdministrativeAction.RESTORE) {
+            if (!data.isHydrated()) {
+                engine.hydrate(level, chunk, data);
+            }
+            BlockSnapshot snapshot = engine.snapshots.peek(level, packed);
+            if (snapshot == null) {
+                return AdministrativeResult.UNAVAILABLE;
+            }
+            if (snapshot.restoreAt() <= now) {
+                return AdministrativeResult.ALREADY_DUE;
+            }
+            engine.snapshots.reschedule(snapshot, now);
+            WorldProtectionStorage.put(chunk, engine.snapshots.peek(level, packed));
+            return AdministrativeResult.QUEUED;
+        }
+        BlockState current = chunk.getBlockState(position);
+        if (record.originalState().hasBlockEntity() || current.hasBlockEntity()
+                || level.getBlockEntity(position) != null) {
+            return AdministrativeResult.UNSAFE;
+        }
+        boolean safe = current.equals(record.originalState()) || current.equals(record.temporaryState())
+                || RestorationConflictPolicy.canRestoreThroughFlow(record.originalState(), record.temporaryState(),
+                current, WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get());
+        if ((!safe && action != AdministrativeAction.FORCE)
+                || (action == AdministrativeAction.FORCE && !current.equals(record.originalState())
+                && !ProtectionRules.allowsAdministrativeReplacement(level, position, record.originalState(), current))) {
+            return AdministrativeResult.UNSAFE;
+        }
+        if (engine.snapshots.peek(level, packed) != null) {
+            return AdministrativeResult.BUSY;
+        }
+        if (!engine.budget.admit()) {
+            return AdministrativeResult.MEMORY_PRESSURE;
+        }
+        if (!data.isHydrated()) {
+            engine.hydrate(level, chunk, data);
+        }
+        BlockState expected = action == AdministrativeAction.FORCE ? current : record.temporaryState();
+        engine.snapshots.putRecovered(level, position, record.originalState(), expected, now);
+        WorldProtectionStorage.put(chunk, engine.snapshots.peek(level, packed));
+        return AdministrativeResult.QUEUED;
     }
 
     public static void startBenchmark(MinecraftServer server) {

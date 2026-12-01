@@ -117,6 +117,14 @@ public final class ChunkRestorationData {
                 && record.originalState().getFluidState().isEmpty();
     }
 
+    public synchronized RestorationRecord get(long position) {
+        return records.get(position);
+    }
+
+    public synchronized int size() {
+        return records.size();
+    }
+
     public synchronized boolean hasConflict(long position) {
         RestorationRecord record = records.get(position);
         return record != null && record.conflicted();
