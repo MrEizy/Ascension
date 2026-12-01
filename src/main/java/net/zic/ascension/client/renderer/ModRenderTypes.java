@@ -29,6 +29,7 @@ public class ModRenderTypes {
     private static RenderType auraSurfaceNoDepth;
     private static RenderType qiCoating;
     private static RenderType qiCoatingDepth;
+    private static final RenderType[] FX_SURFACE = new RenderType[4];
     private static final Map<Identifier, RenderType[]> SWORD_QI = new HashMap<>();
     private static final Map<Identifier, RenderType> QI_COATING_TEXTURE_EMISSIVE = new HashMap<>();
     private static final Map<Identifier, RenderType> QI_COATING_ENTITY_TRANSLUCENT = new HashMap<>();
@@ -138,6 +139,32 @@ public class ModRenderTypes {
             );
         }
         return energySurfaceNoDepth;
+    }
+
+    /**
+     * Flat-coloured quads for the UniversalRenderer. Under an Iris shader pack this is the lightning type, like the other energy
+     * surfaces. Additive glows, or translucent; with or without depth testing (through walls).
+     */
+    public static RenderType fxSurface(boolean additive, boolean depth) {
+        if (IrisPipelineCompat.isShaderPackInUse()) {
+            return RenderTypes.lightning();
+        }
+        int index = (additive ? 0 : 2) + (depth ? 0 : 1);
+        if (FX_SURFACE[index] == null) {
+            RenderPipeline pipeline = switch (index) {
+                case 0 -> ModRenderPipelines.FX_SURFACE_ADD;
+                case 1 -> ModRenderPipelines.FX_SURFACE_ADD_NO_DEPTH;
+                case 2 -> ModRenderPipelines.FX_SURFACE_ALPHA;
+                default -> ModRenderPipelines.FX_SURFACE_ALPHA_NO_DEPTH;
+            };
+            FX_SURFACE[index] = RenderType.create(
+                    "ascension_fx_surface_" + index,
+                    RenderSetup.builder(pipeline)
+                            .setOutputTarget(MAIN_TARGET)
+                            .createRenderSetup()
+            );
+        }
+        return FX_SURFACE[index];
     }
 
     public static RenderType qiCoating() {
