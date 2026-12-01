@@ -13,7 +13,7 @@ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.client.renderer.ModRenderTypes;
-import net.zic.ascension.client.visual.DivineSenseClientState;
+import net.zic.ascension.client.renderer.UniversalRenderer;
 
 /**
  * Outlines revealed treasure veins through walls, using the same line render type and vertex calls your runtime
@@ -34,41 +34,41 @@ public final class InnerWorldVeinRenderer {
         InnerWorldVeinClientState.clear();
     }
 
-    @SubscribeEvent
-    public static void onAfterTranslucent(RenderLevelStageEvent.AfterTranslucentFeatures event) {
-        DivineSenseClientState state = DivineSenseClientState.get();
-        if (!state.isActive() || InnerWorldVeinClientState.get().isEmpty()) {
-            return;
-        }
-        Minecraft minecraft = Minecraft.getInstance();
-        if (minecraft.level == null) {
-            return;
-        }
-
-        Vec3 camera = minecraft.gameRenderer.getMainCamera().position();
-        PoseStack.Pose pose = event.getPoseStack().last();
-        MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
-        VertexConsumer lines = buffers.getBuffer(ModRenderTypes.linesNoDepth());
-
-        int color = state.color();
-        int red = (color >> 16) & 0xFF;
-        int green = (color >> 8) & 0xFF;
-        int blue = color & 0xFF;
-        int alpha = (int) (170 + 85 * Math.sin(state.elapsedSeconds() * 5.0F));
-
-        boolean drew = false;
-        for (BlockPos pos : InnerWorldVeinClientState.get()) {
-            Vec3 center = Vec3.atCenterOf(pos);
-            if (!state.isWaveReaching(center)) {
-                continue;
-            }
-            box(lines, pose, center.subtract(camera), 0.62, red, green, blue, alpha);
-            drew = true;
-        }
-        if (drew) {
-            buffers.endBatch(ModRenderTypes.linesNoDepth());
-        }
-    }
+//    @SubscribeEvent
+//    public static void onAfterTranslucent(RenderLevelStageEvent.AfterTranslucentFeatures event) {
+//        UniversalRenderer state = UniversalRenderer.get();
+//        if (!state.isActive() || InnerWorldVeinClientState.get().isEmpty()) {
+//            return;
+//        }
+//        Minecraft minecraft = Minecraft.getInstance();
+//        if (minecraft.level == null) {
+//            return;
+//        }
+//
+//        Vec3 camera = minecraft.gameRenderer.getMainCamera().position();
+//        PoseStack.Pose pose = event.getPoseStack().last();
+//        MultiBufferSource.BufferSource buffers = minecraft.renderBuffers().bufferSource();
+//        VertexConsumer lines = buffers.getBuffer(ModRenderTypes.linesNoDepth());
+//
+//        int color = state.color();
+//        int red = (color >> 16) & 0xFF;
+//        int green = (color >> 8) & 0xFF;
+//        int blue = color & 0xFF;
+//        int alpha = (int) (170 + 85 * Math.sin(state.elapsedSeconds() * 5.0F));
+//
+//        boolean drew = false;
+//        for (BlockPos pos : InnerWorldVeinClientState.get()) {
+//            Vec3 center = Vec3.atCenterOf(pos);
+//            if (!state.isWaveReaching(center)) {
+//                continue;
+//            }
+//            box(lines, pose, center.subtract(camera), 0.62, red, green, blue, alpha);
+//            drew = true;
+//        }
+//        if (drew) {
+//            buffers.endBatch(ModRenderTypes.linesNoDepth());
+//        }
+//    }
 
     private static void box(VertexConsumer lines, PoseStack.Pose pose, Vec3 c, double h, int r, int g, int b, int a) {
         double[] xs = {c.x - h, c.x + h};

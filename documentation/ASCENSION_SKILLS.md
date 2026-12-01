@@ -11,6 +11,7 @@ Most normal content should require no Java. Active skills are assembled from tar
 - [Files and workflow](#files-and-workflow)
 - [Active skills](#active-skills)
 - [Cast modes and mastery](#cast-modes-and-mastery)
+- [Advanced active skills](#advanced-active-skills)
 - [Passive skills](#passive-skills)
 - [Runtime conditions](#runtime-conditions)
 - [Scheduled actions and variables](#scheduled-actions-and-variables)
@@ -22,10 +23,12 @@ Most normal content should require no Java. Active skills are assembled from tar
 - [Targeting](#targeting)
 - [Actions and definitions](#actions-and-definitions)
 - [Damage](#damage)
+- [Fx actions](#fx-actions)
 - [Runtime objects](#runtime-objects)
 - [Datapack resources](#datapack-resources)
 - [Visuals and particle fields](#visuals-and-particle-fields)
 - [Complete miniature technique](#complete-miniature-technique)
+- [Complete aura skills](#complete-aura-skills)
 - [Glossary](#glossary)
 
 # Files and workflow
@@ -61,6 +64,7 @@ Normal workflow:
 | Skill type | Use it for |
 |---|---|
 | `ascension:active` | Instant, charge, channel, combat, movement, projectile, and cultivation skills |
+| `ascension:active_advanced` | Everything `ascension:active` does, plus clean-up for auras, followers, and other effects that outlive the cast |
 | `ascension:passive` | Always-on, levelled, toggleable, defensive, resource, projectile, and attack-triggered passives |
 | `ascension:absorption_cultivation` | Hold-to-absorb skills that take in blocks and items to cultivate a path, or to evolve a physique or bloodline |
 
@@ -227,6 +231,28 @@ Use a mastery gate for new behaviour:
   "actions": [{ "type": "ascension:stagger", "amount": 20 }]
 }
 ```
+
+# Advanced active skills
+`ascension:active_advanced` is `ascension:active` plus lifecycle handling for long-lived effects. It accepts **every** field of `ascension:active` (cast, target, actions, cost, cooldown, mastery, definitions...) and adds two:
+
+| Extra field | Default | Meaning |
+|---|---|---|
+| `on_remove` | Empty | Actions run on every entity holding the skill when the skill is removed from them |
+| `end_auras_on_remove` | `true` | Auras this skill started end quietly when the skill is removed or detached from the entity |
+
+```json
+{
+  "type": "ascension:active_advanced",
+  "name": "Foxfire Manipulation",
+  "description": "Summon foxfire orbs that circle you and burn nearby enemies.",
+  "cooldown": 900,
+  "mastery_cap": "transcendence",
+  "actions": [ { "type": "ascension:aura", "key": "example:foxfire", "duration": 600 } ],
+  "on_remove": [ { "type": "ascension:message", "message": "The foxfire fades." } ]
+}
+```
+
+Use it for any skill that leaves something running after the cast: [auras](#auras), followers, effects that follow the caster, timed destruction. The [Fx actions](#fx-actions) are registered globally, so a plain `ascension:active` skill can use them too; the difference is that only `active_advanced` cleans up the auras it started when the skill goes away.
 
 # Passive skills
 All normal passives use `ascension:passive`.
@@ -869,6 +895,11 @@ Built-in actions:
 | `ascension:persistent_visual` | Apply/remove an owned persistent visual |
 | `ascension:beam` | Spawn a gameplay beam definition |
 | `ascension:weapon_swing` | Projected weapon attack/VFX |
+| `ascension:particle_shape` | Particle shape: slashes, rings, bells, helixes, scatter; instant, growing, sweeping, or following |
+| `ascension:area_effect` | Hit everything in a volume |
+| `ascension:block_break` | Block destruction engine |
+| `ascension:aura` | Timed session with hooks and auto-attacking followers |
+| `ascension:screen_fx` | Tint, vignette, shake, FOV, post-effect on screens |
 
 Common forms:
 ```json
@@ -950,6 +981,466 @@ Weapon swings use the same profile:
   "classifications": ["ascension:skill", "ascension:weapon", "ascension:sword"]
 }
 ```
+
+# Fx actions
+Five actions add data-driven visuals, area effects, world destruction, persistent sessions, and screen effects. They are ordinary actions: they go in `actions`, in `on_start`/`on_end`, in trigger lists, inside `delay`/`repeat`/`conditional`/`mastery_gate`, or in the hooks of an aura.
+
+| Action | Purpose |
+|---|---|
+| `ascension:particle_shape` | Draw any [shape](#shapes) with particles: instantly, growing, sweeping, or following a subject |
+| `ascension:area_effect` | Hit everything in a volume: damage, knockback, ignite, nested actions |
+| `ascension:block_break` | World destruction engine: any volume, instant or rippling, drops, debris, regrowth |
+| `ascension:aura` | Timed session on the caster: hooks, absorbed damage, orbiting followers that auto-attack |
+| `ascension:screen_fx` | Tint, vignette, camera shake, FOV punch, post-effect on players' screens |
+
+Subjects follow the normal rules: `caster`, `target`, `origin`, `position`. `origin` (the default for most fx actions) is the middle of the caster's body; `target`/`position` actions run once per resolved target.
+
+## Numbers
+Every numeric field in the fx actions (durations, radii, counts, damage, ranges, strengths) accepts three forms:
+
+```json
+"radius": 5
+"radius": { "base": 5, "per_mastery": 1 }
+"radius": { "start": 5, "per_major_realm": 1, "per_minor_realm": 0.2, "path": "ascension:foundation/body", "per_mastery": 0.5 }
+```
+1. A plain number.
+2. Any [ScaledValue](#scaled-values) (the `base` form, with `terms`, `stat`, `ascension:context`...).
+3. The **scaling object**, recognised by its `start` key. It adds realm scaling without writing terms:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `start` | Required | Starting value |
+| `per_major_realm` | `0` | Added per major realm of `path` |
+| `per_minor_realm` | `0` | Added per minor realm of `path` |
+| `path` | None | Path whose realm is read; realm terms need it |
+| `per_mastery` | `0` | Added per mastery rank above Initiate (`0..4`), same as ScaledValue |
+| `attribute`, `attribute_factor` | None, `1` | Adds an entity attribute's value times the factor |
+| `plus` | `0` | Any ScaledValue added on top |
+| `floor` | `false` | Round down before the multiplier |
+| `multiplier` | None | Another number (any form) the result is multiplied by |
+| `min`, `max` | None | Final clamps |
+
+`value = (start + plus + major × per_major_realm + minor × per_minor_realm + ranks × per_mastery + attribute × factor)`, floored if asked, times `multiplier`, then clamped. Realm terms are read from the caster; a caster without the path gets `0` for them.
+
+Example, damage that is `(2 + 0.5 per major realm)` multiplied by `(attribute + 0.8 per major + 0.2 per minor)`:
+```json
+"amount": {
+  "start": 2, "per_major_realm": 0.5, "path": "ascension:foundation/soul",
+  "multiplier": {
+    "start": 0, "attribute": "example:skill_damage_multiplier",
+    "per_major_realm": 0.8, "per_minor_realm": 0.2, "path": "ascension:foundation/soul", "min": 1
+  }
+}
+```
+
+## Shapes
+A shape says **where** things go. Particles, orbit trails, and beams all use the same shape object. Everything is built in a local frame (+Y up, +Z forward), then spun, rotated, offset, and mapped into the world.
+
+```json
+"shape": { "type": "ring", "radius": 3, "points": 36, "offset": [0, -0.9, 0] }
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `type` | `point` | Shape type, see below |
+| `radius`, `height`, `length` | `1`, `2`, `4` | Size; which ones matter depends on the type. Numbers (see [Numbers](#numbers)) |
+| `arc` | `360` | Degrees covered by `ring`/`arc` |
+| `points` | `32` | Point count (per ring for ringed shapes with `precise`/`jittered`) |
+| `spacing` | `0` | Blocks between points; overrides `points` for lines/arcs/rings/helixes. For ringed shapes, the distance between rings |
+| `placement` | `precise` | `precise` evenly spaced, `jittered` staggered rings plus noise, `random` random samples |
+| `frame` | `yaw` | `world`, `yaw` (+Z is the subject's horizontal facing), `look` (+Z is where the subject looks) |
+| `offset` | `[0,0,0]` | Moved after rotation, before the frame is applied. Relative to the anchor (the middle of the subject's body) |
+| `rotation` | `[0,0,0]` | Degrees `[x, y, z]`. `z` tilts a slash |
+| `spin` | `0` | Degrees per tick the shape turns around its own Y axis |
+| `jitter` | `0` | Random noise in blocks added to every point |
+| `turns` | `2` | Turns of a `helix` or `spiral` |
+| `thickness` | `0` | Random spread across a `ring`, `arc`, or `line` |
+| `profile` | Empty | Revolved curve for `profile` |
+
+| Type | Description |
+|---|---|
+| `point` | One point at the anchor |
+| `ring` | Circle of `radius`. With `arc` below 360 it is centred on forward |
+| `arc` | A slice of a ring centred on forward: slashes, crescents |
+| `line` | From the anchor along +Z for `length` |
+| `helix` | Circle rising over `height`, `turns` times |
+| `spiral` | Flat spiral from the centre out to `radius` |
+| `disc` | Filled disc |
+| `sphere` | Sphere surface |
+| `sphere_volume` | Filled sphere |
+| `box` | `±radius` on X, `0..height` on Y, `0..length` on Z |
+| `cylinder` | Cylinder surface of `radius` and `height`, in rings |
+| `cone` | Apex at the anchor opening along +Z: base radius `radius` at `length` |
+| `profile` | Surface of revolution: the radius at each height fraction is `radius × scale` |
+
+A `profile` makes bells, vases, domes, and pagodas. `at` runs `0` (bottom) to `1` (top) along `height`:
+```json
+"shape": {
+  "type": "profile", "radius": 2, "height": 2.2, "points": 18, "spacing": 0.3,
+  "profile": [
+    { "at": 0.0, "scale": 0.75 },
+    { "at": 0.3, "scale": 1.0 },
+    { "at": 0.7, "scale": 1.0 },
+    { "at": 1.0, "scale": 0.6 }
+  ]
+}
+```
+With `precise` the rings line up into straight vertical meridians; with `jittered` alternate rings are staggered.
+
+## Particle emitters
+An emitter says **what** is drawn at each point and how it moves.
+
+```json
+"emitter": { "particle": "minecraft:dust", "color": "#FFCC00", "motion": "radial_out", "speed": 0.3, "speed_jitter": 0.5 }
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `particle` | `minecraft:end_rod` | Particle type. `minecraft:dust` and `minecraft:dust_color_transition` use the colour fields; other particles must be simple (no options) |
+| `color`, `end_color` | None | `#RRGGBB`. `end_color` is the fade colour of `dust_color_transition` |
+| `size` | `1` | Dust size |
+| `per_point` | `1` | Particles per shape point |
+| `motion` | `none` | How each particle moves, see below |
+| `speed` | `0` | Velocity along the motion direction. A number (see [Numbers](#numbers)) |
+| `speed_jitter` | `0` | Random fraction (`0.5` is ±50%) |
+| `direction` | `[0,1,0]` | Fixed world direction for `motion: direction` |
+| `spread` | `0` | Random extra velocity |
+| `chance` | `1` | Chance each point emits |
+| `max_particles` | `2048` | Safety cap per emission |
+
+| Motion | Moves |
+|---|---|
+| `none` | Stays |
+| `radial_out` / `radial_in` | Away from / toward the shape's axis |
+| `tangent` | Around the axis (swirls on rings and helixes) and **along** a `line` or `arc` |
+| `up` / `down` | Straight up / down |
+| `direction` | Along `direction` |
+| `random` | Random direction |
+| `toward_center` | Toward the anchor |
+
+To fire particles out of the caster, use a `line` on the `look` frame with `motion: tangent`: the particles stream along the line.
+
+## particle_shape
+Combines a shape, an emitter, and optional animation.
+
+```json
+{
+  "type": "ascension:particle_shape",
+  "subject": "origin",
+  "shape": { "type": "ring", "radius": 5, "points": 48 },
+  "emitter": { "particle": "minecraft:flame", "motion": "radial_out", "speed": 0.1 },
+  "anim": { "duration": 10, "grow_from": 0.1 }
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `subject` | `origin` | Where the shape is anchored and whose facing it uses |
+| `shape` | `point` | See [Shapes](#shapes) |
+| `emitter` | `end_rod` | See [Particle emitters](#particle-emitters) |
+| `anim` | Instant | Animation below |
+
+| `anim` field | Default | Meaning |
+|---|---|---|
+| `duration` | `0` | Ticks the shape lasts. `0` draws once. `-1` lasts until its `bind` aura ends (hard cap 72000) |
+| `interval` | `1` | Ticks between draws |
+| `delay` | `0` | Ticks before the first draw |
+| `grow_from` | `1` | Radius and length start at this fraction and grow to full over `duration`: shockwaves |
+| `reveal` | `false` | Draw the shape progressively over `duration` instead of all at once: a slash sweeping through its arc |
+| `follow` | `false` | Re-anchor to the subject (position **and** facing) every draw |
+| `bind` | None | Aura key. The animation stops when that aura is not active on the caster |
+
+Common patterns:
+```json
+// slash that sweeps through its arc, tilted 35 degrees
+{
+  "type": "ascension:particle_shape",
+  "shape": { "type": "arc", "radius": 4, "arc": 140, "points": 40, "rotation": [0, 0, 35],
+             "thickness": 0.3, "offset": [0, 0.3, 1.0], "placement": "jittered", "frame": "look" },
+  "emitter": { "particle": "minecraft:end_rod", "motion": "tangent", "speed": 0.2 },
+  "anim": { "duration": 6, "reveal": true }
+}
+
+// particles swirling around you while an aura is up
+{
+  "type": "ascension:particle_shape",
+  "shape": { "type": "helix", "radius": 1.2, "height": 2.2, "turns": 2, "points": 40, "offset": [0, -0.9, 0], "spin": 12 },
+  "emitter": { "particle": "minecraft:soul_fire_flame", "motion": "tangent", "speed": 0.05 },
+  "anim": { "duration": -1, "interval": 2, "follow": true, "bind": "example:my_aura" }
+}
+
+// a stream shooting out of you along your look direction
+{
+  "type": "ascension:particle_shape",
+  "shape": { "type": "line", "length": 6, "points": 12, "frame": "look", "offset": [0, 0, 0.5] },
+  "emitter": { "particle": "minecraft:electric_spark", "motion": "tangent", "speed": 0.8, "per_point": 2 }
+}
+
+// random burst: sphere_volume with random placement
+{
+  "type": "ascension:particle_shape",
+  "shape": { "type": "sphere_volume", "radius": 2.2, "points": 40, "placement": "random", "frame": "world" },
+  "emitter": { "particle": "minecraft:dust", "color": "#FFCC00", "motion": "radial_out", "speed": 0.3 }
+}
+```
+Every particle is sent with its own velocity, so keep `points × per_point` reasonable and prefer `interval: 2..4` for long-lived follow shapes.
+
+## area_effect
+Hits everything inside a volume.
+
+```json
+{
+  "type": "ascension:area_effect",
+  "area": { "type": "sphere", "radius": 5 },
+  "filter": { "players": true, "monsters": true, "other": true },
+  "select": "all",
+  "damage": {
+    "amount": 0,
+    "from_variable": "example:stored",
+    "variable_multiplier": 0.5,
+    "minimum": 2,
+    "falloff": "linear",
+    "knockback": { "damage_scale": 0.2, "upward": 0.3, "mode": "away" }
+  },
+  "on_hit": [ { "type": "ascension:sound", "subject": "target", "sound": "minecraft:entity.generic.explode" } ]
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `subject` | `origin` | Centre and facing of the area |
+| `area` | Sphere radius 3 | Volume, see below |
+| `filter` | Monsters and other, not players | Who may be hit, see below |
+| `select` | `all` | `all`, `nearest`, `farthest`, `random`, `lowest_health`, `highest_health`, `last_hurt_by_owner` |
+| `max_targets` | `0` | Cap after selecting (`0` is no cap) |
+| `damage` | None | Damage profile below |
+| `on_hit` | Empty | Actions run once per hit entity (`target` is that entity) |
+| `hit_burst` | None | `{ "shape": ..., "emitter": ... }` drawn on each hit entity |
+
+Area volumes (also used by `block_break`):
+
+| `type` | Uses |
+|---|---|
+| `sphere` | `radius` |
+| `cylinder` | `radius`, and `height` (`axis: y`, upright) or `length` (`axis: forward`, a tunnel) |
+| `box` | Half extents `radius` (X), `height` (Y), `length` (Z) |
+| `cone` | Apex at the origin, base `radius` at `length`, opening forward |
+| `sector` | Flat pie slice: `radius`, half-height `height`, full `angle` degrees, facing forward. Melee arcs |
+
+Other area fields: `angle` (default `120`), `clip` (`none`, `upper`, `lower`: keep only the half above / below the origin), `frame` (default `yaw`), `offset` (centre shift in the frame). Numbers accept [every form](#numbers).
+
+Filter:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `players` | `false` | Hit players |
+| `monsters` | `true` | Hit hostile mobs |
+| `other` | `true` | Hit everything else living |
+| `allies` | `false` | Hit teammates and the caster's pets |
+| `line_of_sight` | `false` | Require line of sight from the caster |
+| `include`, `exclude` | Empty | Entity type ID lists |
+
+Damage:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `amount` | `0` | Flat damage. Any [number form](#numbers) |
+| `from_variable`, `variable_multiplier` | None, `1` | Adds a runtime variable times the multiplier (for example damage an aura stored) |
+| `minimum` | `0` | Floor before jitter and falloff |
+| `jitter_min`, `jitter_max` | `1`, `1` | Random multiplier range per hit |
+| `falloff` | `none` | `none`, `linear`, `quadratic` with distance from the centre |
+| `damage_type` | `minecraft:magic` | Minecraft damage type |
+| `classifications`, `path`, `technique` | Empty | Same meaning as in [Damage](#damage) |
+| `ignite_ticks` | `0` | Set the target on fire |
+| `knockback` | None | `strength`, `damage_scale`, `upward` (`0.3`), `mode` (`away`, `toward`, `look`, `up`) |
+
+Knockback is `strength × falloff + damage dealt × damage_scale`. This damage goes through the shared damage path, but it is a flat amount; when you need stats, weapon, and attributes, put a normal `ascension:damage` in `on_hit` instead.
+
+Runtime variables available in `on_hit`: `ascension:area/fraction` (`0` centre to `1` edge) and `ascension:area/targets` (number of hit entities).
+
+## block_break
+Destroys blocks inside an area.
+
+```json
+{
+  "type": "ascension:block_break",
+  "area": { "type": "sphere", "radius": 6, "clip": "lower", "offset": [0, -1, 6] },
+  "pacing": { "mode": "ripple", "duration": 12, "max_blocks": 6000 },
+  "filter": { "max_hardness": 50, "blacklist_tag": "minecraft:wither_immune" },
+  "result": { "debris": 3, "debris_speed": 0.4, "effect_chance": 0.15, "regen_after": 200 },
+  "respect_protection": true
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `subject` | `origin` | Anchor and facing of the area |
+| `area` | Sphere radius 3 | Any [area volume](#area_effect). Radius is capped at 64 |
+| `respect_protection` | `true` | Ask protection and claim mods before each block of a player's skill |
+
+Pacing:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `mode` | `instant` | `instant`, or `ripple`: blocks go from the centre outward |
+| `duration` | `10` | Ticks a ripple spreads over |
+| `blocks_per_tick` | `0` | Fixed batch size; `0` derives it from `duration` |
+| `max_blocks` | `20000` | Closest blocks kept when the volume is bigger |
+
+Filter:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `max_hardness` | `-1` | Skip blocks harder than this (`-1` is no limit) |
+| `whitelist_tag` | None | Only blocks in this block tag |
+| `blacklist_tag` | None | Never blocks in this block tag |
+| `destroy_unbreakable` | `false` | Allow bedrock and similar |
+| `skip_block_entities` | `true` | Leave chests, furnaces, spawners alone |
+| `break_fluids` | `false` | Also remove fluids |
+
+Result:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `drops` | `false` | Blocks drop their items |
+| `drop_chance` | `1` | Chance a broken block drops |
+| `replace_with` | Air | Block left behind (scorched earth, obsidian, magma) |
+| `regen_after` | `0` | Ticks until the block is restored (`0` is permanent) |
+| `debris` | `0` | Debris particles per block |
+| `debris_speed` | `0.3` | Debris velocity |
+| `effect_chance` | `0.2` | Chance per block of the vanilla break sound and particles |
+
+Regeneration only restores a block if nothing else was built there in the meantime, and anything still pending is restored when the server stops, so a shutdown never leaves permanent holes.
+
+## Auras
+An aura is a timed session on the caster that outlives the cast. It owns its own variables, per-tick actions, hooks for taking and dealing damage, and orbiting followers that can attack on their own. Foxfire (orbs that shoot nearby enemies) and Indestructible Vajra (absorb damage, release it when it ends) are both auras.
+
+```json
+{
+  "type": "ascension:aura",
+  "key": "example:my_aura",
+  "duration": 200,
+  "stacking": "refresh",
+  "on_start": [],
+  "on_tick": [],
+  "on_end": [],
+  "hurt": { "absorb": 1, "store_variable": "example:stored", "actions": [] },
+  "hit": { "cooldown": 10, "actions": [] },
+  "orbitals": []
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `key` | Required | Aura ID. Unique per caster; `bind` and `stacking` use it |
+| `duration` | `200` | Ticks. Any [number form](#numbers). Capped at 72000 |
+| `stacking` | `refresh` | What casting again does while it is up: `refresh` restarts the timer, `replace` ends it and starts a new one, `ignore` does nothing, `toggle` ends it |
+| `tick_interval` | `1` | Ticks between `on_tick` runs |
+| `on_start`, `on_tick`, `on_end` | Empty | Actions. `on_end` runs on a natural end or a toggle, not on death, logout, dimension change, or skill removal |
+| `hurt` | None | Runs when the caster takes damage |
+| `hit` | None | Runs when the caster damages something |
+| `orbitals` | Empty | Orbiting followers |
+
+The caster is the aura's owner in every hook. Actions inside see the usual variables from the cast plus:
+
+| Variable | Meaning |
+|---|---|
+| `ascension:aura/age` | Ticks since start |
+| `ascension:aura/remaining` | Ticks left |
+| `ascension:aura/damage_taken` | Damage of the hit being processed in `hurt` |
+| `ascension:aura/hit_damage` | Damage of the hit being processed in `hit` |
+| Your own, from `store_variable` | Whatever the aura has stored |
+
+Variables stored by the aura can be read with `ascension:context` in any ScaledValue, with `from_variable` in fx damage, or in a runtime `variable` condition.
+
+An aura ends when its duration runs out, when the caster dies, logs out, or changes dimension, when it is toggled or replaced, or, for `ascension:active_advanced` skills, when the skill is removed.
+
+### hurt
+| Field | Default | Meaning |
+|---|---|---|
+| `absorb` | `0` | Fraction `0..1` of each incoming hit negated |
+| `store_variable` | None | Variable the absorbed damage is added to |
+| `store_ratio` | `1` | Multiplier on what is stored |
+| `max_stored` | None | Cap on the stored total |
+| `actions` | Empty | Run per hit; `target` is the attacker |
+
+### hit
+| Field | Default | Meaning |
+|---|---|---|
+| `cooldown` | `0` | Ticks between runs |
+| `actions` | Empty | Run when the caster hurts something; `target` is the victim. Damage dealt by these actions does not retrigger the hook |
+
+### Orbitals
+Followers drawn with particles that circle, trail, or surround the caster. Each can attack nearby targets by itself.
+
+| Field | Default | Meaning |
+|---|---|---|
+| `count` | `3` | Followers (max 64). Any [number form](#numbers) |
+| `layout` | `ring` | `ring` flat circle, `wheel` vertical circle facing forward, `figure_eight`, `trail` follows the caster's path `lag` ticks apart, `behind` a fan behind the caster |
+| `radius` | `2` | Layout size |
+| `height` | `1.5` | Height above the caster's feet |
+| `bob_amplitude`, `bob_speed` | `0`, `0.05` | Vertical bobbing |
+| `angular_speed` | `5` | Degrees per tick around the layout |
+| `spread` | `120` | Fan angle for `behind` |
+| `lag` | `6` | Ticks of delay between followers for `trail` |
+| `body` | None | `{ "shape": ..., "emitter": ... }` drawn at each follower every tick |
+| `trail` | None | Same, drawn at each follower's previous position |
+| `attack` | None | Auto-attack, below |
+
+Attack:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `range` | `10` | Search radius around the caster. Any [number form](#numbers) |
+| `interval` | `20` | Ticks between each follower's attacks (they start staggered) |
+| `select` | `nearest` | Target choice, same options as [area_effect](#area_effect) |
+| `targets` | `1` | Targets per attack |
+| `filter` | Monsters and other | Same as the area filter |
+| `damage` | None | [Damage](#area_effect) profile; `falloff` has no effect here |
+| `on_hit` | Empty | Actions run on each hit target |
+| `beam` | None | Emitter drawn on a line from the follower to the target |
+| `beam_points` | `20` | Points on that line |
+| `impact` | None | `{ "shape": ..., "emitter": ... }` drawn on the target |
+| `sound` | None | Sound ID played on the target |
+
+A follower with nothing in range looks again after 5 ticks instead of every tick.
+
+## screen_fx
+Screen-space effects sent to players.
+
+```json
+{
+  "type": "ascension:screen_fx",
+  "targets": "radius",
+  "radius": 24,
+  "duration": 14,
+  "fade_in": 1,
+  "fade_out": 10,
+  "shake": 1.0,
+  "shake_speed": 3.0
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `targets` | `caster` | `caster`, `target`, `tracking` (the caster and players tracking it), `radius` |
+| `radius` | `32` | Range for `radius` |
+| `duration`, `fade_in`, `fade_out` | `20`, `2`, `10` | Ticks. The effect eases in and out |
+| `tint` | None | `#RRGGBB` colour wash |
+| `vignette` | `0` | Dark edge strength |
+| `shake` | `0` | Camera shake amplitude |
+| `shake_speed` | `1` | Shake frequency |
+| `fov_delta` | `0` | Degrees added to the field of view (negative zooms in) |
+| `post_effect` | None | A post-effect chain ID: a full-screen shader |
+| `intensity` | `1` | Scales every effect. Any [number form](#numbers) |
+
+`post_effect` loads a vanilla post-effect definition, so it lives in `assets/<namespace>/post_effect/` with its shaders alongside. Its uniforms are the static ones in that file, they are not animated per frame. For shaders that live in the world rather than on the screen, use `ascension:visual` with a [runtime visual](#visuals-and-particle-fields) in the same hooks.
+
+## Limits
+- Shapes are capped at 4096 points; shape dimensions are clamped to 128 blocks.
+- Block volumes enumerate a cube of at most 64 blocks around the centre, and keep at most `max_blocks` of the closest blocks.
+- Auras last at most 72000 ticks; followers per group at most 64.
+- Particle animations end after 72000 ticks even with `duration: -1`.
 
 # Runtime objects
 Built-in resource operations:
@@ -1306,12 +1797,662 @@ This miniature technique uses two skill files and one technique file.
 
 Result: learning the manual grants Ember Meridian Breathing and Falling Mountain Cut; forgetting the technique removes both.
 
+# Complete aura skills
+These two skills replace the old hard-coded Foxfire Manipulation and Indestructible Vajra. They scale with the caster's realm and with mastery, and train through the normal `mastery_xp` curve. The path IDs and the damage attribute are examples; use your own.
+
+## `example:foxfire_manipulation`
+Orbs circle the caster for a long time and each fires at a random nearby enemy every second.
+
+```json
+{
+  "type": "ascension:active_advanced",
+  "name": "Foxfire Manipulation",
+  "description": "Summon foxfire orbs that circle you and burn nearby enemies.",
+  "cooldown": 900,
+  "actions": [
+    {
+      "type": "ascension:aura",
+      "key": "ascension:foxfire_manipulation",
+      "duration": {
+        "start": 600,
+        "per_major_realm": 100,
+        "per_mastery": 75,
+        "path": "ascension:foundation/soul"
+      },
+      "stacking": "refresh",
+      "on_start": [
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 2.0,
+            "points": 50,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:soul_fire_flame",
+            "motion": "radial_out",
+            "speed": 0.1
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 2.5,
+            "points": 36,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:enchanted_hit",
+            "motion": "up",
+            "speed": 0.05
+          }
+        }
+      ],
+      "on_end": [
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 2.0,
+            "points": 30,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:cloud",
+            "motion": "up",
+            "speed": 0.05,
+            "speed_jitter": 0.5
+          }
+        }
+      ],
+      "orbitals": [
+        {
+          "count": {
+            "start": 3,
+            "per_major_realm": 0.5,
+            "per_mastery": 0.5,
+            "path": "ascension:foundation/soul",
+            "floor": true
+          },
+          "layout": "ring",
+          "radius": {
+            "start": 2.0,
+            "per_mastery": 0.25
+          },
+          "height": 1.5,
+          "bob_amplitude": 0.5,
+          "bob_speed": 0.05,
+          "angular_speed": 5.7,
+          "body": {
+            "shape": {
+              "type": "point"
+            },
+            "emitter": {
+              "particle": "minecraft:soul_fire_flame"
+            }
+          },
+          "trail": {
+            "shape": {
+              "type": "point"
+            },
+            "emitter": {
+              "particle": "minecraft:enchant",
+              "motion": "random",
+              "speed": 0.02
+            }
+          },
+          "attack": {
+            "range": {
+              "start": 10.0,
+              "per_mastery": 1.5
+            },
+            "interval": 20,
+            "select": "random",
+            "targets": 1,
+            "filter": {
+              "players": true,
+              "monsters": true,
+              "other": true
+            },
+            "beam": {
+              "particle": "minecraft:soul_fire_flame",
+              "motion": "random",
+              "speed": 0.05
+            },
+            "beam_points": 20,
+            "impact": {
+              "shape": {
+                "type": "sphere_volume",
+                "radius": 0.5,
+                "points": 15,
+                "placement": "random",
+                "frame": "world"
+              },
+              "emitter": {
+                "particle": "minecraft:soul_fire_flame",
+                "motion": "radial_out",
+                "speed": 0.1
+              }
+            },
+            "damage": {
+              "amount": {
+                "start": 2.0,
+                "per_major_realm": 0.5,
+                "per_mastery": 0.5,
+                "path": "ascension:foundation/soul",
+                "multiplier": {
+                  "start": 0.0,
+                  "per_major_realm": 0.8,
+                  "per_minor_realm": 0.2,
+                  "path": "ascension:foundation/soul",
+                  "attribute": "ascension:skill_damage_multiplier",
+                  "min": 1.0
+                }
+              },
+              "jitter_min": 0.7,
+              "jitter_max": 1.3,
+              "damage_type": "minecraft:magic",
+              "ignite_ticks": 100,
+              "minimum": 1.0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  },
+  "cost": {
+    "resource": "ascension:qi",
+    "amount": 15
+  }
+}
+```
+
+| Part | What it does |
+|---|---|
+| `duration` | `600` ticks plus `100` per major realm plus `75` per mastery rank above Initiate (the original `20 × (30 + 5 × major)`) |
+| `orbitals[0].count` | `floor(3 + 0.5 × major)` plus half an orb per mastery rank |
+| `orbitals[0].body`, `trail` | Soul-fire flame at each orb, enchant glyphs on its trail |
+| `attack.range` | `10` blocks plus `1.5` per rank |
+| `attack.damage.amount` | `(2 + 0.5 × major + 0.5 × ranks)` times `(damage attribute + 0.8 × major + 0.2 × minor)`, minimum `1`, random `0.7..1.3` per orb, ignites for 5 seconds |
+| `attack.beam`, `impact` | The soul-fire line from orb to target and the burst on impact |
+| `cost`, `cooldown` | `15` qi, 45 seconds |
+
+## `example:indestructible_vajra`
+A golden bell wraps the caster, absorbs every hit, and on ending releases half of what it absorbed as a shockwave.
+
+```json
+{
+  "type": "ascension:active_advanced",
+  "name": "Indestructible Vajra",
+  "description": "Wrap yourself in a golden bell that absorbs all damage, then shatters and returns it as a shockwave.",
+  "cooldown": 2400,
+  "actions": [
+    {
+      "type": "ascension:aura",
+      "key": "ascension:indestructible_vajra",
+      "duration": {
+        "start": 100,
+        "per_major_realm": 20,
+        "per_mastery": 25,
+        "path": "ascension:foundation/body"
+      },
+      "stacking": "ignore",
+      "hurt": {
+        "absorb": 1.0,
+        "store_variable": "ascension:vajra/stored",
+        "actions": [
+          {
+            "type": "ascension:particle_shape",
+            "shape": {
+              "type": "sphere_volume",
+              "radius": 1.8,
+              "points": 12,
+              "placement": "random",
+              "frame": "world"
+            },
+            "emitter": {
+              "particle": "minecraft:dust",
+              "color": "#FFCC00",
+              "motion": "radial_in",
+              "speed": 0.15
+            }
+          },
+          {
+            "type": "ascension:particle_shape",
+            "shape": {
+              "type": "profile",
+              "radius": 2.0,
+              "height": 1.3,
+              "points": 4,
+              "spacing": 0.3,
+              "offset": [
+                0,
+                -0.4,
+                0
+              ],
+              "profile": [
+                {
+                  "at": 0.0,
+                  "scale": 0.8
+                },
+                {
+                  "at": 1.0,
+                  "scale": 1.0
+                }
+              ]
+            },
+            "emitter": {
+              "particle": "minecraft:flame",
+              "motion": "up",
+              "speed": 0.02
+            }
+          },
+          {
+            "type": "ascension:screen_fx",
+            "targets": "caster",
+            "duration": 6,
+            "fade_in": 1,
+            "fade_out": 4,
+            "shake": 0.6,
+            "shake_speed": 3.0
+          }
+        ]
+      },
+      "on_start": [
+        {
+          "comment": "bell rings (aligned), follows the caster until the aura ends",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "profile",
+            "radius": 2.0,
+            "height": 2.2,
+            "points": 18,
+            "spacing": 0.3,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "profile": [
+              {
+                "at": 0.0,
+                "scale": 0.75
+              },
+              {
+                "at": 0.3,
+                "scale": 1.0
+              },
+              {
+                "at": 0.7,
+                "scale": 1.0
+              },
+              {
+                "at": 1.0,
+                "scale": 0.6
+              }
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFCC00"
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 4,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "12 vertical meridians",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "profile",
+            "radius": 2.0,
+            "height": 2.2,
+            "points": 12,
+            "spacing": 0.2,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "profile": [
+              {
+                "at": 0.0,
+                "scale": 0.75
+              },
+              {
+                "at": 0.3,
+                "scale": 1.0
+              },
+              {
+                "at": 0.7,
+                "scale": 1.0
+              },
+              {
+                "at": 1.0,
+                "scale": 0.6
+              }
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFD633"
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 4,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "flame dome on top",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "sphere",
+            "radius": 0.8,
+            "points": 24,
+            "offset": [
+              0,
+              1.6,
+              0
+            ],
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:flame"
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 4,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "flame ring at the base",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 2.2,
+            "points": 24,
+            "offset": [
+              0,
+              -1.0,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:flame"
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 4,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "type": "ascension:screen_fx",
+          "targets": "caster",
+          "duration": 20,
+          "fade_in": 2,
+          "fade_out": 18,
+          "tint": "#FFCC00",
+          "vignette": 0.4,
+          "fov_delta": -4.0
+        }
+      ],
+      "on_end": [
+        {
+          "comment": "bell shatters",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 2.2,
+            "points": 40,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFCC00",
+            "motion": "radial_out",
+            "speed": 0.3,
+            "speed_jitter": 0.5
+          }
+        },
+        {
+          "comment": "expanding shockwave ring, 10 ticks, same radius as the damage area",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": {
+              "start": 5.0,
+              "per_major_realm": 1.0,
+              "per_mastery": 0.5,
+              "path": "ascension:foundation/body"
+            },
+            "points": 48,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "frame": "world",
+            "thickness": 1.0
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFD633",
+            "per_point": 2
+          },
+          "anim": {
+            "duration": 10,
+            "grow_from": 0.1
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": {
+              "start": 5.0,
+              "per_major_realm": 1.0,
+              "per_mastery": 0.5,
+              "path": "ascension:foundation/body"
+            },
+            "points": 36,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:flame",
+            "motion": "radial_out",
+            "speed": 0.1
+          },
+          "anim": {
+            "duration": 10,
+            "grow_from": 0.1,
+            "interval": 2
+          }
+        },
+        {
+          "type": "ascension:area_effect",
+          "area": {
+            "type": "sphere",
+            "radius": {
+              "start": 5.0,
+              "per_major_realm": 1.0,
+              "per_mastery": 0.5,
+              "path": "ascension:foundation/body"
+            }
+          },
+          "filter": {
+            "players": true,
+            "monsters": true,
+            "other": true
+          },
+          "damage": {
+            "amount": {
+              "start": 0.0,
+              "per_mastery": 1.0
+            },
+            "from_variable": "ascension:vajra/stored",
+            "variable_multiplier": 0.5,
+            "minimum": 2.0,
+            "falloff": "linear",
+            "damage_type": "minecraft:magic",
+            "knockback": {
+              "damage_scale": 0.2,
+              "upward": 0.3,
+              "mode": "away"
+            }
+          },
+          "hit_burst": {
+            "shape": {
+              "type": "sphere_volume",
+              "radius": 0.4,
+              "points": 6,
+              "placement": "random",
+              "frame": "world"
+            },
+            "emitter": {
+              "particle": "minecraft:firework",
+              "motion": "random",
+              "speed": 0.1
+            }
+          }
+        },
+        {
+          "type": "ascension:screen_fx",
+          "targets": "radius",
+          "radius": 24.0,
+          "duration": 14,
+          "fade_in": 1,
+          "fade_out": 10,
+          "shake": 1.0,
+          "shake_speed": 3.0
+        },
+        {
+          "type": "ascension:mastery_gate",
+          "minimum": "perfection",
+          "actions": [
+            {
+              "type": "ascension:area_effect",
+              "area": {
+                "type": "sphere",
+                "radius": {
+                  "start": 5.0,
+                  "per_major_realm": 1.0,
+                  "per_mastery": 0.5,
+                  "path": "ascension:foundation/body"
+                }
+              },
+              "filter": {
+                "players": true,
+                "monsters": true,
+                "other": true
+              },
+              "damage": {
+                "amount": 0.0,
+                "ignite_ticks": 100
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  },
+  "cost": {
+    "resource": "ascension:qi",
+    "amount": 10
+  }
+}
+```
+
+| Part | What it does |
+|---|---|
+| `duration` | `100` ticks plus `20` per major realm of the body path plus `25` per rank (the original `20 × (5 + major)`) |
+| `hurt` | Negates all damage and stores it in `ascension:vajra/stored` |
+| `on_start` | A bell of rings, 12 vertical meridians, a flame dome and base ring that follow the caster until the aura ends (`follow` + `bind`), plus a golden screen tint |
+| `on_end` area_effect | Everything within `5 + major + 0.5 × ranks` takes half the stored damage (at least `2`) with linear falloff and knockback scaled by the damage |
+| `on_end` shockwave | An expanding ring that matches the damage radius, then a camera shake for players within 24 blocks |
+| `mastery_gate` | From Perfection the shockwave also ignites everything it hits |
+
+## Grant them from a technique
+```json
+{
+  "type": "ascension:simple_technique",
+  "name": "Golden Bell Art",
+  "description": "Temper flesh into an indestructible vessel.",
+  "on_added": [
+    { "type": "ascension:grant_skills", "skills": [ "example:indestructible_vajra" ] }
+  ]
+}
+```
+Forgetting the technique removes the skill, and because the skill is `ascension:active_advanced` its running aura ends with it.
+
+## World destruction
+A slash that cuts the ground open, with a crater that ripples outward, throws debris, and heals itself after ten seconds:
+```json
+"actions": [
+  {
+    "type": "ascension:particle_shape",
+    "shape": { "type": "arc", "radius": 4, "arc": 140, "points": 40, "rotation": [0, 0, 35],
+               "thickness": 0.3, "offset": [0, 0.3, 1.0], "placement": "jittered", "frame": "look" },
+    "emitter": { "particle": "minecraft:end_rod", "motion": "tangent", "speed": 0.2 },
+    "anim": { "duration": 6, "reveal": true }
+  },
+  {
+    "type": "ascension:block_break",
+    "area": { "type": "sphere", "radius": 6, "clip": "lower", "offset": [0, -1, 6] },
+    "pacing": { "mode": "ripple", "duration": 12, "max_blocks": 6000 },
+    "filter": { "max_hardness": 50, "blacklist_tag": "minecraft:wither_immune" },
+    "result": { "debris": 3, "debris_speed": 0.4, "effect_chance": 0.15, "regen_after": 200 },
+    "respect_protection": true
+  }
+]
+```
+
 # Glossary
 **Absorption** — Taking in blocks around the player or the item in their hand with an `ascension:absorption_cultivation` skill, to cultivate a path or to evolve a physique or bloodline.
 
 **Action** — One ordered unit of active behaviour: damage, movement, projectile, visual, resource change, etc.
 
 **Active skill** — A castable `ascension:active` skill. Instant, charge, channel, combat, movement, and cultivation all use this type.
+
+**Anchor** — The point an fx shape is built around: the middle of the subject's body, or the position of a `position` subject.
+
+**Aura** — A timed session started by `ascension:aura` that owns variables, hooks, and orbiting followers, and outlives the cast.
 
 **Cap** — The highest mastery rank or passive level currently accessible.
 
@@ -1325,9 +2466,15 @@ Result: learning the manual grants Ember Meridian Breathing and Falling Mountain
 
 **Definition reference** — An inline object, local `#name`, or global `namespace:path`.
 
+**Frame** — The orientation of a shape or area: `world`, `yaw` (facing), or `look`.
+
+**FxNum** — A number in an fx action: a plain number, any ScaledValue, or a scaling object with realm and mastery terms.
+
 **Mastery** — Active progression: Initiate → Minor Mastery → Major Mastery → Perfection → Transcendence.
 
 **Modifier** — Persistent/queried passive behaviour such as defense, stats, resources, projectiles, or weapon damage.
+
+**Orbital** — A follower of an aura drawn with particles that orbits, trails, or surrounds the caster and can attack on its own.
 
 **Passive level** — Numeric progression used by `ascension:passive`.
 
@@ -1338,6 +2485,8 @@ Result: learning the manual grants Ember Meridian Breathing and Falling Mountain
 **ScaledValue** — A number derived from a base and optional mastery, level, charge, stats, affinity, realms, context, or effects.
 
 **Runtime variable** — An ID/value stored in the current skill execution and readable by conditions or ScaledValues.
+
+**Shape** — A generator of points (ring, arc, sphere, helix, profile...) used for particles and beams.
 
 **State group** — An ID used to make toggleable passives mutually exclusive while enabled.
 
@@ -1352,6 +2501,19 @@ Result: learning the manual grants Ember Meridian Breathing and Falling Mountain
 ## Compact ID reference
 ```text
 Mastery: initiate, minor_mastery, major_mastery, perfection, transcendence
+Skill types: ascension:active, ascension:active_advanced, ascension:passive, ascension:absorption_cultivation
+Fx actions: ascension:particle_shape, ascension:area_effect, ascension:block_break, ascension:aura, ascension:screen_fx
+Shapes: point, ring, disc, arc, line, helix, spiral, sphere, sphere_volume, cylinder, cone, profile, box
+Placement: precise, jittered, random
+Frames: world, yaw, look
+Particle motion: none, radial_out, radial_in, tangent, up, down, direction, random, toward_center
+Area types: sphere, cylinder, box, cone, sector
+Selection: all, nearest, farthest, random, lowest_health, highest_health, last_hurt_by_owner
+Aura stacking: refresh, replace, ignore, toggle
+Orbital layouts: ring, wheel, figure_eight, trail, behind
+Block pacing: instant, ripple
+Knockback modes: away, toward, look, up
+Screen targets: caster, target, tracking, radius
 Targets: ascension:self, ascension:ray, ascension:cone, ascension:radial, ascension:look_position
 Subjects: caster, target, origin, position
 Relations: self, ally, neutral, hostile

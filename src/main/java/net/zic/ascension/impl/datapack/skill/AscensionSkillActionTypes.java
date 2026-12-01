@@ -8,6 +8,8 @@ import net.zic.ascension.api.ascension.datapack.CodecType;
 import net.zic.ascension.api.ascension.datapack.ExtensionTypeRegistry;
 import net.zic.ascension.api.ascension.datapack.TypeRegistries;
 import net.zic.ascension.impl.core.skill.castable.SkillActions;
+import net.zic.ascension.impl.core.skill.castable.fx.FxActions;
+import net.zic.ascension.impl.core.skill.castable.fx.FxVisualActions;
 import net.zic.ascension.impl.core.skill.passive.PassiveModifiers;
 import net.zic.ascension.impl.core.effect.AscensionBuildupChannels;
 
@@ -51,6 +53,15 @@ public final class AscensionSkillActionTypes {
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> TOGGLE_PASSIVE = TYPES.add("toggle_passive", SkillActions.TogglePassive.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> QI_COATING_VISUAL = TYPES.add("qi_coating_visual", SkillActions.QiCoatingVisual.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> QI_COATING = TYPES.add("qi_coating", SkillActions.ApplyQiCoating.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> PARTICLE_SHAPE = TYPES.add("particle_shape", FxActions.ParticleShape.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> AREA_EFFECT = TYPES.add("area_effect", FxActions.AreaEffect.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> BLOCK_BREAK = TYPES.add("block_break", FxActions.BlockBreak.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> AURA = TYPES.add("aura", FxActions.Aura.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> SCREEN_FX = TYPES.add("screen_fx", FxActions.ScreenFx.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> TREMOR_SENSE = TYPES.add("tremor_sense", FxActions.TremorSense.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> RENDER = TYPES.add("render", FxVisualActions.Render.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> RENDER_CLEAR = TYPES.add("render_clear", FxVisualActions.RenderClear.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> PARTICLE_STREAM = TYPES.add("particle_stream", FxVisualActions.ParticleStream.CODEC);
 
     private AscensionSkillActionTypes() {
     }

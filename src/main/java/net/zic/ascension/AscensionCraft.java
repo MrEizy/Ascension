@@ -44,6 +44,7 @@ import net.zic.ascension.network.auction.CreateAuctionPacket;
 import net.zic.ascension.network.alchemy.ClientboundMedicinalCultivationProgressPacket;
 import net.zic.ascension.network.alchemy.ServerboundStabilizationHitPacket;
 import net.zic.ascension.network.alchemy.ClientboundStabilizationHitResultPacket;
+import net.zic.ascension.network.render.ClientboundRenderEffectPacket;
 import net.zic.ascension.network.tribulation.ClientboundTribulationAddPacket;
 import net.zic.ascension.network.tribulation.ClientboundTribulationRemovePacket;
 import net.zic.ascension.network.tribulation.ClientboundTribulationUpdatePacket;
@@ -65,6 +66,7 @@ import net.zic.ascension.impl.datapack.technique.AscensionTechniqueTypes;
 import net.zic.ascension.impl.value.source.AscensionScaledValueSourceTypes;
 import net.zic.ascension.impl.resource.AscensionResourceTypes;
 import net.zic.ascension.impl.datapack.skill.AscensionSkillActionTypes;
+import net.zic.ascension.impl.core.skill.castable.fx.FxScreen;
 import net.zic.ascension.impl.datapack.targeting.AscensionTargetingTypes;
 import net.zic.ascension.impl.datapack.effect.AscensionSkillEffectModuleTypes;
 import net.zic.ascension.common.effects.ModEffects;
@@ -397,11 +399,6 @@ public class AscensionCraft {
                     ClientboundMedicinalCultivationProgressPacket::handle
             );
             registrar.playToClient(
-                    ClientboundDivineSensePacket.TYPE,
-                    ClientboundDivineSensePacket.STREAM_CODEC,
-                    ClientboundDivineSensePacket::handle
-            );
-            registrar.playToClient(
                     SwordFlightStatePacket.TYPE,
                     SwordFlightStatePacket.STREAM_CODEC,
                     SwordFlightStatePacket::handle
@@ -507,6 +504,16 @@ public class AscensionCraft {
                     OffhandCooldownPayload.TYPE,
                     OffhandCooldownPayload.CODEC,
                     OffhandCooldownPayload::handle
+            );
+            registrar.playToClient(
+                    FxScreen.Payload.TYPE,
+                    FxScreen.Payload.STREAM_CODEC,
+                    FxScreen.Payload::handle
+            );
+            registrar.playToClient(
+                    ClientboundRenderEffectPacket.TYPE,
+                    ClientboundRenderEffectPacket.STREAM_CODEC,
+                    ClientboundRenderEffectPacket::handle
             );
 
         }
