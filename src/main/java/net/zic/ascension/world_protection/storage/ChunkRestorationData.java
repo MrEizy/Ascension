@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.LongAdder;
 
 public final class ChunkRestorationData {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final int FORMAT_VERSION = 1;
+    private static final int FORMAT_VERSION = 2;
     private static final LongAdder ENCODE_COUNT = new LongAdder();
     private static final LongAdder ENCODE_NANOS = new LongAdder();
     private static final LongAdder DECODE_COUNT = new LongAdder();
@@ -32,7 +32,7 @@ public final class ChunkRestorationData {
     );
 
     private static final MapCodec<ChunkRestorationData> VERSION_ONE = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            Codec.intRange(FORMAT_VERSION, FORMAT_VERSION).fieldOf("version").forGetter(data -> FORMAT_VERSION),
+            Codec.intRange(1, 1).fieldOf("version").forGetter(data -> 1),
             SavedBlock.CODEC.listOf().fieldOf("blocks").forGetter(ChunkRestorationData::encodeRecords)
     ).apply(instance, ChunkRestorationData::new));
 
@@ -53,9 +53,12 @@ public final class ChunkRestorationData {
     private static ChunkRestorationData decode(CompoundTag tag) {
         long started = System.nanoTime();
         try {
-            Optional<ChunkRestorationData> decoded = VERSION_ONE.codec().parse(NbtOps.INSTANCE, tag).result();
-            if (decoded.isPresent()) {
-                return decoded.get();
+            int version = tag.getIntOr("version", -1);
+            if (version == 1) {
+                return VERSION_ONE.codec().parse(NbtOps.INSTANCE, tag).result().orElseThrow();
+            }
+            if (version == FORMAT_VERSION) {
+                return new ChunkRestorationData(version, PaletteRestorationCodec.decode(tag));
             }
         } catch (RuntimeException exception) {
             LOGGER.error("Failed to decode WSPE restoration data", exception);
@@ -75,9 +78,7 @@ public final class ChunkRestorationData {
             if (unreadable != null) {
                 return unreadable.copy();
             }
-            CompoundTag tag = new CompoundTag();
-            tag.store(VERSION_ONE, this);
-            return tag;
+            return PaletteRestorationCodec.encode(FORMAT_VERSION, records.values());
         } finally {
             ENCODE_COUNT.increment();
             ENCODE_NANOS.add(System.nanoTime() - started);
@@ -109,6 +110,18 @@ public final class ChunkRestorationData {
         records.put(record.packedPosition(), record);
     }
 
+    public synchronized boolean preventsFluidSource(long position) {
+        RestorationRecord record = records.get(position);
+        return record != null && !record.conflicted() && record.temporaryState().isAir()
+                && !record.originalState().isAir() && !record.originalState().hasBlockEntity()
+                && record.originalState().getFluidState().isEmpty();
+    }
+
+    public synchronized boolean hasConflict(long position) {
+        RestorationRecord record = records.get(position);
+        return record != null && record.conflicted();
+    }
+
     public synchronized void remove(long position) {
         records.remove(position);
     }
@@ -135,7 +148,12 @@ public final class ChunkRestorationData {
 
     public record SavedBlock(long packedPosition, BlockState originalState, BlockState temporaryState,
                              long restoreAt, Optional<BlockState> fallbackState,
-                             long fallbackRestoreAt) implements RestorationRecord {
+                             long fallbackRestoreAt, boolean conflicted) implements RestorationRecord {
+        public SavedBlock(long packedPosition, BlockState originalState, BlockState temporaryState,
+                          long restoreAt, Optional<BlockState> fallbackState, long fallbackRestoreAt) {
+            this(packedPosition, originalState, temporaryState, restoreAt, fallbackState, fallbackRestoreAt, false);
+        }
+
         private static final Codec<RestorationRecord> CODEC = RecordCodecBuilder.<RestorationRecord>create(instance -> instance.group(
                 Codec.LONG.fieldOf("position").forGetter(RestorationRecord::packedPosition),
                 BlockState.CODEC.fieldOf("original").forGetter(RestorationRecord::originalState),
@@ -150,7 +168,7 @@ public final class ChunkRestorationData {
                 return saved;
             }
             return new SavedBlock(record.packedPosition(), record.originalState(), record.temporaryState(),
-                    record.restoreAt(), record.fallbackState(), record.fallbackRestoreAt());
+                    record.restoreAt(), record.fallbackState(), record.fallbackRestoreAt(), record.conflicted());
         }
     }
 }

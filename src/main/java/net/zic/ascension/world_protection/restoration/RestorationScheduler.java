@@ -8,6 +8,10 @@ import net.zic.ascension.world_protection.config.WorldProtectionConfig;
 import net.zic.ascension.world_protection.performance.AdaptiveBudget;
 import net.zic.ascension.world_protection.snapshot.SnapshotStore;
 import net.zic.ascension.world_protection.storage.WorldProtectionStorage;
+import net.zic.ascension.world_protection.storage.ChunkRestorationData;
+import net.minecraft.world.level.chunk.LevelChunk;
+
+import java.util.Optional;
 import org.slf4j.Logger;
 
 public final class RestorationScheduler {
@@ -81,8 +85,7 @@ public final class RestorationScheduler {
             return Outcome.ALREADY_RESTORED;
         }
         if (level.getBlockEntity(position) != null || current.hasBlockEntity()) {
-            WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
-            snapshots.remove(snapshot);
+            retainConflict(snapshots, snapshot, chunk);
             logConflict(snapshots, snapshot, current, true);
             return Outcome.BLOCK_ENTITY_CONFLICT;
         }
@@ -91,8 +94,7 @@ public final class RestorationScheduler {
                 snapshot.originalState(), snapshot.temporaryState(), current,
                 WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get());
         if (mismatch && !flowingFluid) {
-            WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
-            snapshots.remove(snapshot);
+            retainConflict(snapshots, snapshot, chunk);
             logConflict(snapshots, snapshot, current, false);
             return Outcome.STATE_CONFLICT;
         }
@@ -104,6 +106,12 @@ public final class RestorationScheduler {
         }
         retry(snapshots, snapshot, tick + RETRY_DELAY_TICKS);
         return Outcome.RETRIED;
+    }
+
+    private static void retainConflict(SnapshotStore snapshots, BlockSnapshot snapshot, LevelChunk chunk) {
+        WorldProtectionStorage.put(chunk, new ChunkRestorationData.SavedBlock(snapshot.packedPosition(),
+                snapshot.originalState(), snapshot.temporaryState(), snapshot.restoreAt(), Optional.empty(), 0L, true));
+        snapshots.remove(snapshot);
     }
 
     private static void logConflict(SnapshotStore snapshots, BlockSnapshot snapshot,

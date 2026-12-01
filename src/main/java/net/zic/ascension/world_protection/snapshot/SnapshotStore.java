@@ -375,7 +375,8 @@ public final class SnapshotStore {
                 + " | sessionBlockEntityConflicts=" + totalBlockEntityConflicts + " | sessionUnloadedChunks=" + totalUnloadedChunks
                 + " | sessionRetried=" + totalRetried + " | sessionRestorationNanos=" + totalRestorationNanos
                 + " | peakAttemptsPerTick=" + peakAttemptsPerTick
-                + " | sessionFlowingFluidRestored=" + totalFlowingFluidRestored;
+                + " | sessionFlowingFluidRestored=" + totalFlowingFluidRestored
+                + " | sessionRetainedConflicts=" + (totalStateConflicts + totalBlockEntityConflicts);
     }
 
     public String benchmarkReport(boolean stop) {
@@ -392,13 +393,14 @@ public final class SnapshotStore {
                 (System.nanoTime() - b.started) / 1_000_000_000.0, size, b.peak, dimensions.size(), b.captures,
                 b.updates, b.removals, b.lookups, average(b.lookupNanos, b.lookups),
                 average(b.putNanos, b.captures + b.recovered + b.updates), average(b.removeNanos, b.removals),
-                b.attempts, b.restored, b.alreadyRestored + b.stateConflicts + b.blockEntityConflicts,
+                b.attempts, b.restored, 0,
                 b.retried, b.restorationNanos / 1_000_000.0, average(b.restorationNanos, b.attempts),
                 b.alreadyRestored, b.stateConflicts, b.blockEntityConflicts, b.unloadedChunks,
                 chunks, parked.size(), parkedSnapshots, b.chunkWakes, b.chunkProbes);
         report += " | initialPending=" + b.initialPending + " | benchmarkRecovered=" + b.recovered
                 + " | benchmarkReleased=" + b.released + " | flowingFluidRestored=" + b.flowingFluidRestored
-                + " | benchmarkPeakAttemptsPerTick=" + b.peakAttemptsPerTick;
+                + " | benchmarkPeakAttemptsPerTick=" + b.peakAttemptsPerTick
+                + " | retainedConflicts=" + (b.stateConflicts + b.blockEntityConflicts);
         if (stop) {
             benchmark = null;
         }

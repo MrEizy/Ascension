@@ -34,6 +34,7 @@ public final class WorldProtectionEngine {
     private final AdaptiveBudget budget = new AdaptiveBudget();
     private long tickStarted;
     private long recoveredSnapshots, recoveredChunks, releasedSnapshots, releasedChunks;
+    private long recoveredConflicts, lastReportedConflicts, preventedSourceCandidates;
     private long lastDiagnosticTick = Long.MIN_VALUE;
     private long lastReportedRecovery, lastReportedRelease;
     private boolean hadPending, drained;
@@ -65,6 +66,26 @@ public final class WorldProtectionEngine {
         WorldProtectionEngine engine = hydrateAt(level, position);
         return engine != null && (engine.active.containsKey(new PositionKey(level, position.asLong()))
                 || engine.snapshots.get(level, position) != null);
+    }
+
+    public static boolean preventsFluidSource(ServerLevel level, BlockPos position) {
+        if (!level.getServer().isSameThread()) {
+            return false;
+        }
+        LevelChunk chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+        if (chunk == null) {
+            return false;
+        }
+        ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
+        if (data == null || !WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get()
+                || !data.preventsFluidSource(position.asLong())) {
+            return false;
+        }
+        WorldProtectionEngine engine = ENGINES.get(level.getServer());
+        if (engine != null) {
+            engine.preventedSourceCandidates++;
+        }
+        return true;
     }
 
     public static boolean hasTrackedPositions(MinecraftServer server) {
@@ -168,6 +189,7 @@ public final class WorldProtectionEngine {
     private String diagnostics() {
         return budget.report() + snapshots.sessionReport() + " | recoveredSnapshots=" + recoveredSnapshots + " | recoveredChunks=" + recoveredChunks
                 + " | releasedSnapshots=" + releasedSnapshots + " | releasedChunks=" + releasedChunks
+                + " | recoveredConflicts=" + recoveredConflicts + " | preventedSourceCandidates=" + preventedSourceCandidates
                 + " | " + ChunkRestorationData.serializationReport();
     }
 
@@ -175,11 +197,13 @@ public final class WorldProtectionEngine {
         if (lastDiagnosticTick != Long.MIN_VALUE && tick - lastDiagnosticTick < 100) {
             return;
         }
-        if (drained || recoveredSnapshots != lastReportedRecovery || releasedSnapshots != lastReportedRelease) {
+        if (drained || recoveredSnapshots != lastReportedRecovery || releasedSnapshots != lastReportedRelease
+                || recoveredConflicts != lastReportedConflicts) {
             LOGGER.info("WSPE persistence | pending={}{}", snapshots.size(), diagnostics());
             drained = false;
             lastReportedRecovery = recoveredSnapshots;
             lastReportedRelease = releasedSnapshots;
+            lastReportedConflicts = recoveredConflicts;
             lastDiagnosticTick = tick;
         }
     }
@@ -190,6 +214,10 @@ public final class WorldProtectionEngine {
         }
         int recovered = 0;
         for (var record : data.records()) {
+            if (record.conflicted()) {
+                recoveredConflicts++;
+                continue;
+            }
             BlockPos position = BlockPos.of(record.packedPosition());
             if ((position.getX() >> 4) != chunk.getPos().x() || (position.getZ() >> 4) != chunk.getPos().z()
                     || !level.isInWorldBounds(position)) {
@@ -266,7 +294,7 @@ public final class WorldProtectionEngine {
         }
         ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
         if (data != null) {
-            if (!data.isReadable()) {
+            if (!data.isReadable() || data.hasConflict(position.asLong())) {
                 return RejectedTicket.PROTECTED;
             }
             if (!data.isHydrated()) {

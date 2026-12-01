@@ -13,6 +13,10 @@ public interface RestorationRecord {
 
     long restoreAt();
 
+    default boolean conflicted() {
+        return false;
+    }
+
     default Optional<BlockState> fallbackState() {
         return Optional.empty();
     }
