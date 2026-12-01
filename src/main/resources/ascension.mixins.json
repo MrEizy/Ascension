@@ -14,7 +14,9 @@
     "resource.PlayerExhaustionFallbackMixin",
     "resource.PlayerJumpExhaustionMixin",
     "resource.PlayerTravelExhaustionMixin",
-    "world_protection.FlowingFluidMixin"
+    "world_protection.FlowingFluidMixin",
+    "world_protection.FallingBlockMixin",
+    "world_protection.NeighborUpdaterMixin"
   ],
   "client": [
     "client.GameRendererAfterShaderPackMixin",

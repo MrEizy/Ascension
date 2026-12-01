@@ -14,6 +14,8 @@ public final class WorldProtectionConfig {
     public static final ModConfigSpec.BooleanValue EXTEND_ON_REPEATED_DAMAGE;
     public static final ModConfigSpec.BooleanValue PROGRESSIVE_RESTORATION;
     public static final ModConfigSpec.IntValue RESTORATION_LAYER_INTERVAL_TICKS;
+    public static final ModConfigSpec.BooleanValue RESTORATION_VISUALS;
+    public static final ModConfigSpec.BooleanValue RESTORATION_SOUNDS;
     public static final ModConfigSpec.BooleanValue PROTECT_INVENTORIES;
     public static final ModConfigSpec.BooleanValue PROTECT_UNBREAKABLE;
     public static final ModConfigSpec.BooleanValue PROTECT_FLUIDS;
@@ -34,6 +36,11 @@ public final class WorldProtectionConfig {
         EXTEND_ON_REPEATED_DAMAGE = builder.define("extend_on_repeated_damage", true);
         PROGRESSIVE_RESTORATION = builder.define("progressive_restoration", true);
         RESTORATION_LAYER_INTERVAL_TICKS = builder.defineInRange("restoration_layer_interval_ticks", 1, 0, 20);
+        builder.pop();
+
+        builder.push("effects");
+        RESTORATION_VISUALS = builder.define("restoration_visuals", true);
+        RESTORATION_SOUNDS = builder.define("restoration_sounds", true);
         builder.pop();
 
         builder.push("protection");

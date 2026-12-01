@@ -1,7 +1,7 @@
 package net.zic.ascension.world_protection.restoration;
 
 public record RestorationOrder(long eligibleAt, int height) implements Comparable<RestorationOrder> {
-    private static final int WAVE_TICKS = 5;
+    private static final int WAVE_TICKS = 20;
     private static final int LAYER_HEIGHT = 4;
     private static final int UNORDERED_HEIGHT = Integer.MIN_VALUE;
 

@@ -29,7 +29,7 @@ public final class SnapshotStore {
     private long totalAttempts, totalRestored, totalAlreadyRestored, totalStateConflicts;
     private long totalBlockEntityConflicts, totalUnloadedChunks, totalRetried, totalRestorationNanos;
     private int peakAttemptsPerTick;
-    private long totalFlowingFluidRestored, totalSupportDeferred, totalSupportConflicts;
+    private long totalFlowingFluidRestored, totalSupportDeferred, totalSupportConflicts, totalEntityDeferred;
     private int stateConflictSamples, blockEntityConflictSamples;
     private static final int MAX_CONFLICT_SAMPLES = 16;
 
@@ -123,6 +123,7 @@ public final class SnapshotStore {
         long start = benchmark == null ? 0 : System.nanoTime();
         replace(snapshot.chunk, snapshot.packedPosition(), snapshot.originalState(), snapshot.temporaryState(),
                 restoreAt, snapshot, start, false);
+        peek(snapshot.level(), snapshot.packedPosition()).inheritSupportWaits(snapshot);
     }
 
     private boolean isCurrent(BlockSnapshot snapshot) {
@@ -371,7 +372,7 @@ public final class SnapshotStore {
 
     public void recordRestoration(int attempts, int restored, int alreadyRestored, int stateConflicts,
                                   int blockEntityConflicts, int unloadedChunks, int retried, int flowingFluidRestored,
-                                  int supportDeferred, int supportConflicts, long nanos) {
+                                  int supportDeferred, int supportConflicts, int entityDeferred, long nanos) {
         totalAttempts += attempts;
         totalRestored += restored;
         totalAlreadyRestored += alreadyRestored;
@@ -382,6 +383,7 @@ public final class SnapshotStore {
         totalFlowingFluidRestored += flowingFluidRestored;
         totalSupportDeferred += supportDeferred;
         totalSupportConflicts += supportConflicts;
+        totalEntityDeferred += entityDeferred;
         totalRestorationNanos += nanos;
         peakAttemptsPerTick = Math.max(peakAttemptsPerTick, attempts);
         if (benchmark != null) {
@@ -389,6 +391,7 @@ public final class SnapshotStore {
             benchmark.flowingFluidRestored += flowingFluidRestored;
             benchmark.supportDeferred += supportDeferred;
             benchmark.supportConflicts += supportConflicts;
+            benchmark.entityDeferred += entityDeferred;
             benchmark.peakAttemptsPerTick = Math.max(benchmark.peakAttemptsPerTick, attempts);
             benchmark.restored += restored;
             benchmark.alreadyRestored += alreadyRestored;
@@ -409,6 +412,7 @@ public final class SnapshotStore {
                 + " | sessionFlowingFluidRestored=" + totalFlowingFluidRestored
                 + " | sessionSupportDeferred=" + totalSupportDeferred
                 + " | sessionSupportConflicts=" + totalSupportConflicts
+                + " | sessionEntityDeferred=" + totalEntityDeferred
                 + " | sessionRetainedConflicts=" + (totalStateConflicts + totalBlockEntityConflicts);
     }
 
@@ -434,6 +438,7 @@ public final class SnapshotStore {
                 + " | benchmarkReleased=" + b.released + " | flowingFluidRestored=" + b.flowingFluidRestored
                 + " | benchmarkPeakAttemptsPerTick=" + b.peakAttemptsPerTick
                 + " | supportDeferred=" + b.supportDeferred + " | supportConflicts=" + b.supportConflicts
+                + " | entityDeferred=" + b.entityDeferred
                 + " | retainedConflicts=" + (b.stateConflicts + b.blockEntityConflicts);
         if (stop) {
             benchmark = null;
@@ -516,7 +521,7 @@ public final class SnapshotStore {
     private static final class Benchmark {
         private final long started = System.nanoTime();
         private int peak, peakAttemptsPerTick;
-        private long flowingFluidRestored, recovered, released, supportDeferred, supportConflicts;
+        private long flowingFluidRestored, recovered, released, supportDeferred, supportConflicts, entityDeferred;
         private final int initialPending;
         private long captures, updates, removals, lookups, lookupNanos, putNanos, removeNanos;
         private long attempts, restored, alreadyRestored, stateConflicts, blockEntityConflicts, unloadedChunks;

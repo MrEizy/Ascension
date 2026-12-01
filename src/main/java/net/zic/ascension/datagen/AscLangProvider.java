@@ -48,9 +48,16 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.configuration.extend_on_repeated_damage", "Extend on Repeated Damage");
         add("ascension.configuration.extend_on_repeated_damage.tooltip", "Extends the restoration timer when a pending block is modified again.");
         add("ascension.configuration.progressive_restoration", "Progressive Restoration");
-        add("ascension.configuration.progressive_restoration.tooltip", "Restores eligible blocks in short, bottom-up waves within each chunk. Takes full effect after restarting the server. Gravity support checks remain active when disabled.");
+        add("ascension.configuration.progressive_restoration.tooltip", "Restores eligible blocks in bottom-up, twenty-tick waves within each chunk. Takes full effect after restarting the server. Gravity support checks remain active when disabled.");
         add("ascension.configuration.restoration_layer_interval_ticks", "Restoration Layer Interval");
         add("ascension.configuration.restoration_layer_interval_ticks.tooltip", "Minimum delay in server ticks between four-block-high layers of the same restoration wave. Set to 0 for no additional visual pacing. Only applies to progressive restoration.");
+        add("ascension.configuration.effects", "Restoration Effects");
+        add("ascension.configuration.effects.button", "Configure");
+        add("ascension.configuration.effects.tooltip", "Controls visual and audio effects for restored terrain.");
+        add("ascension.configuration.restoration_visuals", "Restoration Visuals");
+        add("ascension.configuration.restoration_visuals.tooltip", "Shows animated material fragments converging on restored blocks. Density adjusts automatically to client performance.");
+        add("ascension.configuration.restoration_sounds", "Restoration Sounds");
+        add("ascension.configuration.restoration_sounds.tooltip", "Plays occasional local material-specific reconstruction sounds.");
         add("ascension.configuration.protection", "Block Protection");
         add("ascension.configuration.protection.button", "Configure");
         add("ascension.configuration.protection.tooltip", "Controls which blocks may be temporarily modified.");

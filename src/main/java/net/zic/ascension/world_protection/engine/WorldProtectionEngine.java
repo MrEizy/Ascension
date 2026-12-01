@@ -6,6 +6,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.zic.ascension.world_protection.api.ModificationTicket;
 import net.zic.ascension.world_protection.api.ModificationTicket.Status;
@@ -28,6 +29,7 @@ import java.util.Optional;
 
 public final class WorldProtectionEngine {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Identifier SECONDARY_SUPPORT_SOURCE = Identifier.parse("wspe:secondary_support");
     private static final Map<MinecraftServer, WorldProtectionEngine> ENGINES = new IdentityHashMap<>();
 
     private final SnapshotStore snapshots = new SnapshotStore();
@@ -36,6 +38,7 @@ public final class WorldProtectionEngine {
     private long tickStarted;
     private long recoveredSnapshots, recoveredChunks, releasedSnapshots, releasedChunks;
     private long recoveredConflicts, lastReportedConflicts, preventedSourceCandidates;
+    private long secondaryAttachmentsCaptured, deferredSecondaryFalls;
     private long lastDiagnosticTick = Long.MIN_VALUE;
     private long lastReportedRecovery, lastReportedRelease;
     private boolean hadPending, drained;
@@ -56,6 +59,66 @@ public final class WorldProtectionEngine {
         }
         return ENGINES.computeIfAbsent(server, ignored -> new WorldProtectionEngine())
                 .begin(level, source, position, expectedState, effectiveDelay);
+    }
+
+    public static ModificationTicket beginSecondarySupportLoss(ServerLevel level, BlockPos position,
+                                                               BlockPos support, BlockState original,
+                                                               BlockState replacement) {
+        if (!level.getServer().isSameThread() || !WorldProtectionConfig.ENABLED.get()
+                || !WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get()) {
+            return RejectedTicket.DISABLED;
+        }
+        WorldProtectionEngine engine = ENGINES.get(level.getServer());
+        if (engine == null || !level.isInWorldBounds(position) || !level.isInWorldBounds(support)) {
+            return RejectedTicket.UNAVAILABLE;
+        }
+        var chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+        var supportChunk = level.getChunkSource().getChunkNow(support.getX() >> 4, support.getZ() >> 4);
+        if (chunk == null || supportChunk == null || !chunk.getBlockState(position).equals(original)
+                || !supportChunk.getBlockState(support).isAir() || !replacement.isAir()) {
+            return RejectedTicket.UNAVAILABLE;
+        }
+        var supportTicket = engine.active.get(new PositionKey(level, support.asLong()));
+        var supportSnapshot = engine.snapshots.peek(level, support.asLong());
+        long deadline;
+        if (supportTicket != null && !supportTicket.before.isAir() && supportTicket.expected.isAir()) {
+            deadline = supportTicket.restoreAt;
+        } else if (supportSnapshot != null && !supportSnapshot.originalState().isAir()
+                && supportSnapshot.temporaryState().isAir()) {
+            deadline = supportSnapshot.restoreAt();
+        } else {
+            return RejectedTicket.UNAVAILABLE;
+        }
+        if (engine.active.containsKey(new PositionKey(level, position.asLong()))
+                || engine.snapshots.peek(level, position.asLong()) != null) {
+            return RejectedTicket.CONFLICT;
+        }
+        long now = level.getServer().overworld().getGameTime();
+        return engine.begin(level, SECONDARY_SUPPORT_SOURCE, position, replacement, Math.max(1L, deadline - now));
+    }
+
+    public static boolean shouldDeferSecondaryFall(ServerLevel level, BlockPos support) {
+        if (!level.getServer().isSameThread() || !WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get()
+                || !level.isInWorldBounds(support) || !hasTrackedPositions(level.getServer())) {
+            return false;
+        }
+        var chunk = level.getChunkSource().getChunkNow(support.getX() >> 4, support.getZ() >> 4);
+        if (chunk == null || !FallingBlock.isFree(chunk.getBlockState(support))) {
+            return false;
+        }
+        WorldProtectionEngine engine = hydrateAt(level, support);
+        if (engine == null) {
+            return false;
+        }
+        ActiveTicket ticket = engine.active.get(new PositionKey(level, support.asLong()));
+        BlockSnapshot snapshot = engine.snapshots.peek(level, support.asLong());
+        BlockState original = ticket != null ? (ticket.previous == null ? ticket.before : ticket.previous.originalState())
+                : snapshot == null ? null : snapshot.originalState();
+        if (original == null || FallingBlock.isFree(original)) {
+            return false;
+        }
+        engine.deferredSecondaryFalls++;
+        return true;
     }
 
     public static boolean isPending(ServerLevel level, BlockPos position) {
@@ -286,6 +349,7 @@ public final class WorldProtectionEngine {
         return budget.report() + snapshots.sessionReport() + " | recoveredSnapshots=" + recoveredSnapshots + " | recoveredChunks=" + recoveredChunks
                 + " | releasedSnapshots=" + releasedSnapshots + " | releasedChunks=" + releasedChunks
                 + " | recoveredConflicts=" + recoveredConflicts + " | preventedSourceCandidates=" + preventedSourceCandidates
+                + " | secondaryAttachmentsCaptured=" + secondaryAttachmentsCaptured + " | deferredSecondaryFalls=" + deferredSecondaryFalls
                 + " | " + ChunkRestorationData.serializationReport();
     }
 
@@ -580,6 +644,9 @@ public final class WorldProtectionEngine {
                 }
             } else {
                 snapshots.put(level, position, original, actual, deadline);
+                if (source.equals(SECONDARY_SUPPORT_SOURCE) && actual.equals(expected)) {
+                    secondaryAttachmentsCaptured++;
+                }
             }
             return actual.equals(expected) ? Status.MODIFIED : Status.FAILED;
         }

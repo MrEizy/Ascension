@@ -11,6 +11,7 @@ public final class BlockSnapshot implements RestorationRecord {
     private final BlockState originalState;
     private final BlockState temporaryState;
     private final long restoreAt;
+    private int supportWaits;
     BlockSnapshot previous;
     BlockSnapshot next;
     SnapshotStore.DeadlineBucket bucket;
@@ -42,6 +43,18 @@ public final class BlockSnapshot implements RestorationRecord {
 
     public BlockState temporaryState() {
         return temporaryState;
+    }
+
+    public int supportWaits() {
+        return supportWaits;
+    }
+
+    public void recordSupportWait() {
+        supportWaits++;
+    }
+
+    void inheritSupportWaits(BlockSnapshot previous) {
+        supportWaits = previous.supportWaits;
     }
 
     public long restoreAt() {
