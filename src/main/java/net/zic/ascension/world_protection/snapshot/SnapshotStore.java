@@ -5,6 +5,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.state.BlockState;
+import net.zic.ascension.world_protection.config.WorldProtectionConfig;
+import net.zic.ascension.world_protection.restoration.RestorationOrder;
 
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
@@ -27,7 +29,7 @@ public final class SnapshotStore {
     private long totalAttempts, totalRestored, totalAlreadyRestored, totalStateConflicts;
     private long totalBlockEntityConflicts, totalUnloadedChunks, totalRetried, totalRestorationNanos;
     private int peakAttemptsPerTick;
-    private long totalFlowingFluidRestored;
+    private long totalFlowingFluidRestored, totalSupportDeferred, totalSupportConflicts;
     private int stateConflictSamples, blockEntityConflictSamples;
     private static final int MAX_CONFLICT_SAMPLES = 16;
 
@@ -96,7 +98,8 @@ public final class SnapshotStore {
         }
         BlockSnapshot snapshot = new BlockSnapshot(chunk, packed, originalState, temporaryState, restoreAt);
         chunk.dimension.snapshots.put(packed, snapshot);
-        chunk.deadlines.computeIfAbsent(restoreAt, DeadlineBucket::new).append(snapshot);
+        var order = RestorationOrder.of(restoreAt, BlockPos.getY(packed), WorldProtectionConfig.PROGRESSIVE_RESTORATION.get());
+        chunk.deadlines.computeIfAbsent(order, DeadlineBucket::new).append(snapshot);
         refresh(chunk);
         if (benchmark != null) {
             if (previous == null) {
@@ -136,7 +139,9 @@ public final class SnapshotStore {
         ChunkQueue chunk = snapshot.chunk;
         DimensionQueue dimension = chunk.dimension;
         dimension.snapshots.remove(snapshot.packedPosition());
+        RestorationOrder completed = snapshot.bucket.order;
         unlink(snapshot);
+        paceNextLayer(chunk, completed);
         size--;
         chunk.count--;
         if (chunk.parked) {
@@ -162,14 +167,35 @@ public final class SnapshotStore {
         DeadlineBucket bucket = snapshot.bucket;
         bucket.remove(snapshot);
         if (bucket.head == null) {
-            snapshot.chunk.deadlines.remove(bucket.deadline);
+            snapshot.chunk.deadlines.remove(bucket.order);
+        }
+    }
+
+    private void paceNextLayer(ChunkQueue chunk, RestorationOrder completed) {
+        if (!WorldProtectionConfig.PROGRESSIVE_RESTORATION.get() || chunk.deadlines.isEmpty()
+                || !completed.progressive()) {
+            return;
+        }
+        RestorationOrder next = chunk.deadlines.firstKey();
+        if (next.progressive() && next.eligibleAt() == completed.eligibleAt()
+                && next.layer() > completed.layer()) {
+            int interval = WorldProtectionConfig.RESTORATION_LAYER_INTERVAL_TICKS.get();
+            chunk.pacedWave = completed.eligibleAt();
+            chunk.nextLayerTick = currentTick + interval;
         }
     }
 
     private void refresh(ChunkQueue chunk) {
         DimensionQueue dimension = chunk.dimension;
         boolean eligible = !chunk.parked && !chunk.deadlines.isEmpty();
-        long deadline = eligible ? chunk.deadlines.firstKey() : Long.MAX_VALUE;
+        long deadline = Long.MAX_VALUE;
+        if (eligible) {
+            RestorationOrder first = chunk.deadlines.firstKey();
+            deadline = first.eligibleAt();
+            if (first.progressive() && first.eligibleAt() == chunk.pacedWave) {
+                deadline = Math.max(deadline, chunk.nextLayerTick);
+            }
+        }
         if (chunk.ready && eligible && deadline <= currentTick) {
             return;
         }
@@ -344,7 +370,8 @@ public final class SnapshotStore {
     }
 
     public void recordRestoration(int attempts, int restored, int alreadyRestored, int stateConflicts,
-                                  int blockEntityConflicts, int unloadedChunks, int retried, int flowingFluidRestored, long nanos) {
+                                  int blockEntityConflicts, int unloadedChunks, int retried, int flowingFluidRestored,
+                                  int supportDeferred, int supportConflicts, long nanos) {
         totalAttempts += attempts;
         totalRestored += restored;
         totalAlreadyRestored += alreadyRestored;
@@ -353,11 +380,15 @@ public final class SnapshotStore {
         totalUnloadedChunks += unloadedChunks;
         totalRetried += retried;
         totalFlowingFluidRestored += flowingFluidRestored;
+        totalSupportDeferred += supportDeferred;
+        totalSupportConflicts += supportConflicts;
         totalRestorationNanos += nanos;
         peakAttemptsPerTick = Math.max(peakAttemptsPerTick, attempts);
         if (benchmark != null) {
             benchmark.attempts += attempts;
             benchmark.flowingFluidRestored += flowingFluidRestored;
+            benchmark.supportDeferred += supportDeferred;
+            benchmark.supportConflicts += supportConflicts;
             benchmark.peakAttemptsPerTick = Math.max(benchmark.peakAttemptsPerTick, attempts);
             benchmark.restored += restored;
             benchmark.alreadyRestored += alreadyRestored;
@@ -376,6 +407,8 @@ public final class SnapshotStore {
                 + " | sessionRetried=" + totalRetried + " | sessionRestorationNanos=" + totalRestorationNanos
                 + " | peakAttemptsPerTick=" + peakAttemptsPerTick
                 + " | sessionFlowingFluidRestored=" + totalFlowingFluidRestored
+                + " | sessionSupportDeferred=" + totalSupportDeferred
+                + " | sessionSupportConflicts=" + totalSupportConflicts
                 + " | sessionRetainedConflicts=" + (totalStateConflicts + totalBlockEntityConflicts);
     }
 
@@ -400,6 +433,7 @@ public final class SnapshotStore {
         report += " | initialPending=" + b.initialPending + " | benchmarkRecovered=" + b.recovered
                 + " | benchmarkReleased=" + b.released + " | flowingFluidRestored=" + b.flowingFluidRestored
                 + " | benchmarkPeakAttemptsPerTick=" + b.peakAttemptsPerTick
+                + " | supportDeferred=" + b.supportDeferred + " | supportConflicts=" + b.supportConflicts
                 + " | retainedConflicts=" + (b.stateConflicts + b.blockEntityConflicts);
         if (stop) {
             benchmark = null;
@@ -427,9 +461,11 @@ public final class SnapshotStore {
         final DimensionQueue dimension;
         final long key;
         final int x, z;
-        final TreeMap<Long, DeadlineBucket> deadlines = new TreeMap<>();
+        final TreeMap<RestorationOrder, DeadlineBucket> deadlines = new TreeMap<>();
         int count;
         long scheduledAt = Long.MAX_VALUE;
+        long pacedWave = Long.MIN_VALUE;
+        long nextLayerTick;
         boolean ready;
         boolean parked;
 
@@ -442,11 +478,11 @@ public final class SnapshotStore {
     }
 
     static final class DeadlineBucket {
-        final long deadline;
+        final RestorationOrder order;
         BlockSnapshot head, tail;
 
-        DeadlineBucket(long deadline) {
-            this.deadline = deadline;
+        DeadlineBucket(RestorationOrder order) {
+            this.order = order;
         }
 
         void append(BlockSnapshot snapshot) {
@@ -480,7 +516,7 @@ public final class SnapshotStore {
     private static final class Benchmark {
         private final long started = System.nanoTime();
         private int peak, peakAttemptsPerTick;
-        private long flowingFluidRestored, recovered, released;
+        private long flowingFluidRestored, recovered, released, supportDeferred, supportConflicts;
         private final int initialPending;
         private long captures, updates, removals, lookups, lookupNanos, putNanos, removeNanos;
         private long attempts, restored, alreadyRestored, stateConflicts, blockEntityConflicts, unloadedChunks;

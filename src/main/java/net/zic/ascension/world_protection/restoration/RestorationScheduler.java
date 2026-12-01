@@ -31,6 +31,7 @@ public final class RestorationScheduler {
         snapshots.beginTick(tick);
         int attempts = 0, restored = 0, alreadyRestored = 0, stateConflicts = 0;
         int blockEntityConflicts = 0, unloadedChunks = 0, retried = 0, flowingFluidRestored = 0;
+        int supportDeferred = 0, supportConflicts = 0;
         for (int i = 0; i < AdaptiveBudget.MAX_ATTEMPTS; i++) {
             if (i != 0 && System.nanoTime() - start >= budgetNanos) {
                 break;
@@ -52,6 +53,11 @@ public final class RestorationScheduler {
                     case BLOCK_ENTITY_CONFLICT -> blockEntityConflicts++;
                     case UNLOADED_CHUNK -> unloadedChunks++;
                     case RETRIED -> retried++;
+                    case SUPPORT_DEFERRED -> supportDeferred++;
+                    case SUPPORT_CONFLICT -> {
+                        supportConflicts++;
+                        stateConflicts++;
+                    }
                 }
             } catch (RuntimeException exception) {
                 LOGGER.error("Failed to restore temporary world modification at {} in {}", snapshot.position(),
@@ -66,7 +72,8 @@ public final class RestorationScheduler {
         }
         if (attempts != 0) {
             snapshots.recordRestoration(attempts, restored, alreadyRestored, stateConflicts,
-                    blockEntityConflicts, unloadedChunks, retried, flowingFluidRestored, System.nanoTime() - start);
+                    blockEntityConflicts, unloadedChunks, retried, flowingFluidRestored,
+                    supportDeferred, supportConflicts, System.nanoTime() - start);
         }
     }
 
@@ -86,7 +93,7 @@ public final class RestorationScheduler {
         }
         if (level.getBlockEntity(position) != null || current.hasBlockEntity()) {
             retainConflict(snapshots, snapshot, chunk);
-            logConflict(snapshots, snapshot, current, true);
+            logConflict(snapshots, snapshot, current, true, "block_entity");
             return Outcome.BLOCK_ENTITY_CONFLICT;
         }
         boolean mismatch = !current.equals(snapshot.temporaryState());
@@ -95,8 +102,19 @@ public final class RestorationScheduler {
                 WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get());
         if (mismatch && !flowingFluid) {
             retainConflict(snapshots, snapshot, chunk);
-            logConflict(snapshots, snapshot, current, false);
+            logConflict(snapshots, snapshot, current, false, "state");
             return Outcome.STATE_CONFLICT;
+        }
+        var support = RestorationSupportPolicy.evaluate(snapshots, snapshot, chunk, position,
+                WorldProtectionConfig.PROGRESSIVE_RESTORATION.get(), tick);
+        if (support.unsupported()) {
+            retainConflict(snapshots, snapshot, chunk);
+            logConflict(snapshots, snapshot, current, false, "unsupported");
+            return Outcome.SUPPORT_CONFLICT;
+        }
+        if (support.retryAt() >= 0L) {
+            retry(snapshots, snapshot, support.retryAt());
+            return Outcome.SUPPORT_DEFERRED;
         }
         if (level.setBlock(position, snapshot.originalState(), UPDATE_FLAGS)
                 && level.getBlockState(position).equals(snapshot.originalState())) {
@@ -115,10 +133,10 @@ public final class RestorationScheduler {
     }
 
     private static void logConflict(SnapshotStore snapshots, BlockSnapshot snapshot,
-                                    net.minecraft.world.level.block.state.BlockState current, boolean blockEntity) {
+                                    net.minecraft.world.level.block.state.BlockState current, boolean blockEntity, String reason) {
         if (snapshots.shouldLogConflict(blockEntity)) {
             LOGGER.warn("WSPE conflict | reason={} | dimension={} | pos={} | original={} | expected={} | encountered={}",
-                    blockEntity ? "block_entity" : "state", snapshot.level().dimension(), snapshot.position(),
+                    reason, snapshot.level().dimension(), snapshot.position(),
                     snapshot.originalState(), snapshot.temporaryState(), current);
         }
     }
@@ -134,6 +152,6 @@ public final class RestorationScheduler {
     }
 
     private enum Outcome {
-        RESTORED, FLOWING_FLUID_RESTORED, ALREADY_RESTORED, STATE_CONFLICT, BLOCK_ENTITY_CONFLICT, UNLOADED_CHUNK, RETRIED
+        RESTORED, FLOWING_FLUID_RESTORED, ALREADY_RESTORED, STATE_CONFLICT, BLOCK_ENTITY_CONFLICT, UNLOADED_CHUNK, RETRIED, SUPPORT_DEFERRED, SUPPORT_CONFLICT
     }
 }
