@@ -1,0 +1,152 @@
+{
+  "type": "ascension:active_advanced",
+  "name": "Tremor Sense",
+  "description": "Send a tremor through the earth to feel the ores and herbs buried around you. Mastery widens the reach, lengthens the sense, and attunes it to rarer finds.",
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "block_list": {
+    "initiate": [
+      "#minecraft:coal_ores, #D0D0D0",
+      "#minecraft:copper_ores, #E07B39",
+      "#minecraft:iron_ores, #E8C3A8",
+      "minecraft:red_mushroom, #E04848",
+      "minecraft:brown_mushroom, #B0803F"
+    ],
+    "minor_mastery": [
+      "#minecraft:gold_ores, #FFD83A",
+      "#minecraft:redstone_ores, #FF2A2A",
+      "#minecraft:lapis_ores, #3F6BFF",
+      "minecraft:sweet_berry_bush, #C23B5A"
+    ],
+    "major_mastery": [
+      "#minecraft:diamond_ores, #4AEDD9",
+      "#minecraft:emerald_ores, #17DD62",
+      "minecraft:nether_quartz_ore, #F2EBDD",
+      "minecraft:nether_gold_ore, #FFB347"
+    ],
+    "perfection": [
+      "minecraft:ancient_debris, #A86A55",
+      "minecraft:amethyst_cluster, #B77DFF",
+      "minecraft:budding_amethyst, #9A5BE8"
+    ],
+    "transcendence": [
+      "minecraft:spawner, #FF4FD8",
+      "minecraft:sculk_catalyst, #31C7C0"
+    ]
+  },
+  "actions": [
+    {
+      "type": "ascension:tremor_sense",
+      "radius": {
+        "base": 14.0,
+        "per_mastery": 6.0,
+        "maximum": 64.0
+      },
+      "speed": {
+        "base": 12.0,
+        "per_mastery": 3.0,
+        "maximum": 40.0
+      },
+      "duration": {
+        "base": 100.0,
+        "per_mastery": 40.0,
+        "maximum": 400.0
+      },
+      "color": "#8B5A2B",
+      "max_blocks": 1500
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:block.deepslate.break",
+      "volume": 1.6,
+      "pitch": 0.5
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:entity.iron_golem.step",
+      "volume": 1.4,
+      "pitch": 0.6
+    },
+    {
+      "type": "ascension:particle_shape",
+      "shape": {
+        "type": "ring",
+        "radius": {
+          "base": 14.0,
+          "per_mastery": 6.0,
+          "maximum": 64.0
+        },
+        "points": 64,
+        "offset": [
+          0,
+          -0.85,
+          0
+        ],
+        "frame": "world",
+        "thickness": 0.4
+      },
+      "emitter": {
+        "particle": "minecraft:dust",
+        "color": "#8B5A2B",
+        "size": 1.6,
+        "per_point": 2,
+        "motion": "radial_out",
+        "speed": 0.05
+      },
+      "anim": {
+        "duration": 14,
+        "grow_from": 0.05
+      }
+    },
+    {
+      "type": "ascension:particle_shape",
+      "shape": {
+        "type": "disc",
+        "radius": 2.5,
+        "points": 24,
+        "placement": "random",
+        "offset": [
+          0,
+          -0.8,
+          0
+        ],
+        "frame": "world"
+      },
+      "emitter": {
+        "particle": "minecraft:smoke",
+        "motion": "up",
+        "speed": 0.03
+      }
+    },
+    {
+      "type": "ascension:screen_fx",
+      "targets": "caster",
+      "duration": 20,
+      "fade_in": 1,
+      "fade_out": 16,
+      "shake": 0.4,
+      "shake_speed": 2.0,
+      "tint": "#8B5A2B"
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "operation": "ascension:consume",
+    "source": "ascension:skill_casting",
+    "amount": {
+      "base": 25.0
+    }
+  },
+  "cooldown": {
+    "base": 240.0
+  },
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  }
+}

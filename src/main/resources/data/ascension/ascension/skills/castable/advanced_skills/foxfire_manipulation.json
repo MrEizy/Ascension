@@ -1,0 +1,176 @@
+{
+  "type": "ascension:active_advanced",
+  "name": "Foxfire Manipulation",
+  "description": "Summon foxfire orbs that circle you and burn nearby enemies.",
+  "cooldown": 900,
+  "actions": [
+    {
+      "type": "ascension:aura",
+      "key": "ascension:foxfire_manipulation",
+      "duration": {
+        "start": 600,
+        "per_major_realm": 100,
+        "per_mastery": 75,
+        "path": "ascension:foundation/soul"
+      },
+      "stacking": "refresh",
+      "on_start": [
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 2.0,
+            "points": 50,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:soul_fire_flame",
+            "motion": "radial_out",
+            "speed": 0.1
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 2.5,
+            "points": 36,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:enchanted_hit",
+            "motion": "up",
+            "speed": 0.05
+          }
+        }
+      ],
+      "on_end": [
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 2.0,
+            "points": 30,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:cloud",
+            "motion": "up",
+            "speed": 0.05,
+            "speed_jitter": 0.5
+          }
+        }
+      ],
+      "orbitals": [
+        {
+          "count": {
+            "start": 3,
+            "per_major_realm": 0.5,
+            "per_mastery": 0.5,
+            "path": "ascension:foundation/soul",
+            "floor": true
+          },
+          "layout": "ring",
+          "radius": {
+            "start": 2.0,
+            "per_mastery": 0.25
+          },
+          "height": 1.5,
+          "bob_amplitude": 0.5,
+          "bob_speed": 0.05,
+          "angular_speed": 5.7,
+          "body": {
+            "shape": {
+              "type": "point"
+            },
+            "emitter": {
+              "particle": "minecraft:soul_fire_flame"
+            }
+          },
+          "trail": {
+            "shape": {
+              "type": "point"
+            },
+            "emitter": {
+              "particle": "minecraft:enchant",
+              "motion": "random",
+              "speed": 0.02
+            }
+          },
+          "attack": {
+            "range": {
+              "start": 10.0,
+              "per_mastery": 1.5
+            },
+            "interval": 20,
+            "select": "random",
+            "targets": 1,
+            "filter": {
+              "players": true,
+              "monsters": true,
+              "other": true
+            },
+            "beam": {
+              "particle": "minecraft:soul_fire_flame",
+              "motion": "random",
+              "speed": 0.05
+            },
+            "beam_points": 20,
+            "impact": {
+              "shape": {
+                "type": "sphere_volume",
+                "radius": 0.5,
+                "points": 15,
+                "placement": "random",
+                "frame": "world"
+              },
+              "emitter": {
+                "particle": "minecraft:soul_fire_flame",
+                "motion": "radial_out",
+                "speed": 0.1
+              }
+            },
+            "damage": {
+              "amount": {
+                "start": 2.0,
+                "per_major_realm": 0.5,
+                "per_mastery": 0.5,
+                "path": "ascension:foundation/soul",
+                "multiplier": {
+                  "start": 0.0,
+                  "per_major_realm": 0.8,
+                  "per_minor_realm": 0.2,
+                  "path": "ascension:foundation/soul",
+                  "attribute": "ascension:skill_damage_multiplier",
+                  "min": 1.0
+                }
+              },
+              "jitter_min": 0.7,
+              "jitter_max": 1.3,
+              "damage_type": "minecraft:magic",
+              "ignite_ticks": 100,
+              "minimum": 1.0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  },
+  "cost": {
+    "resource": "ascension:qi",
+    "amount": 15
+  }
+}
