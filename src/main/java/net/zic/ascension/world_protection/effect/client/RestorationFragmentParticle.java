@@ -19,7 +19,7 @@ final class RestorationFragmentParticle extends TerrainParticle {
         this.target = target;
         this.initialSize = size;
         this.spin = spin;
-        this.quadSize = size;
+        this.quadSize = size * 0.65F;
         this.lifetime = duration;
         this.hasPhysics = false;
         this.gravity = 0.0F;
@@ -41,7 +41,8 @@ final class RestorationFragmentParticle extends TerrainParticle {
         double eased = progress * progress * (3.0 - 2.0 * progress);
         Vec3 next = origin.lerp(target, eased);
         setPos(next.x, next.y, next.z);
-        roll += spin * (float) (1.0 - progress) * 0.2F;
-        quadSize = initialSize * (float) (1.0 - progress * 0.8);
+        roll += spin * (float) (1.0 - progress) * 0.12F;
+        double growth = Math.min(1.0, progress * 5.0);
+        quadSize = initialSize * (float) ((0.65 + 0.35 * growth) * (1.0 - eased * 0.85));
     }
 }
