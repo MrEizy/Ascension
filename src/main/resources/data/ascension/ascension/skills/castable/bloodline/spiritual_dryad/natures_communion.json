@@ -1,5 +1,5 @@
 {
-  "type": "ascension:active",
+  "type": "ascension:active_advanced",
   "name": {
     "translate": "ascension.skill.natures_communion.name"
   },
@@ -7,50 +7,7 @@
     "translate": "ascension.skill.natures_communion.desc"
   },
   "cast": {
-    "mode": "channel",
-    "stages": [
-      {
-        "particle_field": {
-          "style": "gathering_ring",
-          "particles": [
-            {
-              "weight": 6,
-              "particle": "ascension:particle_field_mote"
-            },
-            {
-              "weight": 4,
-              "particle": "ascension:particle_field_wisp"
-            }
-          ],
-          "colours": [
-            "#63C97B",
-            "#D4F9A9"
-          ],
-          "density": 10,
-          "radius": {
-            "min": 1.2,
-            "max": 1.8
-          },
-          "height": {
-            "min": 0.1,
-            "max": 0.4
-          },
-          "speed": {
-            "min": 0.035,
-            "max": 0.055
-          },
-          "size": {
-            "min": 0.025,
-            "max": 0.07
-          },
-          "lifetime": {
-            "min": 20,
-            "max": 35
-          },
-          "full_bright": true
-        }
-      }
-    ]
+    "mode": "channel"
   },
   "require_targets": false,
   "actions": [
@@ -69,6 +26,1728 @@
       "accelerate_age_and_quality": false,
       "interval_ticks": 10,
       "mastery_xp_per_pulse": 1.0
+    },
+    {
+      "type": "ascension:aura",
+      "key": "ascension:natures_communion_visual",
+      "duration": 6,
+      "stacking": "ignore",
+      "on_start": [
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "profile",
+            "points": 8,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.82,
+              -3.8
+            ],
+            "radius": 0.62,
+            "height": 5.65,
+            "spacing": 0.34,
+            "placement": "jittered",
+            "profile": [
+              {
+                "at": 0,
+                "scale": 1.48
+              },
+              {
+                "at": 0.12,
+                "scale": 1
+              },
+              {
+                "at": 0.35,
+                "scale": 0.79
+              },
+              {
+                "at": 0.67,
+                "scale": 0.58
+              },
+              {
+                "at": 0.85,
+                "scale": 0.43
+              },
+              {
+                "at": 1,
+                "scale": 0.14
+              }
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#83B06A",
+            "size": 1.45
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 23,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.77,
+              -3.8
+            ],
+            "length": 5.6,
+            "rotation": [
+              90.0,
+              0.0,
+              0.0
+            ],
+            "thickness": 0.04
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#F3D994",
+            "size": 0.92
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "helix",
+            "points": 25,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.64,
+              -3.8
+            ],
+            "radius": 0.75,
+            "height": 4.9,
+            "turns": 2.2,
+            "spin": 2
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#E8CF81",
+            "size": 0.78,
+            "motion": "tangent",
+            "speed": 0.018
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              1.88,
+              -3.8
+            ],
+            "length": 1.43687,
+            "rotation": [
+              36.268,
+              -83.05902,
+              0.0
+            ],
+            "thickness": 0.2
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.28
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 9,
+            "frame": "yaw",
+            "offset": [
+              -1.15,
+              2.73,
+              -3.66
+            ],
+            "length": 1.76068,
+            "rotation": [
+              30.7415,
+              -82.40536,
+              0.0
+            ],
+            "thickness": 0.158
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.01
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              -2.65,
+              3.63,
+              -3.46
+            ],
+            "length": 1.14407,
+            "rotation": [
+              28.73369,
+              -85.42608,
+              0.0
+            ],
+            "thickness": 0.125
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 0.8
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              -2.65,
+              3.63,
+              -3.46
+            ],
+            "length": 1.29252,
+            "rotation": [
+              38.23931,
+              -153.68735,
+              0.0
+            ],
+            "thickness": 0.09
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#D3D998",
+            "size": 0.93
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 8,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              2.18,
+              -3.8
+            ],
+            "length": 1.63735,
+            "rotation": [
+              33.34439,
+              99.25573,
+              0.0
+            ],
+            "thickness": 0.2
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.28
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 8,
+            "frame": "yaw",
+            "offset": [
+              1.35,
+              3.08,
+              -4.02
+            ],
+            "length": 1.70188,
+            "rotation": [
+              28.03871,
+              93.05288,
+              0.0
+            ],
+            "thickness": 0.158
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.01
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              2.85,
+              3.88,
+              -4.1
+            ],
+            "length": 1.06536,
+            "rotation": [
+              31.08142,
+              80.53768,
+              0.0
+            ],
+            "thickness": 0.125
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 0.8
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              2.85,
+              3.88,
+              -4.1
+            ],
+            "length": 1.38253,
+            "rotation": [
+              37.93834,
+              7.90716,
+              0.0
+            ],
+            "thickness": 0.09
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#D3D998",
+            "size": 0.93
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 8,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              2.48,
+              -3.8
+            ],
+            "length": 1.54201,
+            "rotation": [
+              33.4513,
+              174.20078,
+              0.0
+            ],
+            "thickness": 0.2
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.28
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 8,
+            "frame": "yaw",
+            "offset": [
+              0.13,
+              3.33,
+              -5.08
+            ],
+            "length": 1.66952,
+            "rotation": [
+              30.60577,
+              171.19321,
+              0.0
+            ],
+            "thickness": 0.158
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.01
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 5,
+            "frame": "yaw",
+            "offset": [
+              0.35,
+              4.18,
+              -6.5
+            ],
+            "length": 0.87321,
+            "rotation": [
+              34.93161,
+              155.22486,
+              0.0
+            ],
+            "thickness": 0.125
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 0.8
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              0.35,
+              4.18,
+              -6.5
+            ],
+            "length": 1.24399,
+            "rotation": [
+              31.50105,
+              -98.1301,
+              0.0
+            ],
+            "thickness": 0.09
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#D3D998",
+            "size": 0.93
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              2.78,
+              -3.8
+            ],
+            "length": 1.43767,
+            "rotation": [
+              31.4448,
+              -24.05735,
+              0.0
+            ],
+            "thickness": 0.2
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.28
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 8,
+            "frame": "yaw",
+            "offset": [
+              -0.5,
+              3.53,
+              -2.68
+            ],
+            "length": 1.53473,
+            "rotation": [
+              31.41707,
+              -20.09523,
+              0.0
+            ],
+            "thickness": 0.158
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.01
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 5,
+            "frame": "yaw",
+            "offset": [
+              -0.95,
+              4.33,
+              -1.45
+            ],
+            "length": 0.83666,
+            "rotation": [
+              45.81862,
+              -30.96376,
+              0.0
+            ],
+            "thickness": 0.125
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 0.8
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              -0.95,
+              4.33,
+              -1.45
+            ],
+            "length": 1.4151,
+            "rotation": [
+              25.08733,
+              69.44395,
+              0.0
+            ],
+            "thickness": 0.09
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#D3D998",
+            "size": 0.93
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              3.58,
+              -3.8
+            ],
+            "length": 1.27785,
+            "rotation": [
+              38.75942,
+              -121.45682,
+              0.0
+            ],
+            "thickness": 0.2
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.28
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              -0.85,
+              4.38,
+              -4.32
+            ],
+            "length": 1.37073,
+            "rotation": [
+              43.87294,
+              -125.94211,
+              0.0
+            ],
+            "thickness": 0.158
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.01
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              -0.85,
+              4.38,
+              -4.32
+            ],
+            "length": 1.49736,
+            "rotation": [
+              39.37906,
+              9.95063,
+              0.0
+            ],
+            "thickness": 0.09
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#D3D998",
+            "size": 0.93
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              3.78,
+              -3.8
+            ],
+            "length": 1.24952,
+            "rotation": [
+              42.86406,
+              58.3925,
+              0.0
+            ],
+            "thickness": 0.2
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.28
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              0.78,
+              4.63,
+              -3.32
+            ],
+            "length": 1.17038,
+            "rotation": [
+              43.12058,
+              64.33481,
+              0.0
+            ],
+            "thickness": 0.158
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#B7CA85",
+            "size": 1.01
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              0.78,
+              4.63,
+              -3.32
+            ],
+            "length": 1.47963,
+            "rotation": [
+              37.46386,
+              164.18863,
+              0.0
+            ],
+            "thickness": 0.09
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#D3D998",
+            "size": 0.93
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 4,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.17,
+              -3.8
+            ],
+            "length": 0.86764,
+            "rotation": [
+              -25.97439,
+              15.0,
+              0.0
+            ],
+            "thickness": 0.15
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 1.2
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              0.20188,
+              -0.55,
+              -3.04658
+            ],
+            "length": 1.68193,
+            "rotation": [
+              -6.82924,
+              15.0,
+              0.0
+            ],
+            "thickness": 0.114
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 0.91
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              0.20188,
+              -0.55,
+              -3.04658
+            ],
+            "length": 2.04575,
+            "rotation": [
+              -5.8919,
+              42.60598,
+              0.0
+            ],
+            "thickness": 0.055
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#D0D995",
+            "size": 0.8
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 4,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.17,
+              -3.8
+            ],
+            "length": 0.86764,
+            "rotation": [
+              -25.97439,
+              80.0,
+              0.0
+            ],
+            "thickness": 0.15
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 1.2
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 8,
+            "frame": "yaw",
+            "offset": [
+              0.76815,
+              -0.55,
+              -3.66455
+            ],
+            "length": 1.83096,
+            "rotation": [
+              -6.27108,
+              80.0,
+              0.0
+            ],
+            "thickness": 0.114
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 0.91
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 4,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.17,
+              -3.8
+            ],
+            "length": 0.86764,
+            "rotation": [
+              -25.97439,
+              145.0,
+              0.0
+            ],
+            "thickness": 0.15
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 1.2
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              0.44739,
+              -0.55,
+              -4.43894
+            ],
+            "length": 1.5331,
+            "rotation": [
+              -7.49586,
+              145.0,
+              0.0
+            ],
+            "thickness": 0.114
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 0.91
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              0.44739,
+              -0.55,
+              -4.43894
+            ],
+            "length": 1.898,
+            "rotation": [
+              -6.35237,
+              173.20481,
+              0.0
+            ],
+            "thickness": 0.055
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#D0D995",
+            "size": 0.8
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 4,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.17,
+              -3.8
+            ],
+            "length": 0.86764,
+            "rotation": [
+              -25.97439,
+              -152.0,
+              0.0
+            ],
+            "thickness": 0.15
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 1.2
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 7,
+            "frame": "yaw",
+            "offset": [
+              -0.36619,
+              -0.55,
+              -4.4887
+            ],
+            "length": 1.68193,
+            "rotation": [
+              -6.82924,
+              -152.0,
+              0.0
+            ],
+            "thickness": 0.114
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 0.91
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 4,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.17,
+              -3.8
+            ],
+            "length": 0.86764,
+            "rotation": [
+              -25.97439,
+              -90.0,
+              0.0
+            ],
+            "thickness": 0.15
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 1.2
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 8,
+            "frame": "yaw",
+            "offset": [
+              -0.78,
+              -0.55,
+              -3.8
+            ],
+            "length": 1.93039,
+            "rotation": [
+              -5.94686,
+              -90.0,
+              0.0
+            ],
+            "thickness": 0.114
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 0.91
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 8,
+            "frame": "yaw",
+            "offset": [
+              -0.78,
+              -0.55,
+              -3.8
+            ],
+            "length": 2.29265,
+            "rotation": [
+              -5.2555,
+              -63.21869,
+              0.0
+            ],
+            "thickness": 0.055
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#D0D995",
+            "size": 0.8
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 4,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.17,
+              -3.8
+            ],
+            "length": 0.86764,
+            "rotation": [
+              -25.97439,
+              -34.0,
+              0.0
+            ],
+            "thickness": 0.15
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 1.2
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              -0.43617,
+              -0.55,
+              -3.15335
+            ],
+            "length": 1.48354,
+            "rotation": [
+              -7.74777,
+              -34.0,
+              0.0
+            ],
+            "thickness": 0.114
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#A6BF77",
+            "size": 0.91
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 25,
+            "frame": "yaw",
+            "offset": [
+              -3.38,
+              4.43,
+              -3.43
+            ],
+            "radius": 1.15,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#318E59",
+            "size": 1.25,
+            "motion": "up",
+            "speed": 0.009
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 26,
+            "frame": "yaw",
+            "offset": [
+              3.42,
+              4.68,
+              -3.95
+            ],
+            "radius": 1.18,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#379F66",
+            "size": 1.25,
+            "motion": "up",
+            "speed": 0.009
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 23,
+            "frame": "yaw",
+            "offset": [
+              0.38,
+              4.78,
+              -6.75
+            ],
+            "radius": 1.12,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#389F64",
+            "size": 1.25,
+            "motion": "up",
+            "speed": 0.009
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 23,
+            "frame": "yaw",
+            "offset": [
+              -0.94,
+              5.03,
+              -1.28
+            ],
+            "radius": 1.12,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#47B879",
+            "size": 1.25,
+            "motion": "up",
+            "speed": 0.009
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 30,
+            "frame": "yaw",
+            "offset": [
+              -2.05,
+              4.98,
+              -4.52
+            ],
+            "radius": 1.3,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#50BE79",
+            "size": 1.25,
+            "motion": "up",
+            "speed": 0.009
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 30,
+            "frame": "yaw",
+            "offset": [
+              2.0,
+              5.23,
+              -3.4
+            ],
+            "radius": 1.25,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#5BCB83",
+            "size": 1.25,
+            "motion": "up",
+            "speed": 0.009
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 36,
+            "frame": "yaw",
+            "offset": [
+              -0.25,
+              5.63,
+              -4.22
+            ],
+            "radius": 1.4,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#79DC93",
+            "size": 1.25,
+            "motion": "up",
+            "speed": 0.009
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 24,
+            "frame": "yaw",
+            "offset": [
+              0.6,
+              5.33,
+              -2.75
+            ],
+            "radius": 1.15,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#48BC77",
+            "size": 1.25,
+            "motion": "up",
+            "speed": 0.009
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              -3.45,
+              4.38,
+              -3.45
+            ],
+            "radius": 0.9,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#FFE4A0",
+            "end_color": "#B3F3A2",
+            "size": 0.75,
+            "motion": "down",
+            "speed": 0.015
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              3.55,
+              4.58,
+              -3.95
+            ],
+            "radius": 0.9,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#FFE4A0",
+            "end_color": "#B3F3A2",
+            "size": 0.75,
+            "motion": "down",
+            "speed": 0.015
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              0.4,
+              4.68,
+              -6.75
+            ],
+            "radius": 0.9,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#FFE4A0",
+            "end_color": "#B3F3A2",
+            "size": 0.75,
+            "motion": "down",
+            "speed": 0.015
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              -1.0,
+              4.88,
+              -1.3
+            ],
+            "radius": 0.9,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#FFE4A0",
+            "end_color": "#B3F3A2",
+            "size": 0.75,
+            "motion": "down",
+            "speed": 0.015
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              -1.6,
+              5.23,
+              -4.55
+            ],
+            "radius": 0.9,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#FFE4A0",
+            "end_color": "#B3F3A2",
+            "size": 0.75,
+            "motion": "down",
+            "speed": 0.015
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              1.55,
+              5.38,
+              -3.1
+            ],
+            "radius": 0.9,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#FFE4A0",
+            "end_color": "#B3F3A2",
+            "size": 0.75,
+            "motion": "down",
+            "speed": 0.015
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 5,
+            "frame": "yaw",
+            "offset": [
+              -3.3,
+              4.13,
+              -3.45
+            ],
+            "length": 1.25695,
+            "rotation": [
+              -83.97191,
+              90.0,
+              0.0
+            ],
+            "thickness": 0.055
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#D9F2A0",
+            "end_color": "#75D9A0",
+            "size": 0.57,
+            "motion": "down",
+            "speed": 0.018
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              3.35,
+              4.33,
+              -3.95
+            ],
+            "length": 1.55578,
+            "rotation": [
+              -85.05897,
+              -90.0,
+              0.0
+            ],
+            "thickness": 0.055
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#D9F2A0",
+            "end_color": "#75D9A0",
+            "size": 0.57,
+            "motion": "down",
+            "speed": 0.018
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 4,
+            "frame": "yaw",
+            "offset": [
+              -2.25,
+              4.28,
+              -4.6
+            ],
+            "length": 0.95425,
+            "rotation": [
+              -84.58813,
+              90.0,
+              0.0
+            ],
+            "thickness": 0.055
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#D9F2A0",
+            "end_color": "#75D9A0",
+            "size": 0.57,
+            "motion": "down",
+            "speed": 0.018
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 5,
+            "frame": "yaw",
+            "offset": [
+              2.45,
+              4.58,
+              -3.3
+            ],
+            "length": 1.10436,
+            "rotation": [
+              -84.90891,
+              -90.0,
+              0.0
+            ],
+            "thickness": 0.055
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#D9F2A0",
+            "end_color": "#75D9A0",
+            "size": 0.57,
+            "motion": "down",
+            "speed": 0.018
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 5,
+            "frame": "yaw",
+            "offset": [
+              0.45,
+              4.43,
+              -6.55
+            ],
+            "length": 1.20013,
+            "rotation": [
+              -89.14063,
+              -90.0,
+              0.0
+            ],
+            "thickness": 0.055
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#D9F2A0",
+            "end_color": "#75D9A0",
+            "size": 0.57,
+            "motion": "down",
+            "speed": 0.018
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "line",
+            "points": 4,
+            "frame": "yaw",
+            "offset": [
+              -0.9,
+              4.68,
+              -1.4
+            ],
+            "length": 0.95068,
+            "rotation": [
+              -87.82983,
+              90.0,
+              0.0
+            ],
+            "thickness": 0.055
+          },
+          "emitter": {
+            "particle": "minecraft:dust_color_transition",
+            "color": "#D9F2A0",
+            "end_color": "#75D9A0",
+            "size": 0.57,
+            "motion": "down",
+            "speed": 0.018
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "ring",
+            "points": 40,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              6.53,
+              -3.8
+            ],
+            "radius": 2.45,
+            "rotation": [
+              12,
+              0,
+              9
+            ],
+            "spin": 1.5
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#F0DA91",
+            "size": 0.7,
+            "motion": "tangent",
+            "speed": 0.02
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "ring",
+            "points": 18,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              6.68,
+              -3.8
+            ],
+            "radius": 1.48,
+            "rotation": [
+              12,
+              0,
+              9
+            ],
+            "spin": -2
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#C9F3A3",
+            "size": 0.63,
+            "motion": "tangent",
+            "speed": 0.022
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "sphere_volume",
+            "points": 6,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              4.58,
+              -3.8
+            ],
+            "radius": 3.4,
+            "placement": "random"
+          },
+          "emitter": {
+            "particle": "minecraft:end_rod",
+            "motion": "down",
+            "speed": 0.018
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "ring",
+            "points": 48,
+            "frame": "world",
+            "radius": {
+              "base": 3,
+              "per_mastery": 1,
+              "maximum": 7
+            },
+            "offset": [
+              0,
+              -0.77,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#72DA94",
+            "size": 1.05,
+            "motion": "tangent",
+            "speed": 0.035
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "ring",
+            "points": 24,
+            "frame": "world",
+            "offset": [
+              0.0,
+              -0.72,
+              0.0
+            ],
+            "radius": 1.52,
+            "spin": 3
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#E9D88D",
+            "size": 0.72,
+            "motion": "tangent",
+            "speed": 0.028
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "subject": "caster",
+          "shape": {
+            "type": "spiral",
+            "points": 18,
+            "frame": "yaw",
+            "offset": [
+              0.0,
+              -0.65,
+              0.0
+            ],
+            "radius": 1.9,
+            "turns": 1.7,
+            "spin": -6
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#C2F39A",
+            "size": 0.78,
+            "motion": "tangent",
+            "speed": 0.045
+          }
+        }
+      ]
     }
   ],
   "cooldown": 20,
