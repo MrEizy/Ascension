@@ -46,6 +46,8 @@ public class ModTags {
         public static final TagKey<Block> NO_RICOCHET = createTag("no_ricochet");
         public static final TagKey<Block> BOUNCY = createTag("bouncy");
 
+        public static final TagKey<Block> ACCELERATABLE_PLANTS = createTag("acceleratable_plants");
+
 
         private static TagKey<Block> createCommonTag(String path) {
             return BlockTags.create(Identifier.fromNamespaceAndPath("c", path));

@@ -1,0 +1,24 @@
+{
+  "type": "ascension:passive",
+  "name": {
+    "translate": "ascension.skill.verdant_physiology.name"
+  },
+  "description": {
+    "translate": "ascension.skill.verdant_physiology.desc"
+  },
+  "modifiers": [
+    {
+      "type": "ascension:medicinal",
+      "pill_effectiveness_multiplier": 1.15,
+      "pill_duration_multiplier": 1.25
+    },
+    {
+      "type": "ascension:attributes",
+      "multipliers": {
+        "minecraft:max_health": 1.2,
+        "ascension:health_regen_rate": 1.25,
+        "ascension:qi_regen_rate": 1.2
+      }
+    }
+  ]
+}
