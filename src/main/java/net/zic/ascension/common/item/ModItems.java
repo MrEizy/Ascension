@@ -75,6 +75,11 @@ public class ModItems {
             ));
 
 
+    public static final DeferredItem<Item> STORM_WIND_SCRIPTURE = ITEMS.registerItem("storm_wind_scripture",
+            properties -> new Item(properties.rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> STORM_LIGHTNING_SCRIPTURE = ITEMS.registerItem("storm_lightning_scripture",
+            properties -> new Item(properties.rarity(Rarity.RARE).fireResistant()));
+
     public static final DeferredItem<Item> DESOLATE_BONES = ITEMS.registerItem("desolate_bones",
             properties -> new Item(properties.rarity(Rarity.EPIC)));
 
