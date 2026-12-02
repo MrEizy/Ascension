@@ -13,6 +13,9 @@ import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.common.gui.data.ClientAscensionData;
 import net.zic.ascension.common.gui.elements.general.AscensionTooltip;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 public class PathProgressBar extends RenderableElement {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             AscensionCraft.MOD_ID,
@@ -58,6 +61,19 @@ public class PathProgressBar extends RenderableElement {
         ).orElse(0.0D);
     }
 
+    private static String formatProgress(double progress) {
+        if (!Double.isFinite(progress) || progress <= 0.0D) {
+            return "0.00";
+        }
+        if (progress >= 1.0D) {
+            return "100";
+        }
+
+        return BigDecimal.valueOf(progress).movePointRight(2)
+                .setScale(progress < 0.1D ? 2 : 1, RoundingMode.DOWN)
+                .toPlainString();
+    }
+
     @Override
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         double progress = getProgress();
@@ -69,7 +85,7 @@ public class PathProgressBar extends RenderableElement {
         if (selectedPath != null && isPointBounded(mouseX, mouseY)) {
             tooltip.setText(Component.translatable(
                     "gui.ascension.introspection.path_progress",
-                    Math.round(progress * 100.0D)
+                    formatProgress(progress)
             ));
             getUiFrame().setTooltip(tooltip);
         }

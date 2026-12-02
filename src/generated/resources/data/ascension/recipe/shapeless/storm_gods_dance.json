@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "ascension:storm_wind_scripture",
+    "ascension:storm_lightning_scripture"
+  ],
+  "result": {
+    "components": {
+      "ascension:registry_id_holder": "ascension:3_heaven/storm_gods_dance"
+    },
+    "id": "ascension:technique_manual"
+  }
+}

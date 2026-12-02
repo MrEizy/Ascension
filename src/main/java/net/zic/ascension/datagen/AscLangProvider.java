@@ -124,6 +124,9 @@ public class AscLangProvider extends LanguageProvider {
         add("item.ascension.qi_compass", "Qi Compass");
         add("item.ascension.advanced_qi_compass", "Advanced Qi Compass");
 
+        add("item.ascension.storm_wind_scripture", "Storm God’s Dance: Wind Scripture");
+        add("item.ascension.storm_lightning_scripture", "Storm God’s Dance: Lightning Scripture");
+
 
 
         // Pills and Pill Things
@@ -1055,6 +1058,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.bloodline.qi_coatings_dev.desc", "Flip property for testing things easily.");
         add("ascension.bloodline.deep_spring_spirit.name", "Deep Spring Spirit Bloodline");
         add("ascension.bloodline.deep_spring_spirit.desc", "A spirit-blooded lineage descended from beings born in old mountain springs. Its qi is cool, patient, and difficult to exhaust.");
+        add("ascension.bloodline.spiritual_dryad.name", "Spiritual Dryad Bloodline");
+        add("ascension.bloodline.spiritual_dryad.desc", "A lineage of ancient woodland spirits whose vital essence nourishes life and resonates with spiritual flora.");
         add("ascension.bloodline.verdant_flame_spirit.name", "Verdant Flame Spirit Bloodline");
         add("ascension.bloodline.verdant_flame_spirit.desc", "A rare lineage carrying the nature of a living green flame that feeds upon spiritual herbs. Its fire burns cleanly and is highly prized by refiners.");
         add("ascension.bloodline.sun_crowned_phoenix.name", "Sun-Crowned Phoenix Bloodline");
@@ -1158,6 +1163,35 @@ public class AscLangProvider extends LanguageProvider {
 
         add("ascension.technique.boundless_qi_scripture.name", "Boundless Qi Scripture");
         add("ascension.technique.boundless_qi_scripture.desc", "A Qingming Sword Sect breathing technique with no limit and no ceiling. Condense the same breath ten thousand times and the qi within grows without end.");
+        add("ascension.technique.storm_gods_dance.name", "Storm God's Dance");
+        add("ascension.technique.storm_gods_dance.desc", "Temper the body through swift movement, walking the paths of wind and lightning. Trade resilience for speed, evasion and power.");
+
+
+
+
+
+        //Technique Items
+        add("ascension.technique.page_number", "Page %s");
+        add("ascension.technique.technique_page", "Technique Page");
+        add("item.ascension.technique_binder", "Technique Binder");
+        add("item.ascension.technique_page.named", "%s: %s");
+        add("ascension.binder.empty", "Empty. Hold it in your off hand and use a technique page.");
+        add("ascension.binder.technique", "Technique: %s");
+        add("ascension.binder.progress", "Pages: %s / %s");
+        add("ascension.page.invalid", "This page does not belong to a lost technique");
+        add("ascension.page.mismatch", "This page is from a different technique than the binder");
+        add("ascension.page.duplicate", "The binder already has this page");
+        add("ascension.page.added", "%s added (%s/%s)");
+        add("ascension.page.complete", "%s manual complete");
+
+
+
+        //Pages
+        add("ascension.technique.cinderveil_flame_battle_art.page.0", "Page One: Kindling the Cinder");
+        add("ascension.technique.cinderveil_flame_battle_art.page.1", "Page Two: Veil of Ash");
+        add("ascension.technique.cinderveil_flame_battle_art.page.2", "Page Three: The Burning Touch");
+        add("ascension.technique.cinderveil_flame_battle_art.page.3", "Page Four: Cinderburst");
+
 
 
 
@@ -1345,6 +1379,20 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.spherical_devastation.desc", "Unleash a rotating sphere of annihilating force, scouring everything caught within it and shaking the ground for all who stand nearby.");
         add("ascension.skill.void_pocket.name", "Void Pocket");
         add("ascension.skill.void_pocket.desc", "Unravel the space before you and reach into the void to carve out a space to store your personal valuables.");
+        add("ascension.skill.verdant_physiology.name", "Verdant Physiology");
+        add("ascension.skill.verdant_physiology.desc", "Increases maximum health by 20%, health regeneration by 25%, Qi regeneration by 20%, and beneficial pill effectiveness and duration by 15% and 25%, respectively.");
+        add("ascension.skill.natures_communion.name", "Nature's Communion");
+        add("ascension.skill.natures_communion.desc", "Channel Qi into nearby growing plants to accelerate their natural growth.");
+        add("ascension.skill.speed_is_everything.name", "Speed is Everything");
+        add("ascension.skill.speed_is_everything.desc", "Accumulate tempering by moving on foot or in flight. Greater speed yields more tempering, which is converted into cultivation across your eligible Body, Wind and Lightning paths.");
+        add("ascension.skill.speed_is_everything_damage.name", "Speed is Everything: Momentum");
+        add("ascension.skill.speed_is_everything_damage.desc", "Move and fly faster, and deal up to 25% more damage based on your measured movement speed.");
+        add("ascension.skill.storms_blessing.name", "Storm's Blessing");
+        add("ascension.skill.storms_blessing.desc", "Gain a chance to evade attacks, especially projectiles, at the cost of maximum health and armour.");
+        add("ascension.skill.storm_overdrive.name", "Overdrive");
+        add("ascension.skill.storm_overdrive.desc", "Toggle a heightened state that increases movement, flight and attack speed and damage.");
+
+
         // Qi Coating skills: the element is picked in the coating wheel (Shift + skill wheel key).
         add("ascension.skill.qi_coating.name", "Qi Coating");
         add("ascension.skill.qi_coating.desc", "Control innate elemental qi and coat your body. Press Shift + %s to change mode.");

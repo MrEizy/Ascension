@@ -13,6 +13,8 @@ import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.impl.resource.AscensionResourceSources;
+import net.zic.ascension.impl.core.technique.TechniqueCultivationLimits;
+import net.zic.ascension.handler.RecoveryTicker;
 import net.zic.ascension.util.CultivationUtil;
 
 import java.util.HashMap;
@@ -47,13 +49,13 @@ public final class BodyCultivationSkillService {
         BodyCultivationSkill.Data data = entry.data();
         Identifier skillId = entry.skillId();
 
-        PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, bodySkill.path());
-        if (path == null || !path.canProgress() || !net.zic.ascension.impl.core.technique.TechniqueCultivationLimits.canCultivate(
-                source, skillId, bodySkill.path(), path)) {
+        if (eligiblePaths(source, skillId, bodySkill).isEmpty()) {
             return;
         }
 
-        ScaledValue.Context context = context(source, skillId, player, data).withVariable(STIMULUS_AMOUNT, amount);
+        ScaledValue.Context context = context(source, skillId, player, data)
+                .withVariable(STIMULUS_AMOUNT, amount)
+                .withVariable(RecoveryTicker.MOVEMENT_SPEED, RecoveryTicker.movementSpeed(player));
         double gain = 0.0D;
         for (BodyCultivationSkill.Stimulus stimulus : bodySkill.stimuli()) {
             if (!stimulus.source().matches(stimulusSource)) {
@@ -121,9 +123,8 @@ public final class BodyCultivationSkillService {
         if (data.tempering() <= EPSILON) {
             return;
         }
-        PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, skill.path());
-        if (path == null || !path.canProgress() || !net.zic.ascension.impl.core.technique.TechniqueCultivationLimits.canCultivate(
-                source, skillId, skill.path(), path)) {
+        List<Identifier> paths = eligiblePaths(source, skillId, skill);
+        if (paths.isEmpty()) {
             return;
         }
 
@@ -156,14 +157,14 @@ public final class BodyCultivationSkillService {
             }
         }
 
-        CultivationUtil.cultivate(
-                player,
-                source,
-                skill.path(),
-                path,
-                skill.path(),
-                amount * progressPerTempering
-        );
+        double progress = amount * progressPerTempering / paths.size();
+        for (Identifier pathId : paths) {
+            PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, pathId);
+            if (path != null && path.canProgress()
+                    && TechniqueCultivationLimits.canCultivate(source, skillId, pathId, path)) {
+                CultivationUtil.cultivate(player, source, pathId, path, pathId, progress);
+            }
+        }
         data.setTempering(Math.max(0.0D, data.tempering() - amount));
     }
 
@@ -224,8 +225,10 @@ public final class BodyCultivationSkillService {
                 continue;
             }
             Entry candidate = new Entry(skillId, (BodyCultivationSkill) instance.getSkill(), instance.getData());
-            PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, candidate.skill().path());
-            if (path == null || !canCultivateWithEntry(source, candidate, path)) continue;
+            if (candidate.skill().paths().stream().noneMatch(pathId -> {
+                PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, pathId);
+                return path != null && TechniqueCultivationLimits.canCultivate(source, candidate.skillId(), pathId, path);
+            })) continue;
             if (selected == null
                     || candidate.skill().priority() > selected.skill().priority()
                     || (candidate.skill().priority() == selected.skill().priority()
@@ -236,9 +239,12 @@ public final class BodyCultivationSkillService {
         return selected;
     }
 
-    private static boolean canCultivateWithEntry(OriginSource source, Entry candidate, PathInstance<?> path) {
-        return net.zic.ascension.impl.core.technique.TechniqueCultivationLimits.canCultivate(
-                source, candidate.skillId(), candidate.skill().path(), path);
+    private static List<Identifier> eligiblePaths(OriginSource source, Identifier skillId, BodyCultivationSkill skill) {
+        return skill.paths().stream().filter(pathId -> {
+            PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, pathId);
+            return path != null && path.canProgress()
+                    && TechniqueCultivationLimits.canCultivate(source, skillId, pathId, path);
+        }).toList();
     }
 
     private record Entry(Identifier skillId, BodyCultivationSkill skill, BodyCultivationSkill.Data data) {

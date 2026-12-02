@@ -1,0 +1,94 @@
+{
+  "type": "ascension:simple",
+  "name": {
+    "translate": "ascension.bloodline.spiritual_dryad.name"
+  },
+  "description": {
+    "translate": "ascension.bloodline.spiritual_dryad.desc"
+  },
+  "paths": [
+    "ascension:foundation/essence",
+    "ascension:elemental/wood"
+  ],
+  "purity_handler": [
+    {
+      "condition": "ascension:all_purity",
+      "actions": [
+        {
+          "type": "ascension:give_scaled_purity_stats",
+          "scaling": "ascension:bloodline",
+          "stats": {
+            "ascension:vitality": {
+              "continuous": 12,
+              "milestones": {
+                "50": 2,
+                "100": 3
+              }
+            }
+          }
+        },
+        {
+          "type": "ascension:give_path_bonuses_using_purity",
+          "conflict_action": "replace",
+          "bonuses": {
+            "ascension:affinity": {
+              "ascension:foundation/essence": {
+                "flat": [
+                  {
+                    "id": "ascension:spiritual_dryad_affinity_essence",
+                    "value": 0.025
+                  }
+                ],
+                "multiplier": []
+              },
+              "ascension:elemental/wood": {
+                "flat": [
+                  {
+                    "id": "ascension:spiritual_dryad_affinity_wood",
+                    "value": 0.035
+                  }
+                ],
+                "multiplier": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "condition": {
+        "type": "ascension:on_purity_in_range",
+        "start": 25,
+        "end": 25
+      },
+      "actions": [
+        {
+          "type": "ascension:grant_skills",
+          "skills": [
+            "ascension:passive/bloodline/spiritual_dryad/verdant_physiology"
+          ]
+        }
+      ]
+    },
+    {
+      "condition": {
+        "type": "ascension:on_purity_in_range",
+        "start": 75,
+        "end": 75
+      },
+      "actions": [
+        {
+          "type": "ascension:grant_skills",
+          "skills": [
+            "ascension:castable/bloodline/spiritual_dryad/natures_communion"
+          ]
+        }
+      ]
+    }
+  ],
+  "item_tooltip": {
+    "theme": "ascension:bloodline_essence",
+    "template": "ascension:default_bloodline_essence",
+    "rank": "ascension:heaven"
+  }
+}

@@ -4,6 +4,10 @@ import net.minecraft.core.Registry;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import java.util.Locale;
+import java.util.Map;
+import net.zic.ascension.api.ascension.value.ScaledValue;
+import net.zic.ascension.impl.core.skill.passive.PassiveModifiers;
+import net.zic.ascension.impl.core.skill.passive.PassiveSkillService;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -48,14 +52,16 @@ public final class MedicinalEffectApplicator {
         if (!Double.isFinite(absorption) || !Double.isFinite(adverseExposure)) return;
         double absorbed = Mth.clamp(absorption, 0.0D, 1.0D);
         double exposed = Mth.clamp(adverseExposure, 0.0D, 3.0D);
+        PillModifiers modifiers = refined ? pillModifiers(consumer) : new PillModifiers(1.0D, 1.0D);
         Registry<MedicinalEffectDefinition> definitions = MedicinalRegistries.EFFECTS.get(server.registryAccess());
         for (MedicinalProfile.Effect effect : profile.effects()) {
             MedicinalEffectDefinition definition = definitions.getValue(effect.id());
             if (definition == null) continue;
             MedicinalEffectAction action = definition.application();
             double power = Mth.clamp(effect.potency(), 0.0D, 64.0D) * action.scale()
-                    * (effect.adverse() ? exposed : absorbed);
-            if (power <= 0.0D) continue;
+                    * (effect.adverse() ? exposed : absorbed * modifiers.effectiveness());
+            if (power <= 0.0D || !Double.isFinite(power)) continue;
+            double durationMultiplier = effect.adverse() ? 1.0D : modifiers.duration();
             switch (action.action()) {
                 case "health" -> {
                     int tier = Mth.clamp(profile.composition().substance().rankTier(), 0, 5);
@@ -122,7 +128,8 @@ public final class MedicinalEffectApplicator {
                     }
                 });
                 case "reinforcement" -> {
-                    int duration = Math.max(100, effect.durationTicks());
+                    int duration = scaledDuration(Math.max(100, effect.durationTicks()), durationMultiplier);
+                    if (duration == 0) continue;
                     consumer.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, duration, power >= 9.0D ? 1 : 0));
                     if (power >= 0.60D) {
                         consumer.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, duration, power >= 7.0D ? 1 : 0));
@@ -133,7 +140,7 @@ public final class MedicinalEffectApplicator {
                 }
                 case "purify_impurities" -> {
                     double purificationPower = Mth.clamp(effect.potency(), 0.0D, 64.0D) * action.scale()
-                            * Math.max(0.45D, absorbed);
+                            * Math.max(0.45D, absorbed) * (effect.adverse() ? 1.0D : modifiers.effectiveness());
                     double removed = MedicinalImpurities.purify(consumer, Math.min(20.0D, purificationPower * 4.0D));
                     notifyGain(consumer, "ascension.alchemy.feedback.impurities_purified", removed);
                 }
@@ -150,14 +157,18 @@ public final class MedicinalEffectApplicator {
                     if (affected) notifyStatus(consumer, "ascension.alchemy.feedback.cleansed");
                 }
                 case "status" -> action.status().ifPresent(identifier -> {
+                    int duration = scaledDuration(Math.max(20, effect.durationTicks()), durationMultiplier);
+                    if (duration == 0) return;
                     server.registryAccess().lookupOrThrow(Registries.MOB_EFFECT)
                             .get(ResourceKey.create(Registries.MOB_EFFECT, identifier))
                             .ifPresent(holder -> consumer.addEffect(new MobEffectInstance(holder,
-                                    Math.max(20, effect.durationTicks()), Mth.clamp((int) (power / 8.0D), 0, 2))));
+                                    duration, Mth.clamp((int) (power / 8.0D), 0, 2))));
                 });
                 case "skill_effect" -> action.effect().ifPresent(identifier -> {
+                    int duration = scaledDuration(Math.max(20, effect.durationTicks()), durationMultiplier);
+                    if (duration == 0) return;
                     if (SkillEffectService.apply(consumer, identifier, consumer.getUUID(), null,
-                            Math.max(20, effect.durationTicks()), power)) {
+                            duration, power)) {
                         if (identifier.getPath().equals("medicinal_qi_flow"))
                             notifyStatus(consumer, "ascension.alchemy.feedback.qi_flow");
                         else if (identifier.getPath().equals("medicinal_stamina_flow"))
@@ -167,6 +178,24 @@ public final class MedicinalEffectApplicator {
                 default -> { }
             }
         }
+    }
+
+    private record PillModifiers(double effectiveness, double duration) {}
+
+    private static PillModifiers pillModifiers(LivingEntity consumer) {
+        OriginSource source = AscensionOriginSourceHelper.getEntitySource(consumer);
+        double effectiveness = 1.0D;
+        double duration = 1.0D;
+        for (var entry : PassiveSkillService.modifiers(source, consumer.registryAccess(), PassiveModifiers.Medicinal.class)) {
+            var context = new ScaledValue.Context(source, entry.skillId(), consumer, null, 0.0D, Map.of());
+            effectiveness *= Math.clamp(entry.modifier().effectiveness().resolve(context), 0.0D, 20.0D);
+            duration *= Math.clamp(entry.modifier().duration().resolve(context), 0.0D, 20.0D);
+        }
+        return new PillModifiers(Math.clamp(effectiveness, 0.0D, 20.0D), Math.clamp(duration, 0.0D, 20.0D));
+    }
+
+    private static int scaledDuration(int ticks, double multiplier) {
+        return (int) Math.min(Integer.MAX_VALUE, Math.round(ticks * multiplier));
     }
 
     private static void notifyGain(LivingEntity consumer, String key, double amount) {

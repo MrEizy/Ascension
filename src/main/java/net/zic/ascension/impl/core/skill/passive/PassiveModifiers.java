@@ -29,7 +29,6 @@ import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.ascension.datapack.CodecType;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
-import net.zic.zenithlib.common.ZenithRegistries;
 import net.zic.zenithlib.registry.RegistryHelper;
 import net.zic.zenithlib.stats.Stat;
 
@@ -37,11 +36,9 @@ import net.zic.zenithlib.stats.ZenithStatHelper;
 import net.zic.zenithlib.value_containers.typed.Modifier;
 import net.zic.zenithlib.value_containers.typed.ModifierHolder;
 import net.zic.zenithlib.value_containers.typed.ValueContainerCodecHelper;
-import net.zic.zenithlib.value_containers.typed.ValueContainerHelpers;
 
 import org.jspecify.annotations.NullMarked;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -67,6 +64,71 @@ public final class PassiveModifiers {
     public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> DUAL_WIELD = register("dual_wield", DualWield.CODEC);
     public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> MOVEMENT = register("movement", Movement.CODEC);
     public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> QI_STEP = register("qi_step", QiStep.CODEC);
+
+    public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> MEDICINAL = register("medicinal", Medicinal.CODEC);
+    public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> ATTRIBUTES = register("attributes", AttributeMultipliers.CODEC);
+
+    public record Medicinal(ScaledValue effectiveness, ScaledValue duration) implements PassiveModifier {
+        public static final MapCodec<Medicinal> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ScaledValue.COMPACT_CODEC.optionalFieldOf("pill_effectiveness_multiplier", ScaledValue.constant(1.0D)).forGetter(Medicinal::effectiveness),
+                ScaledValue.COMPACT_CODEC.optionalFieldOf("pill_duration_multiplier", ScaledValue.constant(1.0D)).forGetter(Medicinal::duration)
+        ).apply(instance, Medicinal::new));
+
+        @Override
+        public CodecType<PassiveModifier> getType() {
+            return MEDICINAL.get();
+        }
+    }
+
+    public record AttributeMultipliers(Map<Identifier, Double> multipliers) implements PassiveModifier {
+        public static final MapCodec<AttributeMultipliers> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Codec.unboundedMap(Identifier.CODEC, Codec.doubleRange(0.0D, 20.0D))
+                        .fieldOf("multipliers").forGetter(AttributeMultipliers::multipliers)
+        ).apply(instance, AttributeMultipliers::new));
+
+        public AttributeMultipliers {
+            multipliers = Map.copyOf(multipliers);
+        }
+
+        @Override
+        public CodecType<PassiveModifier> getType() { return ATTRIBUTES.get(); }
+
+        @Override
+        public void apply(OriginSource source, Identifier skillId) {
+            source.getAttachedEntities().forEach(entity -> applyToEntity(entity, skillId));
+        }
+
+        @Override
+        public void remove(OriginSource source, Identifier skillId) {
+            source.getAttachedEntities().forEach(entity -> removeFromEntity(entity, skillId));
+        }
+
+        @Override
+        public void applyToEntity(LivingEntity entity, Identifier skillId) {
+            multipliers.forEach((id, multiplier) -> {
+                var attribute = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.get(id).orElse(null);
+                if (attribute == null || !Double.isFinite(multiplier)) return;
+                var instance = entity.getAttribute(attribute);
+                if (instance != null) instance.addOrUpdateTransientModifier(new AttributeModifier(
+                        modifierId(skillId, id), multiplier - 1.0D, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            });
+        }
+
+        @Override
+        public void removeFromEntity(LivingEntity entity, Identifier skillId) {
+            multipliers.keySet().forEach(id -> {
+                var attribute = net.minecraft.core.registries.BuiltInRegistries.ATTRIBUTE.get(id).orElse(null);
+                if (attribute == null) return;
+                var instance = entity.getAttribute(attribute);
+                if (instance != null) instance.removeModifier(modifierId(skillId, id));
+            });
+        }
+
+        private static Identifier modifierId(Identifier skillId, Identifier attribute) {
+            return Identifier.fromNamespaceAndPath(skillId.getNamespace(), "skill/" + skillId.getPath()
+                    + "/attributes/" + attribute.getNamespace() + "/" + attribute.getPath());
+        }
+    }
 
     private PassiveModifiers() {
     }
@@ -175,14 +237,24 @@ public final class PassiveModifiers {
             ScaledValue flatReduction,
             ScaledValue percentageReduction,
             ScaledValue staggerResistance,
-            BarrierDefinition.DamageFilter filter
+            BarrierDefinition.DamageFilter filter,
+            ScaledValue dodgeChance,
+            ScaledValue projectileDodgeBonus
     ) implements PassiveModifier {
         public static final MapCodec<Defense> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ScaledValue.COMPACT_CODEC.optionalFieldOf("flat_reduction", ScaledValue.constant(0.0D)).forGetter(Defense::flatReduction),
                 ScaledValue.COMPACT_CODEC.optionalFieldOf("percentage_reduction", ScaledValue.constant(0.0D)).forGetter(Defense::percentageReduction),
                 ScaledValue.COMPACT_CODEC.optionalFieldOf("stagger_resistance", ScaledValue.constant(0.0D)).forGetter(Defense::staggerResistance),
-                BarrierDefinition.DamageFilter.CODEC.optionalFieldOf("filter", BarrierDefinition.DamageFilter.EMPTY).forGetter(Defense::filter)
+                BarrierDefinition.DamageFilter.CODEC.optionalFieldOf("filter", BarrierDefinition.DamageFilter.EMPTY).forGetter(Defense::filter),
+                ScaledValue.COMPACT_CODEC.optionalFieldOf("dodge_chance", ScaledValue.constant(0.0D)).forGetter(Defense::dodgeChance),
+                ScaledValue.COMPACT_CODEC.optionalFieldOf("projectile_dodge_bonus", ScaledValue.constant(0.0D)).forGetter(Defense::projectileDodgeBonus)
         ).apply(instance, Defense::new));
+
+        public Defense(ScaledValue flatReduction, ScaledValue percentageReduction, ScaledValue staggerResistance,
+                       BarrierDefinition.DamageFilter filter) {
+            this(flatReduction, percentageReduction, staggerResistance, filter,
+                    ScaledValue.constant(0.0D), ScaledValue.constant(0.0D));
+        }
 
         @Override
         public CodecType<PassiveModifier> getType() {

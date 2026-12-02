@@ -9,6 +9,18 @@
 ### Added
 * Command to remove Bloodline, Technique and Total Reset for admins
 * Command to remove Bloodline, Technique and Total Rest for players selves
+* Cultivation (Weapon excluded) skills drain atmopsheric Qi
+* Raised atmospheric qi count (will be adjusted over future updates)
+* Added an Advanced Qi Compass with a higher range
+* Added Cultivation Authority, representing the difference in power between cultivation realms (not viewable for player)
+* Added natural armour scaling through Strength and Vitality
+* Added health recovery upon successfully sleeping through the night, restoring 25% of missing health
+* Added Existential Protection, granting passive defensive benefits across foundation paths (not viewable for player)
+* Added new bloodline; Spiritual Dryad (Heaven)
+  * Added Passive Modifier; Pill Effectiveness
+  * Added Active Action; Accelerate Growth
+* Added new technique; Storm God's Dance (Heaven)
+  * Body Cultivation Skills can now give progress for multiple paths
 * Atmospheric Qi now generates in the Nether, End, and Floating Realm
 * Added biome-specific Qi affinities
 * Cultivation skills (weapon skills excluded) now drain atmospheric Qi
@@ -17,21 +29,31 @@
 * Added a new technique Type (Lost Techniques so technique pages + binder from 1.21.1)
 
 ### Removed
-* 
+* Armor cap
+* Health Regen, Qi Regen and Stamina Regen Caps
 
 ### Changes
 * Eating Pill Residue now kills the player
 * Pill texture changes colour based on effect
+* Overhauled power scaling across foundation paths, bloodlines, physiques and techniques
+* Major realm stat growth is now exponential, while minor realm stat growth is linear
+* Elemental and Weapon Dao comprehension now increases respective damage
+* Rebalanced Strength, Vitality, Agility and Spirit attribute contributions
+* Overhauled health, Qi and stamina regeneration to better accommodate higher cultivation realms
+* Uncapped weapon cultivation progress gain per hit (still capped naturally by health of damaged entity)
+* Changed path progress bar display tooltip in GUI to be clearer at lower percentages
 
 
 ### Fixes
 * Fixed **Boundless Qi Scripture** not spawning in End Cities (Missing ```consumer.accept``` call in the loot table registration).
 * Internal code for atmospheric qi regeneration and calls
 * Skill Wheel keeps the same size regardless of GUI scale
+* Fixed natural health regeneration not scaling appropriately with increased maximum health
 
 
 ### Technical Changes
-* 
+* Introduced reusable, datapack-configurable scaling formulas
+* Improved combat damage tracing
 
 ---
 

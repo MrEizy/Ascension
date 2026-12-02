@@ -8,6 +8,7 @@ import net.zic.ascension.api.ascension.datapack.CodecType;
 import net.zic.ascension.api.ascension.datapack.ExtensionTypeRegistry;
 import net.zic.ascension.api.ascension.datapack.TypeRegistries;
 import net.zic.ascension.impl.core.skill.castable.SkillActions;
+import net.zic.ascension.impl.core.skill.castable.AccelerateGrowthAction;
 import net.zic.ascension.impl.core.skill.castable.fx.FxActions;
 import net.zic.ascension.impl.core.skill.castable.fx.FxSlashActions;
 import net.zic.ascension.impl.core.skill.castable.fx.FxVisualActions;
@@ -54,6 +55,8 @@ public final class AscensionSkillActionTypes {
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> TOGGLE_PASSIVE = TYPES.add("toggle_passive", SkillActions.TogglePassive.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> QI_COATING_VISUAL = TYPES.add("qi_coating_visual", SkillActions.QiCoatingVisual.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> QI_COATING = TYPES.add("qi_coating", SkillActions.ApplyQiCoating.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> ACCELERATE_GROWTH = TYPES.add("accelerate_growth", AccelerateGrowthAction.CODEC);
+
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> PARTICLE_SHAPE = TYPES.add("particle_shape", FxActions.ParticleShape.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> AREA_EFFECT = TYPES.add("area_effect", FxActions.AreaEffect.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> BLOCK_BREAK = TYPES.add("block_break", FxActions.BlockBreak.CODEC);

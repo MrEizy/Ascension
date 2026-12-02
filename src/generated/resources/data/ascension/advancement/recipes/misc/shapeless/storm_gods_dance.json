@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_storm_lightning_scripture": {
+      "conditions": {
+        "items": [
+          {
+            "items": "ascension:storm_lightning_scripture"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_storm_wind_scripture": {
+      "conditions": {
+        "items": [
+          {
+            "items": "ascension:storm_wind_scripture"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "ascension:shapeless/storm_gods_dance"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_storm_wind_scripture",
+      "has_storm_lightning_scripture"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "ascension:shapeless/storm_gods_dance"
+    ]
+  }
+}

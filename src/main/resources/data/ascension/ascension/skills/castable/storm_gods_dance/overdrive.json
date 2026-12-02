@@ -1,0 +1,21 @@
+{
+  "type": "ascension:active",
+  "name": {
+    "translate": "ascension.skill.storm_overdrive.name"
+  },
+  "description": {
+    "translate": "ascension.skill.storm_overdrive.desc"
+  },
+  "cast": {
+    "mode": "instant"
+  },
+  "cooldown": 0.5,
+  "require_targets": false,
+  "actions": [
+    {
+      "type": "ascension:toggle_passive",
+      "skill": "ascension:passive/storm_gods_dance/overdrive"
+    }
+  ],
+  "mastery_xp_per_use": 0
+}

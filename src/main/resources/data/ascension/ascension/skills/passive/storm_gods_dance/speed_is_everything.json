@@ -1,0 +1,32 @@
+{
+  "type": "ascension:passive",
+  "name": {
+    "translate": "ascension.skill.speed_is_everything_damage.name"
+  },
+  "description": {
+    "translate": "ascension.skill.speed_is_everything_damage.desc"
+  },
+  "modifiers": [
+    {
+      "type": "ascension:combat",
+      "outgoing_damage": {
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:context",
+              "key": "ascension:movement_speed"
+            },
+            "scale": 0.01
+          }
+        ],
+        "minimum": 0,
+        "maximum": 0.25
+      }
+    },
+    {
+      "type": "ascension:movement",
+      "movement_speed_multiplier": 1.15,
+      "flight_speed_multiplier": 1.15
+    }
+  ]
+}
