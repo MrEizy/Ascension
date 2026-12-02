@@ -1051,6 +1051,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.bloodline.qi_coatings_dev.desc", "Flip property for testing things easily.");
         add("ascension.bloodline.deep_spring_spirit.name", "Deep Spring Spirit Bloodline");
         add("ascension.bloodline.deep_spring_spirit.desc", "A spirit-blooded lineage descended from beings born in old mountain springs. Its qi is cool, patient, and difficult to exhaust.");
+        add("ascension.bloodline.spiritual_dryad.name", "Spiritual Dryad Bloodline");
+        add("ascension.bloodline.spiritual_dryad.desc", "A lineage of ancient woodland spirits whose vital essence nourishes life and resonates with spiritual flora.");
         add("ascension.bloodline.verdant_flame_spirit.name", "Verdant Flame Spirit Bloodline");
         add("ascension.bloodline.verdant_flame_spirit.desc", "A rare lineage carrying the nature of a living green flame that feeds upon spiritual herbs. Its fire burns cleanly and is highly prized by refiners.");
         add("ascension.bloodline.sun_crowned_phoenix.name", "Sun-Crowned Phoenix Bloodline");
@@ -1314,6 +1316,11 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.spherical_devastation.desc", "Unleash a rotating sphere of annihilating force, scouring everything caught within it and shaking the ground for all who stand nearby.");
         add("ascension.skill.void_pocket.name", "Void Pocket");
         add("ascension.skill.void_pocket.desc", "Unravel the space before you and reach into the void to carve out a space to store your personal valuables.");
+        add("ascension.skill.verdant_physiology.name", "Verdant Physiology");
+        add("ascension.skill.verdant_physiology.desc", "Increases maximum health by 20%, health regeneration by 25%, Qi regeneration by 20%, and beneficial pill effectiveness and duration by 15% and 25%, respectively.");
+        add("ascension.skill.natures_communion.name", "Nature's Communion");
+        add("ascension.skill.natures_communion.desc", "Channel Qi into nearby growing plants to accelerate their natural growth.");
+
         // Qi Coating skills: the element is picked in the coating wheel (Shift + skill wheel key).
         add("ascension.skill.qi_coating.name", "Qi Coating");
         add("ascension.skill.qi_coating.desc", "Control innate elemental qi and coat your body. Press Shift + %s to change mode.");
