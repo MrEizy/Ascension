@@ -9,6 +9,7 @@ import net.zic.ascension.api.ascension.datapack.ExtensionTypeRegistry;
 import net.zic.ascension.api.ascension.datapack.TypeRegistries;
 import net.zic.ascension.impl.core.skill.castable.SkillActions;
 import net.zic.ascension.impl.core.skill.castable.fx.FxActions;
+import net.zic.ascension.impl.core.skill.castable.fx.FxSlashActions;
 import net.zic.ascension.impl.core.skill.castable.fx.FxVisualActions;
 import net.zic.ascension.impl.core.skill.passive.PassiveModifiers;
 import net.zic.ascension.impl.core.effect.AscensionBuildupChannels;
@@ -62,6 +63,7 @@ public final class AscensionSkillActionTypes {
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> RENDER = TYPES.add("render", FxVisualActions.Render.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> RENDER_CLEAR = TYPES.add("render_clear", FxVisualActions.RenderClear.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> PARTICLE_STREAM = TYPES.add("particle_stream", FxVisualActions.ParticleStream.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> SLASH_WAVE = TYPES.add("slash_wave", FxSlashActions.SlashWave.CODEC);
 
     private AscensionSkillActionTypes() {
     }
