@@ -19,6 +19,10 @@
 * Added natural armour scaling through Strength and Vitality
 * Added health recovery upon successfully sleeping through the night, restoring 25% of missing health
 * Added Existential Protection, granting passive defensive benefits across foundation paths (not viewable for player)
+* Added new bloodline; Spiritual Dryad (Heaven)
+  * Added Passive Modifier; Pill Effectiveness
+  * Added Active Action; Accelerate Growth
+* 
 
 ### Removed
 * Armor cap
