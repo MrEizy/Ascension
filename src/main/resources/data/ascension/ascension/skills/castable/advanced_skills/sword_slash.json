@@ -1,0 +1,176 @@
+{
+  "type": "ascension:active_advanced",
+  "name": "Example Sword Slash",
+  "description": "Cut the air with your sword and send an upright crescent of sword qi flying the way you look, up or down as well as forward. It tears a deep crevasse through everything it meets. Realm and mastery lengthen the cut, widen and deepen the crevasse, and make it hit harder.",
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "cast_requirements": [
+    {
+      "condition": {
+        "type": "ascension:holding_item",
+        "hand": "main_hand",
+        "tag": "minecraft:swords"
+      },
+      "message": "You need a sword in your hand."
+    }
+  ],
+  "actions": [
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:entity.player.attack.sweep",
+      "volume": 1.2,
+      "pitch": 1.0
+    },
+    {
+      "type": "ascension:slash_wave",
+      "speed": {
+        "start": 1.4,
+        "per_mastery": 0.15,
+        "max": 3.0
+      },
+      "range": {
+        "start": 20.0,
+        "per_major_realm": 3.0,
+        "per_mastery": 3.0,
+        "path": "ascension:weapon/sword",
+        "max": 90.0
+      },
+      "width": {
+        "start": 3.0,
+        "per_major_realm": 0.5,
+        "per_mastery": 0.5,
+        "path": "ascension:weapon/sword",
+        "max": 30.0
+      },
+      "height": {
+        "start": 4.0,
+        "per_major_realm": 0.4,
+        "per_mastery": 0.5,
+        "path": "ascension:weapon/sword",
+        "max": 14.0
+      },
+      "depth": {
+        "start": 6.0,
+        "per_major_realm": 1.2,
+        "per_mastery": 1.2,
+        "path": "ascension:weapon/sword",
+        "max": 40.0
+      },
+      "taper": 0.65,
+      "damage": {
+        "amount": {
+          "start": 6.0,
+          "per_major_realm": 2.5,
+          "per_mastery": 2.0,
+          "path": "ascension:weapon/sword",
+          "max": 200.0
+        },
+        "falloff": "linear",
+        "damage_type": "minecraft:player_attack",
+        "classifications": [
+          "ascension:skill",
+          "ascension:weapon",
+          "ascension:sword"
+        ],
+        "path": "ascension:weapon/sword",
+        "knockback": {
+          "strength": 0.5,
+          "upward": 0.35,
+          "mode": "away"
+        }
+      },
+      "filter": {
+        "players": true,
+        "monsters": true,
+        "other": true
+      },
+      "block_filter": {
+        "max_hardness": 50.0,
+        "blacklist_tag": "minecraft:wither_immune"
+      },
+      "block_result": {
+        "debris": 2,
+        "debris_speed": 0.35,
+        "effect_chance": 0.1
+      },
+      "respect_protection": true,
+      "slash": {
+        "shape": {
+          "type": "arc",
+          "radius": {
+            "start": 10.0,
+            "per_major_realm": 1.6,
+            "per_mastery": 1.7,
+            "path": "ascension:weapon/sword",
+            "max": 54.0
+          },
+          "arc": 60,
+          "spacing": 0.35,
+          "thickness": 0.35,
+          "rotation": [
+            0,
+            0,
+            90
+          ],
+          "frame": "look"
+        },
+        "emitter": {
+          "particle": "minecraft:dust",
+          "color": "#D6F1FF",
+          "size": 1.5
+        }
+      },
+      "trail": {
+        "shape": {
+          "type": "box",
+          "radius": 0.4,
+          "height": {
+            "start": 10.0,
+            "per_major_realm": 1.6,
+            "per_mastery": 1.7,
+            "path": "ascension:weapon/sword",
+            "max": 54.0
+          },
+          "length": 0.8,
+          "points": 24,
+          "placement": "random",
+          "frame": "look"
+        },
+        "emitter": {
+          "particle": "minecraft:cloud"
+        }
+      },
+      "tilt": 20
+    },
+    {
+      "type": "ascension:screen_fx",
+      "targets": "caster",
+      "duration": 8,
+      "fade_in": 1,
+      "fade_out": 6,
+      "shake": 0.5,
+      "shake_speed": 3.0,
+      "fov_delta": 2.0
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "operation": "ascension:consume",
+    "source": "ascension:skill_casting",
+    "amount": {
+      "base": 25.0
+    }
+  },
+  "cooldown": {
+    "base": 120.0
+  },
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  }
+}

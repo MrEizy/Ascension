@@ -21,8 +21,13 @@ public class TechniqueHolder implements DataSourceInstance<TechniqueDataSource> 
     private final Set<Identifier> dirtyTechniques = new HashSet<>();
     private final Set<Identifier> removedTechniques = new HashSet<>();
 
+    public static final int MAX_TECHNIQUES = 6;
+
     public boolean addTechnique(TechniqueInstance<?> instance) {
         if (instance == null || hasTechnique(instance.getTechniqueId())) {
+            return false;
+        }
+        if (techniques.size() >= MAX_TECHNIQUES) {
             return false;
         }
         Identifier technique = instance.getTechniqueId();

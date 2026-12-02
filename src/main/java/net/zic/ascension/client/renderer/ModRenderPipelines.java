@@ -36,6 +36,11 @@ public class ModRenderPipelines {
     public static RenderPipeline QI_COATING_SPECKS;
     public static RenderPipeline AURA_SURFACE;
     public static RenderPipeline AURA_SURFACE_NO_DEPTH;
+    // Flat-coloured translucent/additive quads for the UniversalRenderer (rings, columns, domes), with and without depth.
+    public static RenderPipeline FX_SURFACE_ADD;
+    public static RenderPipeline FX_SURFACE_ADD_NO_DEPTH;
+    public static RenderPipeline FX_SURFACE_ALPHA;
+    public static RenderPipeline FX_SURFACE_ALPHA_NO_DEPTH;
     public static RenderPipeline QI_COATING;
     public static RenderPipeline QI_COATING_DEPTH;
     public static RenderPipeline QI_COATING_TEXTURE_EMISSIVE;
@@ -105,6 +110,11 @@ public class ModRenderPipelines {
                 .withCull(false)
                 .build();
 
+        FX_SURFACE_ADD = fxSurface("fx_surface_add", BlendFunction.LIGHTNING, true);
+        FX_SURFACE_ADD_NO_DEPTH = fxSurface("fx_surface_add_no_depth", BlendFunction.LIGHTNING, false);
+        FX_SURFACE_ALPHA = fxSurface("fx_surface_alpha", BlendFunction.TRANSLUCENT, true);
+        FX_SURFACE_ALPHA_NO_DEPTH = fxSurface("fx_surface_alpha_no_depth", BlendFunction.TRANSLUCENT, false);
+
         QI_COATING = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET, RenderPipelines.GLOBALS_SNIPPET)
                 .withLocation(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "pipeline/qi_coating"))
                 .withVertexShader(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "core/aura"))
@@ -166,6 +176,10 @@ public class ModRenderPipelines {
         event.registerPipeline(QI_COATING_SPECKS);
         event.registerPipeline(AURA_SURFACE);
         event.registerPipeline(AURA_SURFACE_NO_DEPTH);
+        event.registerPipeline(FX_SURFACE_ADD);
+        event.registerPipeline(FX_SURFACE_ADD_NO_DEPTH);
+        event.registerPipeline(FX_SURFACE_ALPHA);
+        event.registerPipeline(FX_SURFACE_ALPHA_NO_DEPTH);
         event.registerPipeline(QI_COATING);
         event.registerPipeline(QI_COATING_DEPTH);
         QI_COATING_ENTITY_TRANSLUCENT = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
@@ -256,6 +270,18 @@ public class ModRenderPipelines {
                 .withCull(false);
         for (String define : defines) {
             builder.withShaderDefine(define, 1);
+        }
+        return builder.build();
+    }
+
+    private static RenderPipeline fxSurface(String name, BlendFunction blend, boolean depth) {
+        RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+                .withLocation(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "pipeline/" + name))
+                .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, VertexFormat.Mode.QUADS)
+                .withColorTargetState(new ColorTargetState(blend))
+                .withCull(false);
+        if (!depth) {
+            builder.withDepthStencilState(Optional.empty());
         }
         return builder.build();
     }
