@@ -237,14 +237,24 @@ public final class PassiveModifiers {
             ScaledValue flatReduction,
             ScaledValue percentageReduction,
             ScaledValue staggerResistance,
-            BarrierDefinition.DamageFilter filter
+            BarrierDefinition.DamageFilter filter,
+            ScaledValue dodgeChance,
+            ScaledValue projectileDodgeBonus
     ) implements PassiveModifier {
         public static final MapCodec<Defense> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 ScaledValue.COMPACT_CODEC.optionalFieldOf("flat_reduction", ScaledValue.constant(0.0D)).forGetter(Defense::flatReduction),
                 ScaledValue.COMPACT_CODEC.optionalFieldOf("percentage_reduction", ScaledValue.constant(0.0D)).forGetter(Defense::percentageReduction),
                 ScaledValue.COMPACT_CODEC.optionalFieldOf("stagger_resistance", ScaledValue.constant(0.0D)).forGetter(Defense::staggerResistance),
-                BarrierDefinition.DamageFilter.CODEC.optionalFieldOf("filter", BarrierDefinition.DamageFilter.EMPTY).forGetter(Defense::filter)
+                BarrierDefinition.DamageFilter.CODEC.optionalFieldOf("filter", BarrierDefinition.DamageFilter.EMPTY).forGetter(Defense::filter),
+                ScaledValue.COMPACT_CODEC.optionalFieldOf("dodge_chance", ScaledValue.constant(0.0D)).forGetter(Defense::dodgeChance),
+                ScaledValue.COMPACT_CODEC.optionalFieldOf("projectile_dodge_bonus", ScaledValue.constant(0.0D)).forGetter(Defense::projectileDodgeBonus)
         ).apply(instance, Defense::new));
+
+        public Defense(ScaledValue flatReduction, ScaledValue percentageReduction, ScaledValue staggerResistance,
+                       BarrierDefinition.DamageFilter filter) {
+            this(flatReduction, percentageReduction, staggerResistance, filter,
+                    ScaledValue.constant(0.0D), ScaledValue.constant(0.0D));
+        }
 
         @Override
         public CodecType<PassiveModifier> getType() {

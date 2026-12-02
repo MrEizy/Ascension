@@ -1,0 +1,81 @@
+{
+  "type": "ascension:simple_technique",
+  "name": {
+    "translate": "ascension.technique.storm_gods_dance.name"
+  },
+  "description": {
+    "translate": "ascension.technique.storm_gods_dance.desc"
+  },
+  "path": [
+    "ascension:foundation/body",
+    "ascension:elemental/wind",
+    "ascension:elemental/lightning"
+  ],
+  "max_realm": 8,
+  "max_minor_realm": 2,
+  "on_added": [
+    {
+      "type": "ascension:grant_skills",
+      "skills": [
+        "ascension:body_cultivation/storm_gods_dance",
+        "ascension:passive/storm_gods_dance/speed_is_everything",
+        "ascension:passive/storm_gods_dance/storms_blessing",
+        "ascension:passive/storm_gods_dance/overdrive",
+        "ascension:castable/storm_gods_dance/overdrive",
+        "ascension:castable/new_techniques/lifeforce_perception"
+      ]
+    },
+    {
+      "type": "ascension:give_stats",
+      "stats": {
+        "ascension:agility": {
+          "flat": [
+            {
+              "id": "ascension:storm_gods_dance_learn_flat_agility",
+              "value": 3.0
+            }
+          ],
+          "multiplier": []
+        },
+        "ascension:strength": {
+          "flat": [
+            {
+              "id": "ascension:storm_gods_dance_learn_flat_strength",
+              "value": 2.0
+            }
+          ],
+          "multiplier": []
+        }
+      }
+    }
+  ],
+  "stats_per_realm": {
+    "ascension:agility": {
+      "profile": "ascension:heaven/primary"
+    },
+    "ascension:strength": {
+      "profile": "ascension:heaven/secondary"
+    }
+  },
+  "item_tooltip": {
+    "theme": "ascension:technique_manual",
+    "theme_overrides": {
+      "colors": {
+        "accent": "#76E8FFFF",
+        "border_top": "#D8F6FFFF",
+        "border_bottom": "#354478FF",
+        "background": "#090F1CEE",
+        "text": "#E5F4FFFF",
+        "muted": "#91A9C4FF"
+      },
+      "background_style": {
+        "pattern": "stars",
+        "color": "accent",
+        "alpha": 12,
+        "spacing": 9
+      }
+    },
+    "template": "ascension:default_cultivation_technique",
+    "rank": "ascension:heaven"
+  }
+}

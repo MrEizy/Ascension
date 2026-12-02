@@ -1,0 +1,53 @@
+{
+  "type": "ascension:passive",
+  "name": {
+    "translate": "ascension.skill.storms_blessing.name"
+  },
+  "description": {
+    "translate": "ascension.skill.storms_blessing.desc"
+  },
+  "modifiers": [
+    {
+      "type": "ascension:defense",
+      "dodge_chance": {
+        "base": 0.02,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:path_realm_multiplier",
+              "path": "ascension:foundation/body",
+              "bonus_per_major_realm": 0.02,
+              "maximum_bonus": 0.13
+            },
+            "offset": -1
+          }
+        ],
+        "minimum": 0.02,
+        "maximum": 0.15
+      },
+      "projectile_dodge_bonus": {
+        "base": 0.03,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:path_realm_multiplier",
+              "path": "ascension:foundation/body",
+              "bonus_per_major_realm": 0.02,
+              "maximum_bonus": 0.12
+            },
+            "offset": -1
+          }
+        ],
+        "minimum": 0.03,
+        "maximum": 0.15
+      }
+    },
+    {
+      "type": "ascension:attributes",
+      "multipliers": {
+        "minecraft:max_health": 0.9,
+        "minecraft:armor": 0.85
+      }
+    }
+  ]
+}

@@ -124,6 +124,9 @@ public class AscLangProvider extends LanguageProvider {
         add("item.ascension.qi_compass", "Qi Compass");
         add("item.ascension.advanced_qi_compass", "Advanced Qi Compass");
 
+        add("item.ascension.storm_wind_scripture", "Storm God’s Dance: Wind Scripture");
+        add("item.ascension.storm_lightning_scripture", "Storm God’s Dance: Lightning Scripture");
+
 
 
         // Pills and Pill Things
@@ -1160,6 +1163,8 @@ public class AscLangProvider extends LanguageProvider {
 
         add("ascension.technique.boundless_qi_scripture.name", "Boundless Qi Scripture");
         add("ascension.technique.boundless_qi_scripture.desc", "A Qingming Sword Sect breathing technique with no limit and no ceiling. Condense the same breath ten thousand times and the qi within grows without end.");
+        add("ascension.technique.storm_gods_dance.name", "Storm God's Dance");
+        add("ascension.technique.storm_gods_dance.desc", "Temper the body through swift movement, walking the paths of wind and lightning. Trade resilience for speed, evasion and power.");
 
 
 
@@ -1351,6 +1356,15 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.verdant_physiology.desc", "Increases maximum health by 20%, health regeneration by 25%, Qi regeneration by 20%, and beneficial pill effectiveness and duration by 15% and 25%, respectively.");
         add("ascension.skill.natures_communion.name", "Nature's Communion");
         add("ascension.skill.natures_communion.desc", "Channel Qi into nearby growing plants to accelerate their natural growth.");
+        add("ascension.skill.speed_is_everything.name", "Speed is Everything");
+        add("ascension.skill.speed_is_everything.desc", "Accumulate tempering by moving on foot or in flight. Greater speed yields more tempering, which is converted into cultivation across your eligible Body, Wind and Lightning paths.");
+        add("ascension.skill.speed_is_everything_damage.name", "Speed is Everything: Momentum");
+        add("ascension.skill.speed_is_everything_damage.desc", "Move and fly faster, and deal up to 25% more damage based on your measured movement speed.");
+        add("ascension.skill.storms_blessing.name", "Storm's Blessing");
+        add("ascension.skill.storms_blessing.desc", "Gain a chance to evade attacks, especially projectiles, at the cost of maximum health and armour.");
+        add("ascension.skill.storm_overdrive.name", "Overdrive");
+        add("ascension.skill.storm_overdrive.desc", "Toggle a heightened state that increases movement, flight and attack speed and damage.");
+
 
         // Qi Coating skills: the element is picked in the coating wheel (Shift + skill wheel key).
         add("ascension.skill.qi_coating.name", "Qi Coating");

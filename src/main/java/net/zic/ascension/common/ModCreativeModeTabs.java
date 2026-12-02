@@ -42,6 +42,8 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.QI_COMPASS);
                         output.accept(ModItems.ADVANCED_QI_COMPASS);
                         output.accept(ModItems.DESOLATE_BONES);
+                        output.accept(ModItems.STORM_WIND_SCRIPTURE);
+                        output.accept(ModItems.STORM_LIGHTNING_SCRIPTURE);
 
                         output.accept(ModItems.SPIRITUAL_STONE_UPGRADE_SMITHING_TEMPLATE);
                         output.accept(ModItems.SPIRITUAL_STONE);

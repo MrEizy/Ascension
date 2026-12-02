@@ -117,7 +117,10 @@ public class ToggleablePassiveSkill extends PassiveSkill implements ToggleableSk
 
     private ResourceTransactionService.Result transactUpkeep(LivingEntity entity, OriginSource source, Identifier skillId, boolean simulate) {
         Upkeep upkeep = getUpkeep().orElseThrow();
-        ScaledValue.Context valueContext = new ScaledValue.Context(source, skillId, entity, null, 0.0D, Map.of());
+        double maximum = ResourceTransactionService.getMaximum(entity, upkeep.resource());
+        ScaledValue.Context valueContext = new ScaledValue.Context(source, skillId, entity, null, 0.0D,
+                Map.of(net.zic.ascension.AscensionCraft.prefix("resource/maximum_amount"),
+                        Double.isFinite(maximum) ? Math.max(0.0D, maximum) : 0.0D));
         ResourceTransactionRequest request = ResourceTransactionRequest.of(
                 entity,
                 upkeep.resource(),

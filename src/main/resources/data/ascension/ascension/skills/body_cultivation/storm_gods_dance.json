@@ -1,0 +1,56 @@
+{
+  "type": "ascension:body_cultivation",
+  "name": {
+    "translate": "ascension.skill.speed_is_everything.name"
+  },
+  "description": {
+    "translate": "ascension.skill.speed_is_everything.desc"
+  },
+  "path": [
+    "ascension:foundation/body",
+    "ascension:elemental/wind",
+    "ascension:elemental/lightning"
+  ],
+  "priority": 170,
+  "enabled_by_default": false,
+  "stimuli": [
+    {
+      "source": {
+        "sources": [
+          "ascension:travel",
+          "ascension:sprinting",
+          "ascension:elytra"
+        ]
+      },
+      "gain": {
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:context",
+              "key": "ascension:movement_speed"
+            },
+            "scale": 0.025
+          }
+        ],
+        "minimum": 0,
+        "maximum": 0.5
+      }
+    }
+  ],
+  "maximum_tempering": 190.0,
+  "conversion": {
+    "rate": 1.1,
+    "progress_per_tempering": 1.55,
+    "interval": 2,
+    "costs": [
+      {
+        "resource": "ascension:qi",
+        "amount": 1.1
+      },
+      {
+        "resource": "ascension:stamina",
+        "amount": 0.55
+      }
+    ]
+  }
+}

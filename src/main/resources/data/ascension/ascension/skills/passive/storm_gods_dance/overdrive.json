@@ -1,0 +1,61 @@
+{
+  "type": "ascension:passive",
+  "name": {
+    "translate": "ascension.skill.storm_overdrive.name"
+  },
+  "description": {
+    "translate": "ascension.skill.storm_overdrive.desc"
+  },
+  "toggleable": true,
+  "enabled_by_default": false,
+  "modifiers": [
+    {
+      "type": "ascension:movement",
+      "movement_speed_multiplier": 1.4,
+      "flight_speed_multiplier": 1.4
+    },
+    {
+      "type": "ascension:attributes",
+      "multipliers": {
+        "minecraft:attack_speed": 1.3
+      }
+    },
+    {
+      "type": "ascension:combat",
+      "outgoing_damage": {
+        "base": 0.15,
+        "per_level": 0.025,
+        "minimum": 0.15,
+        "maximum": 0.25
+      }
+    }
+  ],
+  "upkeep": {
+    "resource": "ascension:qi",
+    "amount": {
+      "terms": [
+        {
+          "source": {
+            "type": "ascension:context",
+            "key": "ascension:resource/maximum_amount"
+          },
+          "scale": 0.02
+        }
+      ],
+      "minimum": 0.01
+    },
+    "interval": 20
+  },
+  "levels": 5,
+  "level_cap": 5,
+  "level_xp": [
+    10,
+    30,
+    60,
+    100
+  ],
+  "training": {
+    "paid_uptime_ticks": 1200,
+    "experience": 1
+  }
+}
