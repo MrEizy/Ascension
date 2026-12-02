@@ -22,7 +22,8 @@
 * Added new bloodline; Spiritual Dryad (Heaven)
   * Added Passive Modifier; Pill Effectiveness
   * Added Active Action; Accelerate Growth
-* 
+* Added new technique; Storm God's Dance (Heaven)
+  * Body Cultivation Skills can now give progress for multiple paths
 
 ### Removed
 * Armor cap
