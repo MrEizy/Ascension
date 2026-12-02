@@ -21,7 +21,8 @@ public final class ActiveSkillAdvancedType extends SkillType {
                 ActiveSkillCodecs.active().forGetter((ActiveSkillAdvanced skill) -> skill),
                 SkillAction.CODEC.listOf().optionalFieldOf("on_remove", List.of()).forGetter(ActiveSkillAdvanced::onRemove),
                 Codec.BOOL.optionalFieldOf("end_auras_on_remove", true).forGetter(ActiveSkillAdvanced::endAurasOnRemove),
-                BlockHighlights.CODEC.optionalFieldOf("block_list", BlockHighlights.EMPTY).forGetter(ActiveSkillAdvanced::blockList)
+                BlockHighlights.CODEC.optionalFieldOf("block_list", BlockHighlights.EMPTY).forGetter(ActiveSkillAdvanced::blockList),
+                ActiveSkillAdvanced.CastRequirement.CODEC.listOf().optionalFieldOf("cast_requirements", List.of()).forGetter(ActiveSkillAdvanced::castRequirements)
         ).apply(instance, ActiveSkillAdvanced::new));
     }
 }

@@ -8,6 +8,7 @@ import net.zic.ascension.api.ascension.datapack.CodecType;
 import net.zic.ascension.api.ascension.datapack.ExtensionTypeRegistry;
 import net.zic.ascension.api.ascension.datapack.TypeRegistries;
 import net.zic.ascension.impl.core.skill.castable.SkillConditions;
+import net.zic.ascension.impl.core.skill.castable.fx.FxConditions;
 
 public final class AscensionSkillConditionTypes {
     private static final ExtensionTypeRegistry<SkillCondition> TYPES = new ExtensionTypeRegistry<>(
@@ -26,6 +27,7 @@ public final class AscensionSkillConditionTypes {
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> VARIABLE = TYPES.add("variable", SkillConditions.Variable.CODEC);
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> RANDOM = TYPES.add("random", SkillConditions.Random.CODEC);
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> HAS_QI_COATING_ELEMENT = TYPES.add("has_qi_coating_element", SkillConditions.HasQiCoatingElement.CODEC);
+    public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> HOLDING_ITEM = TYPES.add("holding_item", FxConditions.HoldingItem.CODEC);
 
     private AscensionSkillConditionTypes() {
     }

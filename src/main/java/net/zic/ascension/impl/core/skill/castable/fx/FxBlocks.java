@@ -163,9 +163,15 @@ public final class FxBlocks {
     }
 
     private static void breakBlock(Job job, BlockPos pos, LivingEntity owner, RandomSource rng) {
-        ServerLevel level = job.level;
-        Filter f = job.spec.filter();
-        Result res = job.spec.result();
+        breakOne(job.level, pos, owner, job.origin, job.spec.filter(), job.spec.result(), job.spec.respectProtection(), rng);
+    }
+
+    /**
+     * Breaks one block the way block_break does (filters, protection, effects, drops, replacement, regrowth). For other systems
+     * that carve terrain, such as slash_wave is where debris flies away from.
+     */
+    public static void breakOne(ServerLevel level, BlockPos pos, LivingEntity owner, Vec3 origin, Filter f, Result res,
+                                boolean respectProtection, RandomSource rng) {
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) return;
         if (!f.destroyUnbreakable() && state.getDestroySpeed(level, pos) < 0.0F) return;
@@ -174,7 +180,7 @@ public final class FxBlocks {
         if (f.blacklist().isPresent() && state.is(TagKey.create(Registries.BLOCK, f.blacklist().get()))) return;
         if (f.skipBlockEntities() && level.getBlockEntity(pos) != null) return;
         if (!f.breakFluids() && state.getBlock() instanceof LiquidBlock) return;
-        if (job.spec.respectProtection() && owner instanceof ServerPlayer player) {
+        if (respectProtection && owner instanceof ServerPlayer player) {
             if (Protection.denied(level, pos, state, player)) return;
         }
 
@@ -183,7 +189,7 @@ public final class FxBlocks {
                 .orElse(Blocks.AIR.defaultBlockState());
         if (res.debris() > 0) {
             Vec3 c = Vec3.atCenterOf(pos);
-            Vec3 out = c.subtract(job.origin);
+            Vec3 out = c.subtract(origin);
             Vec3 dir = out.lengthSqr() < 1.0E-6D ? new Vec3(0, 1, 0) : out.normalize();
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), c.x, c.y, c.z, res.debris(),
                     dir.x * 0.3D, dir.y * 0.3D + 0.2D, dir.z * 0.3D, res.debrisSpeed());
@@ -203,10 +209,7 @@ public final class FxBlocks {
     }
 
     /**
-     * Asks other mods (claims, protection) whether this player may break the block by posting NeoForge's block-break event.
-     * The event was moved in NeoForge 26.1.2.21 (BlockEvent.BreakEvent -> event.level.block.BreakBlockEvent) and its constructor
-     * differs between builds, so it is located and built reflectively: whichever class exists is used, and if neither can be
-     * built, protection is skipped (with one warning) instead of crashing.
+     * Integrations with claims mods could work need to look into it
      */
     private static final class Protection {
         private static final String[] CLASSES = {
