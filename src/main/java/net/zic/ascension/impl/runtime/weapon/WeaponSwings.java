@@ -34,7 +34,6 @@ import net.zic.ascension.impl.core.skill.passive.PassiveTriggerService;
 import net.zic.ascension.impl.runtime.object.RuntimeVisualSync;
 import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 import net.zic.ascension.world_protection.api.ModificationTicket;
-import net.zic.ascension.world_protection.config.WorldProtectionConfig;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -323,8 +322,8 @@ public final class WeaponSwings {
             if (hardness < 0.0F || hardness > impact.maximumHardness()) {
                 continue;
             }
-            if (!WorldProtectionConfig.ENABLED.get()) {
-                if (!WorldProtectionAPI.isTracked(level, position) && player.gameMode.destroyBlock(position)) broken++;
+            if (!WorldProtectionAPI.isEnabled()) {
+                if (!WorldProtectionAPI.isMutationBlocked(level, position) && player.gameMode.destroyBlock(position)) broken++;
                 continue;
             }
             var gameMode = player.gameMode.getGameModeForPlayer();
@@ -338,7 +337,7 @@ public final class WeaponSwings {
             BlockState replacement = state.getFluidState().createLegacyBlock();
             try (ModificationTicket ticket = WorldProtectionAPI.beginModification(level, instance.spec.skillId(), position, replacement)) {
                 if (ticket.status() == ModificationTicket.Status.DISABLED) {
-                    if (!WorldProtectionAPI.isTracked(level, position) && player.gameMode.destroyBlock(position)) broken++;
+                    if (!WorldProtectionAPI.isMutationBlocked(level, position) && player.gameMode.destroyBlock(position)) broken++;
                     continue;
                 }
                 if (!ticket.allowed()) continue;

@@ -23,6 +23,10 @@ public final class WorldProtectionAPI {
         return beginModification(level, source, position, expectedState, WorldProtectionConfig.RESTORATION_DELAY_TICKS.get());
     }
 
+    public static boolean isEnabled() {
+        return WorldProtectionConfig.ENABLED.get();
+    }
+
     public static long effectiveRestorationDelayTicks(long requestedDelayTicks) {
         return WorldProtectionConfig.effectiveDelay(requestedDelayTicks);
     }

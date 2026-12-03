@@ -210,7 +210,7 @@ public final class FxBlocks {
                 ? WorldProtectionAPI.beginModification(level, attribution, pos, replacement, res.regenAfter())
                 : WorldProtectionAPI.beginModification(level, attribution, pos, replacement)) {
             if (ticket.status() == ModificationTicket.Status.DISABLED) {
-                if (WorldProtectionAPI.isTracked(level, pos)) return;
+                if (WorldProtectionAPI.isMutationBlocked(level, pos)) return;
                 if (res.drops() && rng.nextDouble() < res.dropChance()) {
                     if (!level.destroyBlock(pos, true, owner)) return;
                     if (!replacement.isAir()) level.setBlock(pos, replacement, Block.UPDATE_CLIENTS);

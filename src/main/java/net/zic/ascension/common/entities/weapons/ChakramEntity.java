@@ -47,6 +47,7 @@ import net.zic.ascension.common.item.weapons.ChakramTier;
 import net.zic.ascension.common.sounds.AscSounds;
 import net.zic.ascension.common.util.ModTags;
 import net.zic.ascension.impl.core.skill.castable.QiCoatingManager;
+import net.zic.ascension.impl.core.skill.castable.SkillBlockPermissions;
 import net.zic.ascension.impl.core.skill.castable.QiCoatingSelectionService;
 import net.zic.ascension.impl.core.skill.castable.QiCoatingService;
 import net.zic.ascension.world_protection.api.ModificationTicket;
@@ -194,12 +195,13 @@ public class ChakramEntity extends Projectile {
         var chunk = server.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
         if (chunk == null) return false;
         BlockState state = chunk.getBlockState(pos);
-        if (!state.is(ModTags.Blocks.CHAKRAM_DESTRUCTION)) return false;
+        if (!state.is(ModTags.Blocks.CHAKRAM_DESTRUCTION)
+                || !SkillBlockPermissions.allows(server, getOwner(), pos, chunk, state)) return false;
 
         BlockState replacement = state.getFluidState().createLegacyBlock();
         try (ModificationTicket ticket = WorldProtectionAPI.beginModification(server, DESTRUCTION_SOURCE, pos, replacement)) {
             if (ticket.status() == ModificationTicket.Status.DISABLED) {
-                if (WorldProtectionAPI.isTracked(server, pos) || !server.destroyBlock(pos, false, this)) return false;
+                if (WorldProtectionAPI.isMutationBlocked(server, pos) || !server.destroyBlock(pos, false, this)) return false;
             } else {
                 if (!ticket.allowed()) return false;
                 boolean destroyed = server.destroyBlock(pos, false, this);

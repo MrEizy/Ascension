@@ -32,7 +32,6 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.zic.ascension.common.util.ModTags;
 import net.zic.ascension.world_protection.api.WorldProtectionAPI;
-import net.zic.ascension.world_protection.config.WorldProtectionConfig;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -466,11 +465,11 @@ public abstract class BaseTabletOfDestruction extends Item {
     }
 
     protected static boolean protectedPending(ServerLevel level, BlockPos pos) {
-        return WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get() && WorldProtectionAPI.isTracked(level, pos);
+        return WorldProtectionAPI.isProtectedPosition(level, pos);
     }
 
     protected boolean shouldRemoveBlock(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).is(ModTags.Blocks.DESTRUCTIBLE_BLOCKS) && !WorldProtectionAPI.isTracked(level, pos);
+        return level.getBlockState(pos).is(ModTags.Blocks.DESTRUCTIBLE_BLOCKS) && !WorldProtectionAPI.isMutationBlocked(level, pos);
     }
 
     @Override

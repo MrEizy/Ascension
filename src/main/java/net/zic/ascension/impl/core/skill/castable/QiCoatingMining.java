@@ -64,7 +64,6 @@ import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.impl.core.skill.passive.PassiveTriggerService;
 import net.zic.ascension.world_protection.api.WorldProtectionAPI;
-import net.zic.ascension.world_protection.config.WorldProtectionConfig;
 
 import org.jspecify.annotations.Nullable;
 
@@ -111,12 +110,12 @@ public final class QiCoatingMining {
     }
 
     private static boolean protectedPending(ServerLevel level, BlockPos pos) {
-        return WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get() && WorldProtectionAPI.isTracked(level, pos);
+        return WorldProtectionAPI.isProtectedPosition(level, pos);
     }
 
     @SubscribeEvent
     public static void onBlockDrops(BlockDropsEvent event) {
-        if (WorldProtectionAPI.isTracked(event.getLevel(), event.getPos())
+        if (WorldProtectionAPI.isMutationBlocked(event.getLevel(), event.getPos())
                 || !(event.getBreaker() instanceof ServerPlayer player) || !QiCoatingService.coatsWeapon(event.getTool())) {
             return;
         }

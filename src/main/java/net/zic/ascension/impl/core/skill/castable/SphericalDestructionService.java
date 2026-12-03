@@ -15,6 +15,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillActionContext;
@@ -149,7 +150,7 @@ public final class SphericalDestructionService {
         if (impactPos == null) {
             return;
         }
-        clearSphere(state.level, state.source, BlockPos.containing(impactPos), (int) Math.round(state.targetRadius), state.destroyUnbreakable);
+        clearSphere(state.level, state.caster, state.source, BlockPos.containing(impactPos), (int) Math.round(state.targetRadius), state.destroyUnbreakable);
         applyDamage(state.level, state.caster, impactPos, state.targetRadius, state.damage);
     }
 
@@ -168,7 +169,7 @@ public final class SphericalDestructionService {
         }
     }
 
-    private static void clearSphere(ServerLevel level, Identifier source, BlockPos center, int radius, boolean destroyUnbreakable) {
+    private static void clearSphere(ServerLevel level, LivingEntity caster, Identifier source, BlockPos center, int radius, boolean destroyUnbreakable) {
         int radiusSqr = radius * radius;
         var replacement = Blocks.AIR.defaultBlockState();
         for (int x = -radius; x <= radius; x++) {
@@ -192,9 +193,15 @@ public final class SphericalDestructionService {
                     if (!destroyUnbreakable && blockState.getDestroySpeed(level, pos) < 0.0F) {
                         continue;
                     }
+                    if (blockState.isAir() && !WorldProtectionAPI.isTracked(level, pos)) {
+                        continue;
+                    }
+                    if (!SkillBlockPermissions.allows(level, caster, pos, chunk, blockState)) {
+                        continue;
+                    }
                     try (ModificationTicket ticket = WorldProtectionAPI.beginModification(level, source, pos, replacement)) {
                         if (ticket.status() == ModificationTicket.Status.DISABLED) {
-                            if (!blockState.isAir() && !WorldProtectionAPI.isTracked(level, pos)) {
+                            if (!blockState.isAir() && !WorldProtectionAPI.isMutationBlocked(level, pos)) {
                                 level.setBlock(pos, replacement, Block.UPDATE_CLIENTS);
                             }
                         } else if (ticket.allowed()) {
@@ -238,12 +245,20 @@ public final class SphericalDestructionService {
     @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
     public static final class ServerTick {
         @SubscribeEvent
+        public static void onServerStopped(ServerStoppedEvent event) {
+            ACTIVE.values().removeIf(state -> state.level.getServer() == event.getServer());
+        }
+
+        @SubscribeEvent
         public static void onServerTick(ServerTickEvent.Pre event) {
             if (ACTIVE.isEmpty()) {
                 return;
             }
             for (var iterator = ACTIVE.entrySet().iterator(); iterator.hasNext(); ) {
                 ProjectileState state = iterator.next().getValue();
+                if (state.level.getServer() != event.getServer()) {
+                    continue;
+                }
 
                 if (state.detonating) {
                     state.impactAgeTicks++;

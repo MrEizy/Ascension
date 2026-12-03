@@ -1,6 +1,8 @@
 package net.zic.ascension.common.blocks.crops.herbs;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
@@ -64,6 +66,10 @@ public class LilyPadHerbCropBlock extends HerbCropBlock {
         }
 
         BlockPos supportPos = plantPos.below();
+        if (level instanceof ServerLevel server && (WorldProtectionAPI.isProtectedPosition(server, supportPos)
+                || WorldProtectionAPI.isProtectedPosition(server, plantPos))) {
+            return false;
+        }
         BlockState supportState = ModBlocks.LOTUS_PAD_SUPPORT.get().defaultBlockState()
                 .setValue(LotusPadSupportBlock.WATERLOGGED, true);
 
@@ -84,6 +90,9 @@ public class LilyPadHerbCropBlock extends HerbCropBlock {
 
     public boolean placeAboveSupport(LevelAccessor level, BlockPos supportPos, BlockState state) {
         if (!canPlantAboveSupport(level, supportPos)) {
+            return false;
+        }
+        if (level instanceof ServerLevel server && WorldProtectionAPI.isProtectedPosition(server, supportPos.above())) {
             return false;
         }
         return level.setBlock(supportPos.above(), state, 3);

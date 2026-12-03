@@ -205,7 +205,7 @@ public final class AbsorptionCultivationService {
         BlockPos pos = progress.pos;
         clearBlock(player);
         OptionalDouble value = environment.value(state);
-        if (value.isEmpty() || WorldProtectionAPI.isTracked(level, pos)) {
+        if (value.isEmpty() || WorldProtectionAPI.isMutationBlocked(level, pos)) {
             return;
         }
         boolean evolution = environment.evolutionType()
@@ -221,7 +221,7 @@ public final class AbsorptionCultivationService {
         }
         BlockPos feet = player.blockPosition();
         // the block the player stands on is left alone, and so is anything that drifted out of the area
-        if (WorldProtectionAPI.isTracked(progress.level, progress.pos) || progress.pos.equals(feet.below())
+        if (WorldProtectionAPI.isMutationBlocked(progress.level, progress.pos) || progress.pos.equals(feet.below())
                 || !environment.covers(progress.pos.getX() - feet.getX(), progress.pos.getY() - feet.getY(), progress.pos.getZ() - feet.getZ(), 1)) {
             return false;
         }
@@ -252,7 +252,7 @@ public final class AbsorptionCultivationService {
                     if (state.isAir() || environment.value(state).isEmpty()
                             || state.getDestroySpeed(level, cursor) < 0.0F
                             || level.getBlockEntity(cursor) != null
-                            || WorldProtectionAPI.isTracked(level, cursor)) {
+                            || WorldProtectionAPI.isMutationBlocked(level, cursor)) {
                         continue;
                     }
                     boolean evolution = environment.evolutionType() && evolutionCache.computeIfAbsent(environment.id(state),
