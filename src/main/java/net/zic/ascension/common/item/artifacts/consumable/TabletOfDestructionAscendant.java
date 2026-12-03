@@ -138,8 +138,7 @@ public class TabletOfDestructionAscendant extends BaseTabletOfDestruction {
         for (BlockPos pos : toBreak) {
             if (!shouldRemoveBlock(serverLevel, pos)) continue;
             BlockState state = serverLevel.getBlockState(pos);
-            if (dropBlocks) toDrop.add(new BlockStatePos(pos, state));
-            serverLevel.removeBlock(pos, false);
+            if (serverLevel.removeBlock(pos, false) && dropBlocks) toDrop.add(new BlockStatePos(pos, state));
         }
 
         if (dropBlocks) {
@@ -322,7 +321,7 @@ public class TabletOfDestructionAscendant extends BaseTabletOfDestruction {
                 // Only place if the wall is solid AND the inner spot is clear air —
                 // if an undestroyed ore or anything else occupies the inner spot,
                 // skip this side entirely rather than placing elsewhere.
-                if (!level.getBlockState(torchPos).isAir()) continue;
+                if (protectedPending(level, torchPos) || !level.getBlockState(torchPos).isAir()) continue;
 
                 Direction torchFacing = (side < 0)
                         ? forward.getClockWise()

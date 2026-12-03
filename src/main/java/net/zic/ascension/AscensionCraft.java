@@ -71,6 +71,8 @@ import net.zic.ascension.impl.datapack.targeting.AscensionTargetingTypes;
 import net.zic.ascension.impl.datapack.effect.AscensionSkillEffectModuleTypes;
 import net.zic.ascension.common.effects.ModEffects;
 import net.zic.ascension.impl.datapack.projectile.AscensionProjectileBehaviorTypes;
+import net.zic.ascension.world_protection.config.WorldProtectionConfig;
+import net.zic.ascension.world_protection.storage.WorldProtectionStorage;
 import net.zic.ascension.worldgen.AscFeatures;
 import net.zic.ascension.worldgen.density.AscDensityFunctionTypes;
 import net.zic.ascension.worldgen.AscTreeDecoratorTypes;
@@ -116,6 +118,7 @@ public class AscensionCraft {
         RECIPES.register(modEventBus);
         CoreDataSources.register(modEventBus);
         CoreAttachments.register(modEventBus);
+        WorldProtectionStorage.register(modEventBus);
 
         AscensionPhysiqueTypes.register(modEventBus);
         AlchemyMaterialProviders.register(modEventBus);
@@ -196,6 +199,7 @@ public class AscensionCraft {
         modContainer.registerConfig(ModConfig.Type.CLIENT, Config.CLIENT_SPEC, "ascension/Ascension-Client.toml");
         modContainer.registerConfig(ModConfig.Type.SERVER, Config.ALCHEMY_SERVER_SPEC, "ascension/Ascension-Alchemy.toml");
         modContainer.registerConfig(ModConfig.Type.SERVER, Config.MOB_CULTIVATION_SERVER_SPEC, "ascension/Ascension-Mob-Cultivation.toml");
+        modContainer.registerConfig(ModConfig.Type.SERVER, WorldProtectionConfig.SPEC, "ascension/Ascension-World-Protection.toml");
 
     }
 

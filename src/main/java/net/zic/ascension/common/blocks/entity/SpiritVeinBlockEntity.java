@@ -11,6 +11,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import java.util.UUID;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -192,6 +193,9 @@ public class SpiritVeinBlockEntity extends BlockEntity {
     }
 
     private boolean canSpawnClusterAt(ServerLevel level, BlockPos pos) {
+        if (WorldProtectionAPI.isProtectedPosition(level, pos)) {
+            return false;
+        }
         BlockState targetState = level.getBlockState(pos);
         return targetState.canBeReplaced();
     }

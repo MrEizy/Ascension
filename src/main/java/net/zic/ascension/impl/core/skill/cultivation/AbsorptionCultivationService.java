@@ -20,6 +20,7 @@ import net.zic.ascension.impl.core.evolution.EvolutionService;
 import net.zic.ascension.impl.core.skill.cultivation.AbsorptionCultivationSkill.Environment;
 import net.zic.ascension.impl.core.skill.cultivation.AbsorptionCultivationSkill.ItemAbsorption;
 import net.zic.ascension.util.CultivationUtil;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -204,7 +205,7 @@ public final class AbsorptionCultivationService {
         BlockPos pos = progress.pos;
         clearBlock(player);
         OptionalDouble value = environment.value(state);
-        if (value.isEmpty()) {
+        if (value.isEmpty() || WorldProtectionAPI.isMutationBlocked(level, pos)) {
             return;
         }
         boolean evolution = environment.evolutionType()
@@ -220,7 +221,7 @@ public final class AbsorptionCultivationService {
         }
         BlockPos feet = player.blockPosition();
         // the block the player stands on is left alone, and so is anything that drifted out of the area
-        if (progress.pos.equals(feet.below())
+        if (WorldProtectionAPI.isMutationBlocked(progress.level, progress.pos) || progress.pos.equals(feet.below())
                 || !environment.covers(progress.pos.getX() - feet.getX(), progress.pos.getY() - feet.getY(), progress.pos.getZ() - feet.getZ(), 1)) {
             return false;
         }
@@ -250,7 +251,8 @@ public final class AbsorptionCultivationService {
                     BlockState state = level.getBlockState(cursor);
                     if (state.isAir() || environment.value(state).isEmpty()
                             || state.getDestroySpeed(level, cursor) < 0.0F
-                            || level.getBlockEntity(cursor) != null) {
+                            || level.getBlockEntity(cursor) != null
+                            || WorldProtectionAPI.isMutationBlocked(level, cursor)) {
                         continue;
                     }
                     boolean evolution = environment.evolutionType() && evolutionCache.computeIfAbsent(environment.id(state),

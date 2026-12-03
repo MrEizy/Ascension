@@ -31,6 +31,7 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 import net.zic.ascension.common.util.ModTags;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -191,8 +192,7 @@ public abstract class BaseTabletOfDestruction extends Item {
                     BlockPos target = colBase.above(y);
                     if (!shouldRemoveBlock(level, target)) continue;
                     BlockState state = level.getBlockState(target);
-                    if (dropBlocks) toDrop.add(new BlockStatePos(target, state));
-                    level.removeBlock(target, false);
+                    if (level.removeBlock(target, false) && dropBlocks) toDrop.add(new BlockStatePos(target, state));
                 }
             }
         }
@@ -222,8 +222,7 @@ public abstract class BaseTabletOfDestruction extends Item {
                     if (!level.isInWorldBounds(target)) break;
                     if (!shouldRemoveBlock(level, target)) continue;
                     BlockState state = level.getBlockState(target);
-                    if (dropBlocks) toDrop.add(new BlockStatePos(target, state));
-                    level.removeBlock(target, false);
+                    if (level.removeBlock(target, false) && dropBlocks) toDrop.add(new BlockStatePos(target, state));
                 }
             }
         }
@@ -264,7 +263,7 @@ public abstract class BaseTabletOfDestruction extends Item {
 
                 for (int y = 0; y <= ceilY + 1; y++) {
                     BlockPos plankPos = wallBase.above(y);
-                    if (level.getBlockState(plankPos).isAir()) {
+                    if (!protectedPending(level, plankPos) && level.getBlockState(plankPos).isAir()) {
                         level.setBlock(plankPos,
                                 Blocks.SPRUCE_PLANKS.defaultBlockState(),
                                 Block.UPDATE_ALL);
@@ -274,7 +273,7 @@ public abstract class BaseTabletOfDestruction extends Item {
                                 ? direction.getClockWise()
                                 : direction.getCounterClockWise();
                         BlockPos torchPos = plankPos.relative(torchFacing);
-                        if (level.getBlockState(torchPos).isAir()) {
+                        if (!protectedPending(level, torchPos) && level.getBlockState(torchPos).isAir()) {
                             level.setBlock(torchPos,
                                     Blocks.WALL_TORCH.defaultBlockState()
                                             .setValue(BlockStateProperties.HORIZONTAL_FACING,
@@ -287,7 +286,7 @@ public abstract class BaseTabletOfDestruction extends Item {
 
             for (int s = -width; s <= width; s++) {
                 BlockPos lintPos = beamBase.offset(px * s, ceilY, pz * s);
-                if (level.getBlockState(lintPos).isAir()) {
+                if (!protectedPending(level, lintPos) && level.getBlockState(lintPos).isAir()) {
                     level.setBlock(lintPos,
                             Blocks.SPRUCE_PLANKS.defaultBlockState(),
                             Block.UPDATE_ALL);
@@ -307,12 +306,12 @@ public abstract class BaseTabletOfDestruction extends Item {
             BlockPos wallSupport = target.relative(ladderWall);
             if (!level.isInWorldBounds(target)) break;
 
-            if (level.getBlockState(wallSupport).isAir()) {
+            if (!protectedPending(level, wallSupport) && level.getBlockState(wallSupport).isAir()) {
                 level.setBlock(wallSupport,
                         Blocks.STONE.defaultBlockState(), Block.UPDATE_ALL);
             }
 
-            if (level.getBlockState(target).isAir()
+            if (!protectedPending(level, target) && level.getBlockState(target).isAir()
                     && level.getBlockState(wallSupport)
                     .isFaceSturdy(level, wallSupport, ladderFacing)) {
                 level.setBlock(target,
@@ -465,8 +464,12 @@ public abstract class BaseTabletOfDestruction extends Item {
         return Component.translatable("ascension.tablet.cooldown");
     }
 
+    protected static boolean protectedPending(ServerLevel level, BlockPos pos) {
+        return WorldProtectionAPI.isProtectedPosition(level, pos);
+    }
+
     protected boolean shouldRemoveBlock(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).is(ModTags.Blocks.DESTRUCTIBLE_BLOCKS);
+        return level.getBlockState(pos).is(ModTags.Blocks.DESTRUCTIBLE_BLOCKS) && !WorldProtectionAPI.isMutationBlocked(level, pos);
     }
 
     @Override

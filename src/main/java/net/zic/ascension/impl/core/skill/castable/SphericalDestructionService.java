@@ -1,10 +1,12 @@
 package net.zic.ascension.impl.core.skill.castable;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -13,11 +15,14 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillActionContext;
 import net.zic.ascension.network.SphericalDestructionPayload;
 import net.zic.ascension.network.SphericalProjectilePayload;
+import net.zic.ascension.world_protection.api.ModificationTicket;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 
 import java.util.HashSet;
 import java.util.Map;
@@ -59,6 +64,7 @@ public final class SphericalDestructionService {
         ProjectileState state = new ProjectileState();
         state.id = UUID.randomUUID();
         state.level = serverLevel;
+        state.source = context.skill();
         state.caster = caster;
         state.origin = origin;
         state.direction = direction;
@@ -144,7 +150,7 @@ public final class SphericalDestructionService {
         if (impactPos == null) {
             return;
         }
-        clearSphere(state.level, BlockPos.containing(impactPos), (int) Math.round(state.targetRadius), state.destroyUnbreakable);
+        clearSphere(state.level, state.caster, state.source, BlockPos.containing(impactPos), (int) Math.round(state.targetRadius), state.destroyUnbreakable);
         applyDamage(state.level, state.caster, impactPos, state.targetRadius, state.damage);
     }
 
@@ -163,8 +169,9 @@ public final class SphericalDestructionService {
         }
     }
 
-    private static void clearSphere(ServerLevel level, BlockPos center, int radius, boolean destroyUnbreakable) {
+    private static void clearSphere(ServerLevel level, LivingEntity caster, Identifier source, BlockPos center, int radius, boolean destroyUnbreakable) {
         int radiusSqr = radius * radius;
+        var replacement = Blocks.AIR.defaultBlockState();
         for (int x = -radius; x <= radius; x++) {
             for (int y = -radius; y <= radius; y++) {
                 for (int z = -radius; z <= radius; z++) {
@@ -172,14 +179,38 @@ public final class SphericalDestructionService {
                         continue;
                     }
                     BlockPos pos = center.offset(x, y, z);
-                    var blockState = level.getBlockState(pos);
-                    if (blockState.isAir()) {
+                    if (!level.isInWorldBounds(pos)) {
+                        continue;
+                    }
+                    var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
+                    if (chunk == null) {
+                        continue;
+                    }
+                    var blockState = chunk.getBlockState(pos);
+                    if (blockState.isAir() && !blockState.equals(replacement)) {
                         continue;
                     }
                     if (!destroyUnbreakable && blockState.getDestroySpeed(level, pos) < 0.0F) {
                         continue;
                     }
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                    if (blockState.isAir() && !WorldProtectionAPI.isTracked(level, pos)) {
+                        continue;
+                    }
+                    if (!SkillBlockPermissions.allows(level, caster, pos, chunk, blockState)) {
+                        continue;
+                    }
+                    try (ModificationTicket ticket = WorldProtectionAPI.beginModification(level, source, pos, replacement)) {
+                        if (ticket.status() == ModificationTicket.Status.DISABLED) {
+                            if (!blockState.isAir() && !WorldProtectionAPI.isMutationBlocked(level, pos)) {
+                                level.setBlock(pos, replacement, Block.UPDATE_CLIENTS);
+                            }
+                        } else if (ticket.allowed()) {
+                            if (!blockState.equals(replacement)) {
+                                level.setBlock(pos, replacement, Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
+                            }
+                            ticket.commit();
+                        }
+                    }
                 }
             }
         }
@@ -188,6 +219,7 @@ public final class SphericalDestructionService {
     private static final class ProjectileState {
         UUID id;
         ServerLevel level;
+        Identifier source;
         LivingEntity caster;
         Vec3 origin;
         Vec3 direction;
@@ -213,12 +245,20 @@ public final class SphericalDestructionService {
     @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
     public static final class ServerTick {
         @SubscribeEvent
+        public static void onServerStopped(ServerStoppedEvent event) {
+            ACTIVE.values().removeIf(state -> state.level.getServer() == event.getServer());
+        }
+
+        @SubscribeEvent
         public static void onServerTick(ServerTickEvent.Pre event) {
             if (ACTIVE.isEmpty()) {
                 return;
             }
             for (var iterator = ACTIVE.entrySet().iterator(); iterator.hasNext(); ) {
                 ProjectileState state = iterator.next().getValue();
+                if (state.level.getServer() != event.getServer()) {
+                    continue;
+                }
 
                 if (state.detonating) {
                     state.impactAgeTicks++;
