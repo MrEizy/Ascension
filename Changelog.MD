@@ -24,6 +24,9 @@
   * Added Active Action; Accelerate Growth
 * Added new technique; Storm God's Dance (Heaven)
   * Body Cultivation Skills can now give progress for multiple paths
+* Added a World Skill Protection Engine, allowing terrain destroyed by combat skills to progressively regenerate with custom particle and sound effects.
+* Added server-side configuration for terrain restoration, block protection and regeneration delays, with safeguards against resource duplication.
+* Added administrative commands for inspecting, managing and recovering damaged terrain (`/wspe`).
 
 ### Removed
 * Armor cap
