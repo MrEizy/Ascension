@@ -6,7 +6,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 import java.util.List;
 
 public final class WorldProtectionConfig {
-    public static final int DEFAULT_RESTORATION_DELAY_TICKS = 2400;
+    public static final int DEFAULT_RESTORATION_DELAY_TICKS = 1200;
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec.BooleanValue ENABLED;
     public static final ModConfigSpec.IntValue RESTORATION_DELAY_TICKS;
