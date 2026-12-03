@@ -31,6 +31,14 @@ public final class WorldProtectionAPI {
         return WorldProtectionEngine.isTracked(level, position);
     }
 
+    public static boolean isMutationBlocked(ServerLevel level, BlockPos position) {
+        return WorldProtectionEngine.isMutationBlocked(level, position, true);
+    }
+
+    public static boolean isProtectedPosition(ServerLevel level, BlockPos position) {
+        return WorldProtectionEngine.isMutationBlocked(level, position, WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get());
+    }
+
     public static boolean isPending(ServerLevel level, BlockPos position) {
         return WorldProtectionEngine.isPending(level, position);
     }

@@ -55,7 +55,7 @@ public final class WorldProtectionEngine {
         Objects.requireNonNull(expectedState, "expectedState");
         long effectiveDelay = WorldProtectionConfig.effectiveDelay(delayTicks);
         if (!WorldProtectionConfig.ENABLED.get()) {
-            return RejectedTicket.DISABLED;
+            return hasUnreadableData(level, position) ? RejectedTicket.PROTECTED : RejectedTicket.DISABLED;
         }
         return ENGINES.computeIfAbsent(server, ignored -> new WorldProtectionEngine())
                 .begin(level, source, position, expectedState, effectiveDelay);
@@ -64,8 +64,7 @@ public final class WorldProtectionEngine {
     public static ModificationTicket beginSecondarySupportLoss(ServerLevel level, BlockPos position,
                                                                BlockPos support, BlockState original,
                                                                BlockState replacement) {
-        if (!level.getServer().isSameThread() || !WorldProtectionConfig.ENABLED.get()
-                || !WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get()) {
+        if (!level.getServer().isSameThread() || !WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get()) {
             return RejectedTicket.DISABLED;
         }
         WorldProtectionEngine engine = ENGINES.get(level.getServer());
@@ -130,6 +129,32 @@ public final class WorldProtectionEngine {
         WorldProtectionEngine engine = hydrateAt(level, position);
         return engine != null && (engine.active.containsKey(new PositionKey(level, position.asLong()))
                 || engine.snapshots.get(level, position) != null);
+    }
+
+    private static ChunkRestorationData loadedData(ServerLevel level, BlockPos position) {
+        LevelChunk chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+        return chunk == null ? null : WorldProtectionStorage.existing(chunk);
+    }
+
+    private static boolean hasUnreadableData(ServerLevel level, BlockPos position) {
+        ChunkRestorationData data = loadedData(level, position);
+        return data != null && !data.isReadable();
+    }
+
+    public static boolean isMutationBlocked(ServerLevel level, BlockPos position, boolean protectPending) {
+        requireServerThread(level);
+        ChunkRestorationData data = loadedData(level, position);
+        if (data == null) {
+            return false;
+        }
+        if (!data.isReadable()) {
+            return true;
+        }
+        if (!protectPending) {
+            return false;
+        }
+        var record = data.get(position.asLong());
+        return record != null && !record.conflicted();
     }
 
     public static boolean preventsFluidSource(ServerLevel level, BlockPos position) {
@@ -301,11 +326,28 @@ public final class WorldProtectionEngine {
     public static void onChunkLoad(ServerLevel level, LevelChunk chunk) {
         MinecraftServer server = level.getServer();
         if (!server.isSameThread()) {
-            server.execute(() -> onChunkLoad(level, chunk));
+            server.execute(() -> {
+                if (level.getChunkSource().getChunkNow(chunk.getPos().x(), chunk.getPos().z()) == chunk) {
+                    onChunkLoad(level, chunk);
+                }
+            });
             return;
         }
         ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
         WorldProtectionEngine engine = ENGINES.get(server);
+        if (engine != null) {
+            engine.active.values().removeIf(ticket -> {
+                if (ticket.key.level() != level || ticket.chunk == chunk || !ticket.chunk.getPos().equals(chunk.getPos())) {
+                    return false;
+                }
+                ticket.status = Status.UNAVAILABLE;
+                return true;
+            });
+            if ((data == null || !data.isHydrated())
+                    && engine.active.values().stream().noneMatch(ticket -> ticket.chunk == chunk)) {
+                engine.releaseChunk(level, chunk);
+            }
+        }
         if (data != null && !data.isEmpty()) {
             engine = ENGINES.computeIfAbsent(server, ignored -> new WorldProtectionEngine());
             engine.hydrate(level, chunk, data);
@@ -318,30 +360,40 @@ public final class WorldProtectionEngine {
     public static void onChunkUnload(ServerLevel level, LevelChunk chunk) {
         MinecraftServer server = level.getServer();
         if (!server.isSameThread()) {
+            server.execute(() -> {
+                if (level.getChunkSource().getChunkNow(chunk.getPos().x(), chunk.getPos().z()) != chunk) {
+                    onChunkUnload(level, chunk);
+                }
+            });
             return;
         }
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine == null) {
             return;
         }
-        for (ActiveTicket ticket : engine.active.values()) {
-            if (ticket.chunk == chunk) {
-                return;
+        engine.active.values().removeIf(ticket -> {
+            if (ticket.chunk != chunk) {
+                return false;
             }
+            ticket.status = Status.UNAVAILABLE;
+            return true;
+        });
+        ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
+        if (data != null && data.isReadable()) {
+            data.detachSnapshots();
         }
         LevelChunk current = level.getChunkSource().getChunkNow(chunk.getPos().x(), chunk.getPos().z());
         if (current != null && current != chunk) {
             return;
         }
-        ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
-        if (data == null || !data.isReadable() || !data.isHydrated()) {
-            return;
-        }
-        data.detachSnapshots();
-        int released = engine.snapshots.releaseChunk(level, chunk.getPos().x(), chunk.getPos().z());
+        engine.releaseChunk(level, chunk);
+    }
+
+    private void releaseChunk(ServerLevel level, LevelChunk chunk) {
+        int released = snapshots.releaseChunk(level, chunk.getPos().x(), chunk.getPos().z());
         if (released != 0) {
-            engine.releasedSnapshots += released;
-            engine.releasedChunks++;
+            releasedSnapshots += released;
+            releasedChunks++;
         }
     }
 
@@ -374,7 +426,14 @@ public final class WorldProtectionEngine {
         }
         int recovered = 0;
         for (var record : data.records()) {
+            if (active.containsKey(new PositionKey(level, record.packedPosition()))) {
+                continue;
+            }
             if (record.conflicted()) {
+                BlockSnapshot stale = snapshots.peek(level, record.packedPosition());
+                if (stale != null) {
+                    snapshots.remove(stale);
+                }
                 recoveredConflicts++;
                 continue;
             }
@@ -393,7 +452,7 @@ public final class WorldProtectionEngine {
             }
             BlockSnapshot existing = snapshots.peek(level, record.packedPosition());
             if (existing == null || !existing.originalState().equals(record.originalState())
-                    || !existing.temporaryState().equals(temporary) || existing.restoreAt() < deadline) {
+                    || !existing.temporaryState().equals(temporary) || existing.restoreAt() != deadline) {
                 snapshots.putRecovered(level, position, record.originalState(), temporary, deadline);
                 if (existing == null) {
                     recovered++;
@@ -556,6 +615,7 @@ public final class WorldProtectionEngine {
         private final long restoreAt;
         private final LevelChunk chunk;
         private Status status = Status.READY;
+        private boolean retainedConflict;
 
         private ActiveTicket(PositionKey key, Identifier source, BlockPos position, BlockState before,
                              BlockState expected, BlockSnapshot previous, long restoreAt, LevelChunk chunk) {
@@ -592,8 +652,8 @@ public final class WorldProtectionEngine {
             try {
                 status = reconcile(committed);
                 if (status == Status.UNAVAILABLE) {
-                    WorldProtectionStorage.getOrCreate(chunk).markUnhydrated();
-                } else {
+                    onChunkUnload(key.level(), chunk);
+                } else if (!retainedConflict) {
                     BlockSnapshot snapshot = snapshots.peek(key.level(), key.position());
                     if (snapshot == null) {
                         WorldProtectionStorage.remove(chunk, key.position());
@@ -604,6 +664,7 @@ public final class WorldProtectionEngine {
                 return status;
             } catch (RuntimeException exception) {
                 status = Status.FAILED;
+                active.remove(key, this);
                 ChunkRestorationData data = WorldProtectionStorage.existing(chunk);
                 if (data != null) {
                     data.markUnhydrated();
@@ -642,9 +703,21 @@ public final class WorldProtectionEngine {
                 if (previous != null) {
                     snapshots.remove(previous);
                 }
+            } else if (!actual.equals(expected)) {
+                WorldProtectionStorage.put(chunk, new ChunkRestorationData.SavedBlock(key.position(), original,
+                        expected, deadline, Optional.empty(), 0L, true));
+                if (previous != null) {
+                    snapshots.remove(previous);
+                }
+                retainedConflict = true;
+                if (snapshots.shouldLogConflict(false)) {
+                    LOGGER.warn("WSPE retained unexpected modification | source={} | dimension={} | pos={} | expected={} | encountered={}",
+                            source, level.dimension(), position, expected, actual);
+                }
+                return Status.FAILED;
             } else {
-                snapshots.put(level, position, original, actual, deadline);
-                if (source.equals(SECONDARY_SUPPORT_SOURCE) && actual.equals(expected)) {
+                snapshots.put(level, position, original, expected, deadline);
+                if (source.equals(SECONDARY_SUPPORT_SOURCE)) {
                     secondaryAttachmentsCaptured++;
                 }
             }

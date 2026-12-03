@@ -11,6 +11,8 @@ import net.zic.ascension.world_protection.storage.WorldProtectionStorage;
 import net.zic.ascension.world_protection.storage.ChunkRestorationData;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.zic.ascension.world_protection.effect.RestorationEffects;
+import net.zic.ascension.world_protection.engine.WorldProtectionEngine;
+import net.zic.ascension.world_protection.protection.ProtectionRules;
 
 import java.util.Optional;
 import org.slf4j.Logger;
@@ -56,7 +58,7 @@ public final class RestorationScheduler {
                         effects.record(snapshot);
                     }
                     case ALREADY_RESTORED -> alreadyRestored++;
-                    case STATE_CONFLICT -> stateConflicts++;
+                    case STATE_CONFLICT, STALE_RECORD -> stateConflicts++;
                     case BLOCK_ENTITY_CONFLICT -> blockEntityConflicts++;
                     case UNLOADED_CHUNK -> unloadedChunks++;
                     case RETRIED -> retried++;
@@ -98,6 +100,19 @@ public final class RestorationScheduler {
             snapshots.suspend(snapshot);
             return Outcome.UNLOADED_CHUNK;
         }
+        var data = WorldProtectionStorage.existing(chunk);
+        var record = data == null || !data.isReadable() ? null : data.get(snapshot.packedPosition());
+        if (record == null || record.conflicted()) {
+            snapshots.remove(snapshot);
+            return Outcome.STALE_RECORD;
+        }
+        if (!record.originalState().equals(snapshot.originalState())
+                || !record.temporaryState().equals(snapshot.temporaryState())
+                || record.restoreAt() != snapshot.restoreAt()) {
+            data.markUnhydrated();
+            WorldProtectionEngine.onChunkLoad(level, chunk);
+            return Outcome.STALE_RECORD;
+        }
         var current = level.getBlockState(position);
         if (current.equals(snapshot.originalState())) {
             WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
@@ -131,6 +146,11 @@ public final class RestorationScheduler {
         if (occupancy.blocked(level, position, snapshot.originalState())) {
             retry(snapshots, snapshot, tick + 40L);
             return Outcome.ENTITY_DEFERRED;
+        }
+        if (!current.isAir() && ProtectionRules.hasInventory(level, position)) {
+            retainConflict(snapshots, snapshot, chunk);
+            logConflict(snapshots, snapshot, current, true, "inventory");
+            return Outcome.BLOCK_ENTITY_CONFLICT;
         }
         if (level.setBlock(position, snapshot.originalState(), UPDATE_FLAGS)
                 && level.getBlockState(position).equals(snapshot.originalState())) {
@@ -168,6 +188,6 @@ public final class RestorationScheduler {
     }
 
     private enum Outcome {
-        RESTORED, FLOWING_FLUID_RESTORED, ALREADY_RESTORED, STATE_CONFLICT, BLOCK_ENTITY_CONFLICT, UNLOADED_CHUNK, RETRIED, SUPPORT_DEFERRED, SUPPORT_CONFLICT, ENTITY_DEFERRED
+        RESTORED, FLOWING_FLUID_RESTORED, ALREADY_RESTORED, STATE_CONFLICT, BLOCK_ENTITY_CONFLICT, UNLOADED_CHUNK, RETRIED, SUPPORT_DEFERRED, SUPPORT_CONFLICT, ENTITY_DEFERRED, STALE_RECORD
     }
 }

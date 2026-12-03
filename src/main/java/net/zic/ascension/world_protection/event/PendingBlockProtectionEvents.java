@@ -13,8 +13,6 @@ import net.neoforged.neoforge.event.level.PistonEvent;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.world_protection.api.WorldProtectionAPI;
-import net.zic.ascension.world_protection.config.WorldProtectionConfig;
-import net.zic.ascension.world_protection.engine.WorldProtectionEngine;
 
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public final class PendingBlockProtectionEvents {
@@ -22,12 +20,12 @@ public final class PendingBlockProtectionEvents {
     }
 
     private static boolean protectedPosition(ServerLevel level, BlockPos pos) {
-        return WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get() && WorldProtectionAPI.isTracked(level, pos);
+        return WorldProtectionAPI.isProtectedPosition(level, pos);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDrops(BlockDropsEvent event) {
-        if (WorldProtectionAPI.isTracked(event.getLevel(), event.getPos())) {
+        if (WorldProtectionAPI.isMutationBlocked(event.getLevel(), event.getPos())) {
             event.getDrops().clear();
             event.setDroppedExperience(0);
             event.setCanceled(true);
@@ -75,20 +73,18 @@ public final class PendingBlockProtectionEvents {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onExplosion(ExplosionEvent.Detonate event) {
-        if (event.getLevel() instanceof ServerLevel level && WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get()
-                && WorldProtectionEngine.hasTrackedPositions(level.getServer())) {
-            event.getAffectedBlocks().removeIf(pos -> WorldProtectionAPI.isTracked(level, pos));
+        if (event.getLevel() instanceof ServerLevel level) {
+            event.getAffectedBlocks().removeIf(pos -> WorldProtectionAPI.isProtectedPosition(level, pos));
         }
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onPiston(PistonEvent.Pre event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !WorldProtectionConfig.PROTECT_PENDING_BLOCKS.get()
-                || !WorldProtectionEngine.hasTrackedPositions(level.getServer())) {
+        if (!(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
-        if (WorldProtectionAPI.isTracked(level, event.getPos())
-                || WorldProtectionAPI.isTracked(level, event.getFaceOffsetPos())) {
+        if (WorldProtectionAPI.isProtectedPosition(level, event.getPos())
+                || WorldProtectionAPI.isProtectedPosition(level, event.getFaceOffsetPos())) {
             event.setCanceled(true);
             return;
         }
@@ -97,15 +93,15 @@ public final class PendingBlockProtectionEvents {
             return;
         }
         for (BlockPos pos : resolver.getToDestroy()) {
-            if (WorldProtectionAPI.isTracked(level, pos)) {
+            if (WorldProtectionAPI.isProtectedPosition(level, pos)) {
                 event.setCanceled(true);
                 return;
             }
         }
         for (BlockPos pos : resolver.getToPush()) {
-            if (WorldProtectionAPI.isTracked(level, pos)
-                    || WorldProtectionAPI.isTracked(level, pos.relative(event.getDirection()))
-                    || WorldProtectionAPI.isTracked(level, pos.relative(event.getDirection().getOpposite()))) {
+            if (WorldProtectionAPI.isProtectedPosition(level, pos)
+                    || WorldProtectionAPI.isProtectedPosition(level, pos.relative(event.getDirection()))
+                    || WorldProtectionAPI.isProtectedPosition(level, pos.relative(event.getDirection().getOpposite()))) {
                 event.setCanceled(true);
                 return;
             }

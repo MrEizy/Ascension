@@ -60,7 +60,7 @@ public final class ProtectionRules {
                 || (WorldProtectionConfig.PROTECT_UNBREAKABLE.get() && state.getDestroySpeed(level, pos) < 0.0F);
     }
 
-    private static boolean hasInventory(ServerLevel level, BlockPos pos) {
+    public static boolean hasInventory(ServerLevel level, BlockPos pos) {
         if (level.getCapability(Capabilities.Item.BLOCK, pos, null) != null) {
             return true;
         }
