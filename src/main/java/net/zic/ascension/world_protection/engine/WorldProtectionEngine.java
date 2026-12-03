@@ -272,20 +272,9 @@ public final class WorldProtectionEngine {
             engine.hydrate(level, chunk, data);
         }
         BlockState expected = action == AdministrativeAction.FORCE ? current : record.temporaryState();
-        engine.snapshots.putRecovered(level, position, record.originalState(), expected, now);
+        engine.snapshots.put(level, position, record.originalState(), expected, now);
         WorldProtectionStorage.put(chunk, engine.snapshots.peek(level, packed));
         return AdministrativeResult.QUEUED;
-    }
-
-    public static void startBenchmark(MinecraftServer server) {
-        requireServerThread(server);
-        ENGINES.computeIfAbsent(server, ignored -> new WorldProtectionEngine()).snapshots.startBenchmark();
-    }
-
-    public static String benchmarkReport(MinecraftServer server, boolean stop) {
-        requireServerThread(server);
-        WorldProtectionEngine engine = ENGINES.get(server);
-        return engine == null ? "WSPE benchmark inactive | pending=0" : engine.snapshots.benchmarkReport(stop) + engine.diagnostics();
     }
 
     private static void requireServerThread(MinecraftServer server) {
@@ -411,7 +400,9 @@ public final class WorldProtectionEngine {
         }
         if (drained || recoveredSnapshots != lastReportedRecovery || releasedSnapshots != lastReportedRelease
                 || recoveredConflicts != lastReportedConflicts) {
-            LOGGER.info("WSPE persistence | pending={}{}", snapshots.size(), diagnostics());
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.debug("WSPE persistence | pending={}{}", snapshots.size(), diagnostics());
+            }
             drained = false;
             lastReportedRecovery = recoveredSnapshots;
             lastReportedRelease = releasedSnapshots;
@@ -453,7 +444,7 @@ public final class WorldProtectionEngine {
             BlockSnapshot existing = snapshots.peek(level, record.packedPosition());
             if (existing == null || !existing.originalState().equals(record.originalState())
                     || !existing.temporaryState().equals(temporary) || existing.restoreAt() != deadline) {
-                snapshots.putRecovered(level, position, record.originalState(), temporary, deadline);
+                snapshots.put(level, position, record.originalState(), temporary, deadline);
                 if (existing == null) {
                     recovered++;
                 }
@@ -493,7 +484,11 @@ public final class WorldProtectionEngine {
     public static void stop(MinecraftServer server) {
         WorldProtectionEngine engine = ENGINES.get(server);
         if (engine != null) {
-            LOGGER.info("WSPE shutdown | pending={}{}", engine.snapshots.size(), engine.diagnostics());
+            LOGGER.info("WSPE shutdown | activePending={} | recoveredSnapshots={} | releasedSnapshots={}",
+                    engine.snapshots.size(), engine.recoveredSnapshots, engine.releasedSnapshots);
+            if (LOGGER.isDebugEnabled()) {
+                LOGGER.debug("WSPE shutdown diagnostics | activePending={}{}", engine.snapshots.size(), engine.diagnostics());
+            }
             for (ActiveTicket ticket : engine.active.values()) {
                 ticket.status = Status.CANCELLED;
             }
