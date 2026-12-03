@@ -194,7 +194,7 @@ public final class SphericalDestructionService {
                     }
                     try (ModificationTicket ticket = WorldProtectionAPI.beginModification(level, source, pos, replacement)) {
                         if (ticket.status() == ModificationTicket.Status.DISABLED) {
-                            if (!blockState.isAir()) {
+                            if (!blockState.isAir() && !WorldProtectionAPI.isTracked(level, pos)) {
                                 level.setBlock(pos, replacement, Block.UPDATE_CLIENTS);
                             }
                         } else if (ticket.allowed()) {

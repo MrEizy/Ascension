@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -141,7 +140,7 @@ public final class FxSlashActions {
         w.travelled += step;
         w.age++;
 
-        carve(w, owner, step, rng);
+        if (owner != null || !w.spec.respectProtection()) carve(w, owner, step, rng);
         damage(w, owner, step, rng);
         visuals(w, rng);
     }
@@ -208,7 +207,7 @@ public final class FxSlashActions {
                     if (!inSlab(w, rel.dot(w.dir), rel.dot(w.right) + fuzz * 0.9D, rel.dot(w.up), step, 0.0D)) continue;
                     BlockPos pos = new BlockPos(x, y, z);
                     if (!w.level.isInWorldBounds(pos)) continue;
-                    FxBlocks.breakOne(w.level, pos, owner, w.pos, w.spec.blockFilter(), w.spec.blockResult(), w.spec.respectProtection(), rng);
+                    FxBlocks.breakOne(w.level, pos, owner, w.pos, w.spec.blockFilter(), w.spec.blockResult(), w.spec.respectProtection(), rng, w.ctx.skill());
                 }
             }
         }

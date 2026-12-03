@@ -199,7 +199,7 @@ public class ChakramEntity extends Projectile {
         BlockState replacement = state.getFluidState().createLegacyBlock();
         try (ModificationTicket ticket = WorldProtectionAPI.beginModification(server, DESTRUCTION_SOURCE, pos, replacement)) {
             if (ticket.status() == ModificationTicket.Status.DISABLED) {
-                if (!server.destroyBlock(pos, false, this)) return false;
+                if (WorldProtectionAPI.isTracked(server, pos) || !server.destroyBlock(pos, false, this)) return false;
             } else {
                 if (!ticket.allowed()) return false;
                 boolean destroyed = server.destroyBlock(pos, false, this);
