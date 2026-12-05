@@ -6,7 +6,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.attachment.AttachmentSyncHandler;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
-import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
@@ -43,7 +42,7 @@ public class ManualModeSelection {
 
     public static class SyncHandler implements AttachmentSyncHandler<ManualModeSelection> {
         @Override
-        public void write(@NonNull RegistryFriendlyByteBuf buf, ManualModeSelection attachment, boolean initialSync) {
+        public void write(RegistryFriendlyByteBuf buf, ManualModeSelection attachment, boolean initialSync) {
             buf.writeVarInt(attachment.selected.size());
             for (Map.Entry<Identifier, Identifier> entry : attachment.selected.entrySet()) {
                 buf.writeIdentifier(entry.getKey());
@@ -52,7 +51,7 @@ public class ManualModeSelection {
         }
 
         @Override
-        public @Nullable ManualModeSelection read(@NonNull IAttachmentHolder holder, @NonNull RegistryFriendlyByteBuf buf, @Nullable ManualModeSelection previousValue) {
+        public @Nullable ManualModeSelection read(IAttachmentHolder holder, RegistryFriendlyByteBuf buf, @Nullable ManualModeSelection previousValue) {
             ManualModeSelection selection = new ManualModeSelection();
             int size = buf.readVarInt();
             for (int i = 0; i < size; i++) {
@@ -63,7 +62,7 @@ public class ManualModeSelection {
 
         //only the player themselves needs their picks
         @Override
-        public boolean sendToPlayer(@NonNull IAttachmentHolder holder, @NonNull ServerPlayer to) {
+        public boolean sendToPlayer(IAttachmentHolder holder, ServerPlayer to) {
             return holder == to;
         }
     }

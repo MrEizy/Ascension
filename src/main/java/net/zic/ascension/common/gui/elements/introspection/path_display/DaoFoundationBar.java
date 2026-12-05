@@ -13,6 +13,7 @@ import net.zic.ascension.common.gui.elements.general.AscensionTooltip;
 import net.zic.ascension.impl.core.path.dao_foundation.DaoFoundationPath;
 import net.zic.ascension.impl.core.path.dao_foundation.DaoFoundationService;
 import net.zic.ascension.impl.core.path.realms.MajorRealmDefinition;
+import net.zic.ascension.impl.core.path.realms.MinorRealmDefinition;
 import net.zic.ascension.impl.core.path.simple.SimplePathData;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
@@ -84,11 +85,16 @@ public class DaoFoundationBar extends RenderableElement {
         }
 
         if (isPointBounded(mouseX, mouseY)) {
-            Component tierName = ladder.realmDefinition(tier).getName();
-            tooltip.setText(tier >= topTier
-                    ? Component.translatable("gui.ascension.introspection.dao_foundation.complete", tierName)
-                    : Component.translatable("gui.ascension.introspection.dao_foundation", tierName,
-                            Math.round(withinTier * 100.0D), ladder.realmDefinition(tier + 1).getName()));
+            //realmDefinition is null past the last tier
+            MinorRealmDefinition current = ladder.realmDefinition(tier);
+            if (current == null) {
+                return;
+            }
+            MinorRealmDefinition next = tier >= topTier ? null : ladder.realmDefinition(tier + 1);
+            tooltip.setText(next == null
+                    ? Component.translatable("gui.ascension.introspection.dao_foundation.complete", current.getName())
+                    : Component.translatable("gui.ascension.introspection.dao_foundation", current.getName(),
+                            Math.round(withinTier * 100.0D), next.getName()));
             getUiFrame().setTooltip(tooltip);
         }
     }

@@ -7,9 +7,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.zic.ascension.AscensionCraft;
-import net.zic.ascension.api.ascension.capabilities.AscensionEntityDataProvider;
-import net.zic.ascension.api.ascension.capabilities.CoreCapabilities;
-import net.zic.ascension.common.data_attachements.AscensionAttachments;
 import net.zic.ascension.util.CultivationUtil;
 
 public record ToggleCultivationSuppressedPacket(boolean suppressed) implements CustomPacketPayload {

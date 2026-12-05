@@ -6,12 +6,10 @@ import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.common.gui.data.ClientAscensionData;
 import net.zic.ascension.common.gui.elements.general.AscensionTooltip;
 import net.zic.ascension.common.gui.elements.general.BetterButton;
-import net.zic.ascension.network.ToggleCultivationSuppressedPacket;
 
 /**
  * The foundation indicator on the introspection screen: ticked while cultivation is suppressed (Foundation mode on). Read-only,
