@@ -18,6 +18,7 @@ import net.zic.ascension.common.gui.data.ClientAscensionData;
 import net.zic.ascension.common.gui.elements.info.PathInstanceDisplayElement;
 import net.zic.ascension.common.gui.elements.introspection.BackButton;
 import net.zic.ascension.common.gui.elements.introspection.IntrospectionContainer;
+import net.zic.ascension.impl.core.path.dao_foundation.DaoFoundationService;
 
 import java.util.Comparator;
 import java.util.List;
@@ -36,6 +37,7 @@ public class PathDisplayContainer extends RenderableElement {
     private final EasyLabel selectedPathLabel;
     private final PathInstanceDisplayElement pathInformation;
     private final PathProgressBar progressBar;
+    private final DaoFoundationBar daoFoundationBar;
 
     private OriginSource observedSource;
     private long observedRevision = Long.MIN_VALUE;
@@ -82,6 +84,11 @@ public class PathDisplayContainer extends RenderableElement {
         progressBar.getPositioning().setY(31);
         addChild(progressBar);
 
+        daoFoundationBar = new DaoFoundationBar(frame);
+        daoFoundationBar.getPositioning().setX(219);
+        daoFoundationBar.getPositioning().setY(46);
+        addChild(daoFoundationBar);
+
         BackButton backButton = new BackButton(frame, owner);
         backButton.getPositioning().setX(5);
         backButton.getPositioning().setY(5);
@@ -100,6 +107,7 @@ public class PathDisplayContainer extends RenderableElement {
         }
         selectedPath = pathId;
         progressBar.setPath(pathId);
+        daoFoundationBar.setPath(pathId);
         refreshSelectedPath();
     }
 
@@ -112,11 +120,14 @@ public class PathDisplayContainer extends RenderableElement {
             selectedPath = null;
             pathOptions.setPaths(this, displayedPaths);
             progressBar.setPath(null);
+            daoFoundationBar.setPath(null);
             showUnavailableState();
             return;
         }
 
+        //Dao Foundations aren't listed, they show as the bar on their parent path
         List<Identifier> paths = AscensionOriginSourceHelper.getPaths(source).stream()
+                .filter(id -> !DaoFoundationService.isDaoFoundation(AscensionOriginSourceHelper.getPathInstance(source, id)))
                 .sorted(Comparator.comparing(Identifier::toString))
                 .toList();
 
@@ -128,6 +139,7 @@ public class PathDisplayContainer extends RenderableElement {
         if (paths.isEmpty()) {
             selectedPath = null;
             progressBar.setPath(null);
+            daoFoundationBar.setPath(null);
             showEmptyState();
             return;
         }
@@ -136,6 +148,7 @@ public class PathDisplayContainer extends RenderableElement {
             selectedPath = paths.getFirst();
         }
         progressBar.setPath(selectedPath);
+        daoFoundationBar.setPath(selectedPath);
         refreshSelectedPath();
     }
 

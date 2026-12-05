@@ -348,6 +348,16 @@ public class AscensionCraft {
                     SelectQiCoatingElementPacket::handle
             );
             registrar.playToServer(
+                    ServerboundSelectManualModePacket.TYPE,
+                    ServerboundSelectManualModePacket.STREAM_CODEC,
+                    ServerboundSelectManualModePacket::handle
+            );
+            registrar.playToServer(
+                    ServerboundCastManualModePacket.TYPE,
+                    ServerboundCastManualModePacket.STREAM_CODEC,
+                    ServerboundCastManualModePacket::handle
+            );
+            registrar.playToServer(
                     TogglePassiveSkillPacket.TYPE,
                     TogglePassiveSkillPacket.STREAM_CODEC,
                     TogglePassiveSkillPacket::handle

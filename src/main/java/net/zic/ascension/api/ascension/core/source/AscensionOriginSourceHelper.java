@@ -342,6 +342,11 @@ public class AscensionOriginSourceHelper {
     //──Path Access────────────────────────────────────────────────────────
 
     //TODO add accessor methods
+    //whether a saved instance of the path is waiting in the cache to be granted again (while an origin loads)
+    public static boolean hasCachedPath(OriginSource source, Identifier path){
+        return getPathHolder(source).hasCachedPath(path);
+    }
+
     public static boolean hasPath(OriginSource source,Identifier path){
         return getPathHolder(source).hasPath(path);
     }

@@ -17,6 +17,28 @@
       "condition": "ascension:all_purity",
       "actions": [
         {
+          "type": "ascension:give_path_bonuses_using_purity",
+          "conflict_action": "replace",
+          "bonuses": {
+            "ascension:bloodline_authority": {
+              "ascension:foundation/soul": {
+                "flat": [
+                  {
+                    "id": "ascension:2_profound_moonveil_fox_bloodline_authority_soul",
+                    "value": 0.001
+                  }
+                ],
+                "multiplier": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "condition": "ascension:all_purity",
+      "actions": [
+        {
           "type": "ascension:give_scaled_purity_stats",
           "scaling": "ascension:bloodline",
           "stats": {

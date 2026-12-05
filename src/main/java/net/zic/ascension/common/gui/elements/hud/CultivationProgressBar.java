@@ -15,7 +15,7 @@ import net.zic.ascension.api.ascension.core.path.PathInstance;
 import net.zic.ascension.api.ascension.core.skill.Skill;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.common.gui.data.ClientAscensionData;
-
+import net.zic.ascension.impl.core.path.dao_foundation.DaoFoundationService;
 import net.zic.ascension.impl.core.skill.castable.ActiveSkill;
 import net.zic.ascension.skill_casting.AscensionSkillListener;
 import net.zic.zenithlib.common.ZenithAttachments;
@@ -238,6 +238,16 @@ public class CultivationProgressBar extends RenderableElement {
             return Math.clamp(foundationData.getCurrentFoundationProgress() / maximum, 0.0D, 1.0D);
         }
          */
+
+        //with the Foundation mode on the bar shows the foundation being built, the path it feeds
+        if (cultivationSuppressed) {
+            PathInstance<?> foundation = ClientAscensionData.getSource()
+                    .map(source -> (PathInstance<?>) DaoFoundationService.daoFoundationOf(source, pathId))
+                    .orElse(null);
+            if (foundation != null) {
+                pathInstance = foundation;
+            }
+        }
 
         double maximum = pathInstance.getMaxProgress();
 

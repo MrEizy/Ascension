@@ -3,9 +3,11 @@ package net.zic.ascension.impl.core.skill.passive;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -66,6 +68,7 @@ public final class PassiveModifiers {
     public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> WEAPON_DAMAGE = register("weapon_damage", WeaponDamage.CODEC);
     public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> DUAL_WIELD = register("dual_wield", DualWield.CODEC);
     public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> MOVEMENT = register("movement", Movement.CODEC);
+    public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> ATTRIBUTES = register("attributes", AttributeModifiers.CODEC);
     public static final DeferredHolder<CodecType<PassiveModifier>, CodecType<PassiveModifier>> QI_STEP = register("qi_step", QiStep.CODEC);
 
     private PassiveModifiers() {
@@ -337,6 +340,84 @@ public final class PassiveModifiers {
 
         private static Identifier modifierId(Identifier skillId, String suffix) {
             return Identifier.fromNamespaceAndPath(skillId.getNamespace(), "skill/" + skillId.getPath() + "/movement/" + suffix);
+        }
+    }
+
+    /**
+     * {@code ascension:attributes}: plain attribute modifiers on the entity while the passive is active, for attributes no
+     * other modifier covers (the regen rates, jump strength). Each entry gets its own modifier id from the skill id and its
+     * index, so several entries may name the same attribute. Meditation uses it to double qi and health regen and to stop
+     * the player moving.
+     *
+     * @param modifiers the attribute modifiers
+     */
+    public record AttributeModifiers(List<Entry> modifiers) implements PassiveModifier {
+        public static final MapCodec<AttributeModifiers> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Entry.CODEC.listOf().optionalFieldOf("modifiers", List.of()).forGetter(AttributeModifiers::modifiers)
+        ).apply(instance, AttributeModifiers::new));
+
+        public AttributeModifiers {
+            modifiers = modifiers == null ? List.of() : List.copyOf(modifiers);
+        }
+
+        @Override
+        public CodecType<PassiveModifier> getType() {
+            return ATTRIBUTES.get();
+        }
+
+        @Override
+        public void apply(OriginSource source, Identifier skillId) {
+            for (LivingEntity entity : source.getAttachedEntities()) {
+                applyToEntity(entity, skillId);
+            }
+        }
+
+        @Override
+        public void remove(OriginSource source, Identifier skillId) {
+            for (LivingEntity entity : source.getAttachedEntities()) {
+                removeFromEntity(entity, skillId);
+            }
+        }
+
+        @Override
+        public void applyToEntity(LivingEntity entity, Identifier skillId) {
+            for (int i = 0; i < modifiers.size(); i++) {
+                Entry entry = modifiers.get(i);
+                AttributeInstance instance = entity.getAttribute(entry.attribute());
+                if (instance != null) {
+                    instance.addOrUpdateTransientModifier(new AttributeModifier(modifierId(skillId, i), entry.amount(), entry.operation()));
+                }
+            }
+        }
+
+        @Override
+        public void removeFromEntity(LivingEntity entity, Identifier skillId) {
+            for (int i = 0; i < modifiers.size(); i++) {
+                AttributeInstance instance = entity.getAttribute(modifiers.get(i).attribute());
+                if (instance != null) {
+                    instance.removeModifier(modifierId(skillId, i));
+                }
+            }
+        }
+
+        private static Identifier modifierId(Identifier skillId, int index) {
+            return Identifier.fromNamespaceAndPath(skillId.getNamespace(), "skill/" + skillId.getPath() + "/attribute/" + index);
+        }
+
+        /**
+         * One attribute modifier.
+         *
+         * @param attribute the attribute, e.g. {@code ascension:qi_regen_rate} or {@code minecraft:movement_speed}
+         * @param operation {@code add_value} (default), {@code add_multiplied_base} or {@code add_multiplied_total}, where 1.0
+         *                  doubles the value and -1.0 brings it to zero
+         * @param amount    the modifier's amount
+         */
+        public record Entry(Holder<Attribute> attribute, AttributeModifier.Operation operation, double amount) {
+            public static final Codec<Entry> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                    Attribute.CODEC.fieldOf("attribute").forGetter(Entry::attribute),
+                    AttributeModifier.Operation.CODEC.optionalFieldOf("operation", AttributeModifier.Operation.ADD_VALUE).forGetter(Entry::operation),
+                    Codec.DOUBLE.fieldOf("amount").forGetter(Entry::amount)
+            ).apply(instance, Entry::new));
         }
     }
 

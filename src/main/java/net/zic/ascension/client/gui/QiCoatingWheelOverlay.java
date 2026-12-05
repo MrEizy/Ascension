@@ -11,7 +11,7 @@ import net.zic.ascension.api.ascension.core.qi_coating.QiCoatingChannel;
 import net.zic.ascension.api.ascension.core.qi_coating.QiCoatingElement;
 import net.zic.ascension.client.keybind.ModKeybinds;
 import net.zic.ascension.common.gui.data.ClientAscensionData;
-import net.zic.ascension.common.gui.elements.skill_casting.QiCoatingWheelContainer;
+import net.zic.ascension.common.gui.elements.skill_casting.SubSkillHotBarContainer;
 import net.zic.ascension.impl.core.skill.castable.QiCoatingSelectionService;
 import net.zic.ascension.network.SelectQiCoatingElementPacket;
 
@@ -24,7 +24,7 @@ import java.util.Optional;
  * a switch (old coating shrinking away, new one growing in) from firing for every element the mouse passes over.
  */
 public final class QiCoatingWheelOverlay {
-    private static QiCoatingWheelContainer container;
+    private static SubSkillHotBarContainer container;
     private static boolean open;
     private static QiCoatingChannel channel;
     private static List<Identifier> elements = List.of();
@@ -122,7 +122,7 @@ public final class QiCoatingWheelOverlay {
 
     private static void ensureContainer() {
         if (container == null) {
-            container = new QiCoatingWheelContainer();
+            container = new SubSkillHotBarContainer();
         }
     }
 

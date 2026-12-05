@@ -48,7 +48,7 @@ public final class BodyCultivationSkillService {
         Identifier skillId = entry.skillId();
 
         PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, bodySkill.path());
-        if (path == null || !path.canProgress() || !net.zic.ascension.impl.core.technique.TechniqueCultivationLimits.canCultivate(
+        if (path == null || !CultivationUtil.receiver(player, source, bodySkill.path(), path).canProgress() || !net.zic.ascension.impl.core.technique.TechniqueCultivationLimits.canCultivate(
                 source, skillId, bodySkill.path(), path)) {
             return;
         }
@@ -122,7 +122,7 @@ public final class BodyCultivationSkillService {
             return;
         }
         PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, skill.path());
-        if (path == null || !path.canProgress() || !net.zic.ascension.impl.core.technique.TechniqueCultivationLimits.canCultivate(
+        if (path == null || !CultivationUtil.receiver(player, source, skill.path(), path).canProgress() || !net.zic.ascension.impl.core.technique.TechniqueCultivationLimits.canCultivate(
                 source, skillId, skill.path(), path)) {
             return;
         }

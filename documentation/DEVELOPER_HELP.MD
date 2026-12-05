@@ -232,6 +232,69 @@ PathInstance<SimplePathData> simple = instance.as(SimplePath.class);
 ```
 Paths are ownership counted (`addPath(source, pathId, owner)`), saved paths are cached until an owner adds them again and are simulated once the source finishes loading. After changing a path's data call `markPathDirty`.
 
+#### Foundations
+A foundation is its own path of type `ascension:dao_foundation_path` (`DaoFoundationPath`, `impl/core/path/dao_foundation/`), naming its parent with `parent`. The shipped ones are `paths/dao_foundation/{body,essence,soul}.json`, generated from the parents' realm costs.
+```json
+{
+  "type": "ascension:dao_foundation_path",
+  "name": { "translate": "ascension.path.dao_foundation.essence.name" },
+  "description": { "translate": "ascension.path.dao_foundation.essence.desc" },
+  "parent": "ascension:foundation/essence",
+  "migration_tier": 2,
+  "realms": [
+    { "name": { "translate": "ascension.path.foundation.essence.realm.0.name" }, "minor_realms": [
+      { "name": { "translate": "ascension.dao_foundation.tier.weak" }, "progress": 37796, "stat_scale": -0.5 },
+      { "name": { "translate": "ascension.dao_foundation.tier.flawed" }, "progress": 75593, "stat_scale": -0.1 },
+      { "name": { "translate": "ascension.dao_foundation.tier.normal" }, "progress": 113389, "stat_scale": 0.05 },
+      { "name": { "translate": "ascension.dao_foundation.tier.strong" }, "progress": 151186, "stat_scale": 0.25 },
+      { "name": { "translate": "ascension.dao_foundation.tier.peerless" }, "progress": 0, "stat_scale": 0.5,
+        "requires": { "parent_minor_realm_below": 1, "max_impurities": 0 } }
+    ] }
+  ]
+}
+```
+| Field | Meaning |
+|---|---|
+| `parent` | The parent path |
+| `migration_tier` | Optional, default `2`. The tier players who held the parent before foundations existed get for every major realm they hold (Normal) |
+| `realms` | One tier ladder per parent major realm, in order. With fewer entries than the parent has major realms, the last one is reused |
+| `stat_scale` | Optional on any minor realm, default `0`. While the tier is held, the parent's foundation-scaled stats for that major realm are multiplied by `1 + stat_scale` |
+| `authority` | Optional on any minor realm, default `0`. Authority stages (minor realms) the parent's channel gains while this tier is held in the parent's current major realm. Negative for a weak foundation. See Authority bonuses below |
+| `requires` | Optional. Checked when breaking through into the tier: `parent_minor_realm_below` (the parent's minor realm must be lower, `1` = still at low) and `max_impurities` (medicinal impurities at most this). Until both pass, progress stays full and the player is told why |
+
+How it behaves:
+- **One major realm per parent major realm**, its minor realm is the tier. Only the parent's current major realm can be built. A new parent major realm starts at the first tier (Weak). Past tiers are kept for good.
+- **Building.** While cultivation is suppressed (the Foundation mode of a manual, see `ASCENSION_SKILLS.md`), `CultivationUtil.cultivate` sends the progress to the foundation (`CultivationUtil.receiver`). A full or blocked foundation loses the qi rather than sending it to the parent. Progress sources check `receiver(...).canProgress()`. Tiers break through on their own once their requirements pass. The top tier never progresses.
+- **Stats.** The parent opts in with `ascension:give_scaled_realm_stats_using_dao_foundation`, the same body as `give_scaled_realm_stats`. It splits the total into each major realm's share and scales each share by that realm's tier. Without a foundation it gives exactly the plain total. A tier change re-runs only these actions (`ProgressActionHolder.runMatching`).
+- **Players only.** `DaoFoundationService` grants the foundation when the parent is added to an origin attached to a `ServerPlayer`, or when a saved foundation waits in the cache while loading. Mobs never get one. Players who held the parent before foundations existed get it once on login, at `migration_tier`, with suppression switched off.
+- **Paths menu.** Dao Foundation paths are left out of the path list. The selected path shows its Dao Foundation as the vertical bar right of the information panel (`DaoFoundationBar`): it fills bottom-up from Weak to Peerless in the colour of the tier held (sprites at u 175 + 11 per tier, v 184, 9x84 in `path_menu.png`), and its tooltip names the tier and the progress to the next.
+
+#### Authority bonuses
+
+Combat authority (`CultivationAuthority`, used by `AuthorityCombat` and `/authority`) starts from the realm curve in `config/realm_effectiveness/default.json` for each base path (body, essence, soul). Bonus **stages** then move it up or down. One stage is worth exactly one minor realm of the current major realm, so a bonus is as strong at Qi Formation as at Immortal Ascension.
+
+Stages per channel come from:
+
+| Source | How it is given | How it adds up |
+|---|---|---|
+| Dao Foundation tier | `authority` on the tier (above), for the parent's current major realm only | As is |
+| Techniques, physiques, skills | Path bonus category `ascension:authority` on the base path (`give_path_bonuses`, a physique's `path_bonus`) | Summed |
+| Bloodlines | Path bonus category `ascension:bloodline_authority` (`give_path_bonuses_using_purity`, so it is already scaled by purity) | The strongest counts fully, each next one half as much (100/50/25/12.5%). Negative entries count fully |
+
+The total then passes the soft cap from the curve JSON: it counts fully up to `authority_soft_cap` (default `3.0`) and eases toward `authority_ceiling` (default `3.75`) without reaching it. The ceiling is the knob for how often a lower realm can win. Negative totals are not capped. `/authority <entity>` prints each channel's stages after the cap.
+
+Values by rank. Every findable Profound-and-up bloodline, physique and technique carries them, on the base path(s) it names (a bloodline or physique with only elemental paths uses essence). Ordinary is 0, so Ordinary items carry nothing. A bloodline's entry is written **per purity point** (`give_path_bonuses_using_purity` multiplies by the raw purity, 1 to 100), so a Heaven bloodline's 0.25 is written `0.0025`:
+
+| | Ordinary | Profound | Heaven | Saint | God | Heaven's Path |
+|---|---|---|---|---|---|---|
+| Technique | 0 | 0.15 | 0.35 | 0.6 | 0.85 | 1.1 |
+| Physique | 0 | 0.1 | 0.25 | 0.4 | 0.6 | 0.8 |
+| Bloodline (at full purity) | 0 | 0.1 | 0.25 | 0.45 | 0.65 | 0.85 |
+
+Dao Foundation tiers: Weak -0.35, Flawed -0.20, Normal +0.05, Strong +0.60, Peerless +1.0.
+- **Reloads keep tiers.** A foundation applies nothing itself, so its `simulateProgression`/`removeFromSource` do nothing and `changeRealm` only moves the tier inside the current major realm (`/cultivation` on the foundation path sets a tier for testing). Only a genuine drop of the parent's major realm (`PathInstance.handleRealmChange` posts `PathMajorRealmLostEvent`) discards the lost realms' foundations, so climbing back up rebuilds them from Weak.
+- Foundation paths have no `actions`.
+
 #### Path interactions and affinity
 Interactions are stored in the `ConfigurationDataMaps.PATH_INTERACTIONS` data map on the path registry, keyed by the target path. Read them through `PathInteractionHelper`:
 - `getInteractions(access, target)` and the typed `getInteractions(access, target, type)` / `getRelated` / `getGenerative` / `getDestructive`

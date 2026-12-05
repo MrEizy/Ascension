@@ -36,6 +36,26 @@
     }
   },
   "path_bonus": {
+    "ascension:authority": {
+      "ascension:foundation/essence": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_sword_body_flawed_physique_authority_essence",
+            "value": 0.1
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:foundation/body": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_sword_body_flawed_physique_authority_body",
+            "value": 0.1
+          }
+        ],
+        "multiplier": []
+      }
+    },
     "ascension:affinity": {
       "ascension:foundation/body": {
         "flat": [

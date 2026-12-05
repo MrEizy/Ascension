@@ -8,6 +8,10 @@
     "ascension:passive/qi_coatings_leftovers/water_serpent_qi_layer",
     "ascension:passive/qi_coating/qi_coating",
     "ascension:passive/qi_coating/external_qi_coating",
-    "ascension:passive/qi_step/qi_step"
+    "ascension:passive/qi_step/qi_step",
+    "ascension:mode/breakthrough",
+    "ascension:mode/dao_foundation",
+    "ascension:mode/meditation",
+    "ascension:mode/meditation_state"
   ]
 }

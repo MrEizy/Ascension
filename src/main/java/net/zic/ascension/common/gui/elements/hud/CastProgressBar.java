@@ -10,12 +10,14 @@ import net.zic.ascension.api.ascension.core.CoreRegistries;
 import net.zic.ascension.api.ascension.core.skill.Skill;
 import net.zic.ascension.api.ascension.core.skill.castable.ActiveCastVisualState;
 import net.zic.ascension.common.gui.data.ClientAscensionData;
+import net.zic.ascension.impl.core.skill.castable.ActiveSkill;
 import net.zic.ascension.impl.core.skill.castable.GoldenCoreFormingSkill;
+import net.zic.ascension.impl.core.skill.mode.ManualModeService;
 
 import java.util.Optional;
 
 /**
- * shows the cast progress of a golden core forming skill, in the same spot and style as the {@link CultivationProgressBar}.
+ * shows the cast progress of a golden core forming skill or of the Breakthrough mode of a cultivation manual, in the same spot and style as the {@link CultivationProgressBar}.
  * the two never show at once, the cultivation bar only shows for cultivation skills
  */
 public class CastProgressBar extends RenderableElement {
@@ -72,7 +74,13 @@ public class CastProgressBar extends RenderableElement {
                     }
 
                     Skill<?> skill = CoreRegistries.safeAccess(CoreRegistries.SKILL_REGISTRY, castingSkillId, player.registryAccess());
-                    if (!(skill instanceof GoldenCoreFormingSkill formingSkill)) {
+                    Identifier path;
+                    if (skill instanceof GoldenCoreFormingSkill formingSkill) {
+                        path = formingSkill.path();
+                    } else if (skill instanceof ActiveSkill active && active.isBreakthroughChannel()) {
+                        //the Breakthrough hold fills the bar in the colour of the manual it was cast from
+                        path = ManualModeService.selectedManualPath(player).orElse(null);
+                    } else {
                         return Optional.empty();
                     }
 
@@ -81,7 +89,7 @@ public class CastProgressBar extends RenderableElement {
                         return Optional.empty();
                     }
 
-                    return Optional.of(new CastState(visualState.progress(), CultivationProgressBar.resolveContent(formingSkill.path())));
+                    return Optional.of(new CastState(visualState.progress(), CultivationProgressBar.resolveContent(path)));
                 })
         );
     }

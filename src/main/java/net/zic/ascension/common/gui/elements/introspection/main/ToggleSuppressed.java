@@ -13,6 +13,10 @@ import net.zic.ascension.common.gui.elements.general.AscensionTooltip;
 import net.zic.ascension.common.gui.elements.general.BetterButton;
 import net.zic.ascension.network.ToggleCultivationSuppressedPacket;
 
+/**
+ * The foundation indicator on the introspection screen: ticked while cultivation is suppressed (Foundation mode on). Read-only,
+ * the Foundation mode of a cultivation manual switches it.
+ */
 public class ToggleSuppressed extends BetterButton {
     private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(
             AscensionCraft.MOD_ID,
@@ -44,17 +48,8 @@ public class ToggleSuppressed extends BetterButton {
 
     @Override
     public void onClick() {
+        //read-only for now: the Foundation mode of a cultivation manual switches suppression (ToggleCultivationSuppressedPacket is unused)
         super.onClick();
-
-        boolean nextState = !isToggled();
-
-        ClientPacketDistributor.sendToServer(
-                new ToggleCultivationSuppressedPacket(nextState)
-        );
-
-        ClientAscensionData.getEntityData().ifPresent(data ->
-                data.setCultivationSuppressed(nextState)
-        );
     }
 
     @Override
@@ -74,8 +69,8 @@ public class ToggleSuppressed extends BetterButton {
             graphics.fill(0, 0, getWidth(), getHeight(), 0x64999999);
             tooltip.setText(Component.translatable(
                     isToggled()
-                            ? "gui.ascension.introspection.cultivation_suppression.disable"
-                            : "gui.ascension.introspection.cultivation_suppression.enable"
+                            ? "gui.ascension.introspection.cultivation_suppression.on"
+                            : "gui.ascension.introspection.cultivation_suppression.off"
             ));
             getUiFrame().setTooltip(tooltip);
         }

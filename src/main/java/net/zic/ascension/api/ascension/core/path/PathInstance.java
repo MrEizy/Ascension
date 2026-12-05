@@ -8,10 +8,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.common.NeoForge;
 import net.zic.ascension.api.ascension.core.CoreRegistries;
 import net.zic.ascension.api.ascension.core.path.realm.Realm;
 import net.zic.ascension.api.ascension.core.path.realm.TribulationMode;
 import net.zic.ascension.api.ascension.core.tribulation.TribulationInstance;
+import net.zic.ascension.api.ascension.event.path.PathMajorRealmLostEvent;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.zenithlib.nbt.NbtHelpers;
 import net.zic.zenithlib.network.ByteBufHelpers;
@@ -125,8 +127,18 @@ public final class PathInstance<D extends PathData> {
         path.progress(source, this, amount, entitySource);
     }
 
+    //breaks through a full bar on purpose, see Path#breakthrough
+    public boolean breakthrough(OriginSource source, LivingEntity entity) {
+        return path.breakthrough(source, this, entity);
+    }
+
     public void handleRealmChange(Realm newRealm, OriginSource source) {
+        int previousMajorRealm = getCurrentMajorRealm();
         path.changeRealm(source, this, newRealm);
+        //only a genuine change comes through here, simulations call changeRealm directly
+        if (getCurrentMajorRealm() < previousMajorRealm) {
+            NeoForge.EVENT_BUS.post(new PathMajorRealmLostEvent(pathId, this, source, previousMajorRealm));
+        }
     }
 
     //caches the current state then simulates applying it

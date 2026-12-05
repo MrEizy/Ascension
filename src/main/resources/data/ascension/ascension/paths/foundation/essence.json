@@ -139,7 +139,7 @@
       "condition": "ascension:realm_change/all_realms",
       "actions": [
         {
-          "type": "ascension:give_scaled_realm_stats",
+          "type": "ascension:give_scaled_realm_stats_using_dao_foundation",
           "scaling": "ascension:foundation",
           "stats": {
             "ascension:spirit": 11.0,

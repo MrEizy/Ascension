@@ -30,6 +30,17 @@
     }
   },
   "path_bonus": {
+    "ascension:authority": {
+      "ascension:foundation/soul": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_ice_soul_body_flawed_physique_authority_soul",
+            "value": 0.1
+          }
+        ],
+        "multiplier": []
+      }
+    },
     "ascension:affinity": {
       "ascension:foundation/soul": {
         "flat": [

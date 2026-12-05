@@ -29,6 +29,8 @@ import java.util.Set;
 
 // extracted it from PassiveSkill so that I can use it in other places :)
 public class ToggleablePassiveSkill extends PassiveSkill implements ToggleableSkill<PassiveSkill.Data> {
+    private final int duration;
+
     protected ToggleablePassiveSkill(
             Component name,
             Component description,
@@ -44,7 +46,34 @@ public class ToggleablePassiveSkill extends PassiveSkill implements ToggleableSk
             List<SkillAction> enableActions,
             List<SkillAction> disableActions
     ) {
+        this(name, description, progressionSettings, modifiers, triggers, definitions, enabledByDefault, upkeep, stateGroup, grantedSkills, enableConditions, enableActions, disableActions, 0);
+    }
+
+    /**
+     * @param duration ticks the passive stays on before it switches itself off (a timed mode), 0 for no limit
+     */
+    protected ToggleablePassiveSkill(
+            Component name,
+            Component description,
+            ProgressionSettings progressionSettings,
+            List<PassiveModifier> modifiers,
+            List<PassiveTrigger> triggers,
+            SkillDefinitions definitions,
+            boolean enabledByDefault,
+            Optional<Upkeep> upkeep,
+            Optional<Identifier> stateGroup,
+            List<Identifier> grantedSkills,
+            List<SkillCondition> enableConditions,
+            List<SkillAction> enableActions,
+            List<SkillAction> disableActions,
+            int duration
+    ) {
         super(name, description, progressionSettings, modifiers, triggers, definitions, enabledByDefault, upkeep, stateGroup, grantedSkills, enableConditions, enableActions, disableActions);
+        this.duration = Math.max(0, duration);
+    }
+
+    public int duration() {
+        return duration;
     }
 
     @Override
@@ -68,6 +97,7 @@ public class ToggleablePassiveSkill extends PassiveSkill implements ToggleableSk
 
     @Override
     public void onEnabled(OriginSource source, SkillInstance<Data> instance) {
+        instance.getData().resetEnabledTicks();
         activateState(source, instance.getSkillId());
     }
 
@@ -78,6 +108,10 @@ public class ToggleablePassiveSkill extends PassiveSkill implements ToggleableSk
 
     @Override
     public boolean tickEnabled(LivingEntity entity, OriginSource source, SkillInstance<Data> instance) {
+        //a timed passive (an Empower-style mode) switches itself off once its duration has run out
+        if (duration > 0 && instance.getData().addEnabledTick() > duration) {
+            return false;
+        }
         if (getUpkeep().isEmpty() || entity.level().getGameTime() % getUpkeep().get().interval() != 0L) {
             return true;
         }

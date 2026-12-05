@@ -14,6 +14,7 @@ import net.zic.ascension.api.ascension.core.targeting.TargetingDefinition;
 import net.zic.ascension.api.ascension.datapack.skill.SkillType;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.impl.core.skill.castable.ActiveSkill;
+import net.zic.ascension.api.ascension.core.skill.mode.ManualDefinition;
 import net.zic.ascension.impl.core.targeting.TargetingDefinitions;
 
 import java.util.List;
@@ -35,7 +36,8 @@ public final class ActiveSkillType extends SkillType {
                 SkillMasteryRank.CODEC.optionalFieldOf("mastery_cap", SkillMasteryRank.TRANSCENDENCE).forGetter(ActiveSkill::defaultMasteryCap),
                 Codec.DOUBLE.optionalFieldOf("mastery_xp_per_use", 1.0D).forGetter(ActiveSkill::masteryExperiencePerUse),
                 Codec.unboundedMap(SkillMasteryRank.CODEC, Codec.DOUBLE).optionalFieldOf("mastery_xp", Map.of())
-                        .forGetter(ActiveSkill::masteryRequirements)
+                        .forGetter(ActiveSkill::masteryRequirements),
+                ManualDefinition.MAP_CODEC.forGetter(ActiveSkill::manual)
         ).apply(instance, ActiveSkill::new));
     }
 }

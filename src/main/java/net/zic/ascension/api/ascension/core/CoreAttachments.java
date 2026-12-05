@@ -8,6 +8,7 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.path.bonus.EntityPathBonusHolder;
 import net.zic.ascension.api.ascension.core.qi_coating.QiCoatingSelection;
+import net.zic.ascension.api.ascension.core.skill.mode.ManualModeSelection;
 import net.zic.ascension.api.ascension.core.resource.DatapackResourceData;
 
 import java.util.function.Supplier;
@@ -27,6 +28,15 @@ public class CoreAttachments {
                             (holder)-> new EntityPathBonusHolder((LivingEntity) holder)
                     )
                     .sync(new EntityPathBonusHolder.SyncHandler())
+                    .build()
+    );
+
+    //the mode picked on each cultivation manual's mode wheel
+    public static final Supplier<AttachmentType<ManualModeSelection>> MANUAL_MODE_SELECTION = ATTACHMENT_TYPES.register(
+            "manual_mode_selection", () -> AttachmentType.builder(holder -> new ManualModeSelection())
+                    .serialize(ManualModeSelection.CODEC.fieldOf("selected"))
+                    .sync(new ManualModeSelection.SyncHandler())
+                    .copyOnDeath()
                     .build()
     );
 

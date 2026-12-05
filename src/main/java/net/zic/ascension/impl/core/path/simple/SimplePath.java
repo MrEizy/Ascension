@@ -5,6 +5,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.NeoForge;
@@ -143,6 +144,8 @@ public class SimplePath implements Path<SimplePathData> {
         data.progress = Math.min(data.progress + amount, getMaxProgress(data));
 
         if (!canBreakthrough(data)) return;
+        //players wait at a full bar until they hold the Breakthrough mode, so nobody breaks through by accident or AFK
+        if (!breaksThroughAutomatically(entitySource)) return;
 
         BreakthroughBehaviour behaviour = currentRealm(data).definition().getBreakthroughBehaviour(currentMinorRealm(data));
 
@@ -344,6 +347,32 @@ public class SimplePath implements Path<SimplePathData> {
         if(data.realms.get(realm).setLimitBroken(false,limitBreakSource)) return;
 
         changeRealm(source,instance,Realm.of(data.getCurrentMajorRealm(),0));
+    }
+
+    //the held major realms, for subclasses that manage them themselves (DaoFoundationPath keeps one per parent major realm)
+    protected static List<MajorRealm> heldRealms(SimplePathData data) {
+        return data.realms;
+    }
+
+    protected static void setProgress(SimplePathData data, double progress) {
+        data.progress = progress;
+    }
+
+    /**
+     * Whether a full bar breaks through on its own. Players break through only through {@link #breakthrough}, mobs keep
+     * breaking through as soon as the bar fills.
+     */
+    protected boolean breaksThroughAutomatically(@Nullable LivingEntity entitySource) {
+        return !(entitySource instanceof Player);
+    }
+
+    @Override
+    public boolean breakthrough(OriginSource source, PathInstance<SimplePathData> instance, LivingEntity entity) {
+        SimplePathData data = instance.getData();
+        if (!canBreakthrough(data)) return false;
+        Realm before = data.getCurrentRealm();
+        tryBreakthrough(source, instance, entity);
+        return !data.getCurrentRealm().equals(before) || getActiveTribulationId(data) != null;
     }
 
     private void tryBreakthrough(OriginSource source, PathInstance<SimplePathData> instance, LivingEntity entitySource){

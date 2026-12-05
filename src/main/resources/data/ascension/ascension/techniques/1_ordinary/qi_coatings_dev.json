@@ -27,6 +27,41 @@
         "ascension:castable/qi_coatings_leftovers/water_serpent_qi_layer",
         "ascension:passive/qi_coatings_leftovers/water_serpent_qi_layer"
       ]
+    },
+    {
+      "type": "ascension:give_path_bonuses",
+      "conflict_action": "replace",
+      "bonuses": {
+        "ascension:authority": {
+          "ascension:foundation/body": {
+            "flat": [
+              {
+                "id": "ascension:qi_coatings_dev_authority_body",
+                "value": 1.1
+              }
+            ],
+            "multiplier": []
+          },
+          "ascension:foundation/essence": {
+            "flat": [
+              {
+                "id": "ascension:qi_coatings_dev_authority_essence",
+                "value": 1.1
+              }
+            ],
+            "multiplier": []
+          },
+          "ascension:foundation/soul": {
+            "flat": [
+              {
+                "id": "ascension:qi_coatings_dev_authority_soul",
+                "value": 1.1
+              }
+            ],
+            "multiplier": []
+          }
+        }
+      }
     }
   ],
   "item_tooltip": {

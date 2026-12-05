@@ -27,7 +27,9 @@ public final class SkillWheelOverlay {
                 && !minecraft.player.isSpectator()
                 && !minecraft.options.hideGui
                 && ModKeybinds.OPEN_SKILL_WHEEL.isDown()
-                && !QiCoatingWheelOverlay.wantsOpen();
+                && !QiCoatingWheelOverlay.wantsOpen()
+                //the two Shift wheels never overlap: Qi Coating skills are not manuals
+                && !ManualModeWheelOverlay.wantsOpen();
 
         if (shouldOpen && !open) {
             open();

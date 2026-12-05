@@ -99,8 +99,11 @@ public final class MedicinalEffectApplicator {
                     if (!(consumer instanceof Player player)) return;
                     OriginSource source = AscensionOriginSourceHelper.getEntitySource(player);
                     if (source == null) return;
-                    PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, pathId);
-                    if (path == null || !path.canProgress()) return;
+                    PathInstance<?> cultivated = AscensionOriginSourceHelper.getPathInstance(source, pathId);
+                    if (cultivated == null) return;
+                    //the bar the pill fills: the foundation's while the Foundation mode is on, so the fraction is of that bar
+                    PathInstance<?> path = CultivationUtil.receiver(player, source, pathId, cultivated);
+                    if (!path.canProgress()) return;
                     int tier = Mth.clamp(profile.composition().substance().rankTier(), 0, 5);
                     double fraction = MedicinalCultivationGain.fractionFromPower(tier, power);
                     if (refined) fraction *= MedicinalCultivationGain.realmEffectiveness(
@@ -110,7 +113,7 @@ public final class MedicinalEffectApplicator {
                     double progress = Math.min(remaining, maximum * fraction);
                     if (progress <= 0.0D || !Double.isFinite(progress)) return;
                     double impurityEfficiency = MedicinalImpurities.efficiency(player);
-                    CultivationUtil.cultivate(player, source, pathId, path, null,
+                    CultivationUtil.cultivate(player, source, pathId, cultivated, null,
                             progress / impurityEfficiency);
                     if (player instanceof ServerPlayer serverPlayer) {
                         double currentMaximum = path.getMaxProgress();

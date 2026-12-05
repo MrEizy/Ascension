@@ -50,6 +50,7 @@ import net.zic.ascension.api.ascension.datapack.CodecType;
 import net.zic.ascension.api.ascension.value.HexColorCodec;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.chunks.atmospheric_qi.ChunkHelper;
+import net.zic.ascension.impl.core.skill.mode.ManualModeService;
 import net.zic.ascension.impl.core.skill.passive.PassiveSkillService;
 import net.zic.ascension.impl.core.control.StaggerService;
 import net.zic.ascension.impl.core.damage.AscensionDamageService;
@@ -517,9 +518,11 @@ public final class SkillActions {
             if (!Double.isFinite(resolvedRate) || resolvedRate <= 0.0D) {
                 return;
             }
+            //the path that will actually fill: the foundation while the Foundation mode is on
+            PathInstance<?> receiver = CultivationUtil.receiver(context.caster(), context.originSource(), path, pathInstance);
             if (consumeAtmosphericQi) {
-                if (!pathInstance.canProgress()) {
-                    if (pathInstance.canBreakthrough()) {
+                if (!receiver.canProgress()) {
+                    if (receiver == pathInstance && pathInstance.canBreakthrough()) {
                         CultivationUtil.cultivate(context.caster(), context.originSource(), path,
                                 pathInstance, secondaryPath.orElse(path), 0.0D);
                     }
@@ -1503,6 +1506,77 @@ public final class SkillActions {
                 case ENABLE -> true;
                 case DISABLE -> false;
             });
+        }
+    }
+
+    /**
+     * Breaks the caster's path through a full bar on purpose: the end of the Breakthrough mode's 30 second hold. Players
+     * never break through from progress alone (SimplePath.breaksThroughAutomatically), so this is how they advance a minor
+     * or major realm. Without {@code path} it breaks through the path of the manual in the caster's selected hotbar slot,
+     * the manual the Breakthrough mode was cast from.
+     *
+     * @param path the path to break through, or the selected manual's path if absent
+     */
+    public record Breakthrough(Optional<Identifier> path) implements SkillAction {
+        public static final MapCodec<Breakthrough> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Identifier.CODEC.optionalFieldOf("path").forGetter(Breakthrough::path)
+        ).apply(instance, Breakthrough::new));
+
+        @Override
+        public CodecType<SkillAction> getType() {
+            return AscensionSkillActionTypes.BREAKTHROUGH.get();
+        }
+
+        @Override
+        public ActionSubject subject() {
+            return ActionSubject.CASTER;
+        }
+
+        @Override
+        public void apply(SkillActionContext context) {
+            Optional<Identifier> target = path.isPresent() ? path : ManualModeService.selectedManualPath(context.caster());
+            if (target.isEmpty() || context.originSource() == null) {
+                return;
+            }
+            PathInstance<?> pathInstance = AscensionOriginSourceHelper.getPathInstance(context.originSource(), target.get());
+            if (pathInstance != null && pathInstance.breakthrough(context.originSource(), context.caster())) {
+                AscensionOriginSourceHelper.markPathDirty(context.originSource(), target.get());
+            }
+        }
+    }
+
+    /**
+     * Switches the caster's cultivation suppression (the Foundation mode): while it is on, cultivation builds the
+     * foundation instead of the realm. The introspection indicator shows the state.
+     *
+     * @param mode toggle, enable or disable
+     */
+    public record SetCultivationSuppressed(ToggleMode mode) implements SkillAction {
+        public static final MapCodec<SetCultivationSuppressed> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                ToggleMode.CODEC.optionalFieldOf("mode", ToggleMode.TOGGLE).forGetter(SetCultivationSuppressed::mode)
+        ).apply(instance, SetCultivationSuppressed::new));
+
+        @Override
+        public CodecType<SkillAction> getType() {
+            return AscensionSkillActionTypes.SET_CULTIVATION_SUPPRESSED.get();
+        }
+
+        @Override
+        public ActionSubject subject() {
+            return ActionSubject.CASTER;
+        }
+
+        @Override
+        public void apply(SkillActionContext context) {
+            if (!(context.caster() instanceof ServerPlayer player)) {
+                return;
+            }
+            boolean suppressed = switch (mode) {
+                case TOGGLE -> !CultivationUtil.isCultivationSuppressed(player);
+                case ENABLE -> true;
+                case DISABLE -> false;
+            };
+            CultivationUtil.setCultivationSuppressed(player, suppressed);
         }
     }
 

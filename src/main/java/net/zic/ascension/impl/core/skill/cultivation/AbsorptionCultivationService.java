@@ -155,7 +155,7 @@ public final class AbsorptionCultivationService {
                 failure[0] = check.failure();
             }
         }
-        if (evolution || (items.cultivates() && canCultivate(source, entry.action()))) {
+        if (evolution || (items.cultivates() && canCultivate(player, source, entry.action()))) {
             return new ItemMatch(itemId, value.getAsDouble(), evolution);
         }
         return null;
@@ -232,7 +232,7 @@ public final class AbsorptionCultivationService {
         ServerLevel level = player.level();
         BlockPos center = player.blockPosition();
         int radius = environment.radius();
-        boolean canCultivate = canCultivate(source, entry.action());
+        boolean canCultivate = canCultivate(player, source, entry.action());
         Map<Identifier, Boolean> evolutionCache = new HashMap<>();
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockPos best = null;
@@ -282,14 +282,14 @@ public final class AbsorptionCultivationService {
         return cultivate(player, source, action, value);
     }
 
-    private static boolean canCultivate(OriginSource source, AbsorptionCultivationSkill action) {
+    private static boolean canCultivate(ServerPlayer player, OriginSource source, AbsorptionCultivationSkill action) {
         PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, action.path());
-        return path != null && path.canProgress();
+        return path != null && CultivationUtil.receiver(player, source, action.path(), path).canProgress();
     }
 
     private static boolean cultivate(ServerPlayer player, OriginSource source, AbsorptionCultivationSkill action, double amount) {
         PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, action.path());
-        if (path == null || !path.canProgress() || amount <= 0.0D) {
+        if (path == null || !CultivationUtil.receiver(player, source, action.path(), path).canProgress() || amount <= 0.0D) {
             return false;
         }
         CultivationUtil.cultivate(player, source, action.path(), path, action.path(), amount);

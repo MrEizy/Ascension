@@ -1,0 +1,16 @@
+{
+  "type": "ascension:active",
+  "name": { "translate": "ascension.skill.mode.dao_foundation.name" },
+  "description": { "translate": "ascension.skill.mode.dao_foundation.desc" },
+  "cast": {
+    "mode": "instant"
+  },
+  "cooldown": {
+    "base": 0.5
+  },
+  "require_targets": false,
+  "actions": [
+    { "type": "ascension:set_cultivation_suppressed" }
+  ],
+  "mastery_xp_per_use": 0.0
+}

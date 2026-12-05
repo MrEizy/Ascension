@@ -32,6 +32,9 @@ import net.zic.ascension.api.ascension.core.skill.castable.CastableSkill;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillAction;
 import net.zic.ascension.api.ascension.core.skill.castable.data.CastResult;
 import net.zic.ascension.api.ascension.core.skill.castable.data.CastStatus;
+import net.zic.ascension.api.ascension.core.skill.mode.ManualDefinition;
+import net.zic.ascension.api.ascension.core.skill.mode.ManualSkill;
+import net.zic.ascension.impl.core.skill.mode.ManualModeService;
 import org.jspecify.annotations.Nullable;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.skill.particle_field.ParticleFieldDefinition;
@@ -41,6 +44,7 @@ import net.zic.ascension.api.ascension.datapack.skill.SkillType;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.impl.datapack.skill.AscensionSkillTypes;
+import net.zic.ascension.impl.core.skill.passive.PassiveSkillService;
 import net.zic.ascension.impl.core.skill.passive.PassiveTriggerService;
 import net.zic.ascension.impl.core.targeting.TargetingDefinitions;
 import net.zic.zenithlib.common.ZenithAttachments;
@@ -51,7 +55,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, ActiveCastData, EquipSkillData.Empty>, ProgressingSkill<ActiveSkill.Data>, SkillDefinitions.Owner {
+public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, ActiveCastData, EquipSkillData.Empty>, ProgressingSkill<ActiveSkill.Data>, SkillDefinitions.Owner, ManualSkill {
     //charge skills build up while held and release when let go, channel skills execute every tick while held
     public static final Identifier CHARGING = AscensionCraft.prefix("charging");
     public static final Identifier CHANNELING = AscensionCraft.prefix("channeling");
@@ -74,6 +78,11 @@ public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, Active
     private final SkillMasteryRank defaultMasteryCap;
     private final double masteryExperiencePerUse;
     private final Map<SkillMasteryRank, Double> masteryRequirements;
+    private final ManualDefinition manual;
+    //a skill with a cultivate action is a cultivation manual, worked out once since the slot redirect and HUD ask often
+    private final Optional<Identifier> manualPath;
+    //the Breakthrough mode, shown on the cast progress bar while held
+    private final boolean breakthroughChannel;
 
     public ActiveSkill(
             Component name,
@@ -87,7 +96,8 @@ public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, Active
             ScaledValue cooldown,
             SkillMasteryRank defaultMasteryCap,
             double masteryExperiencePerUse,
-            Map<SkillMasteryRank, Double> masteryRequirements
+            Map<SkillMasteryRank, Double> masteryRequirements,
+            ManualDefinition manual
     ) {
         this.name = name;
         this.description = description;
@@ -114,6 +124,9 @@ public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, Active
             });
         }
         this.masteryRequirements = Map.copyOf(requirements);
+        this.manual = manual == null ? ManualDefinition.EMPTY : manual;
+        this.manualPath = cultivationPath(this.actions);
+        this.breakthroughChannel = this.cast.mode() == ActiveCastDefinition.Mode.CHANNEL && containsBreakthrough(this.actions);
     }
 
     public ActiveCastDefinition cast() {
@@ -161,8 +174,38 @@ public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, Active
         return cast.particleField(stage);
     }
 
+    @Override
+    public ManualDefinition manual() {
+        return manual;
+    }
+
+    @Override
+    public Optional<Identifier> manualPath() {
+        return manualPath;
+    }
+
     public Optional<Identifier> cultivationPath() {
-        return cultivationPath(actions);
+        return manualPath;
+    }
+
+    public boolean isBreakthroughChannel() {
+        return breakthroughChannel;
+    }
+
+    private static boolean containsBreakthrough(List<SkillAction> actions) {
+        for (SkillAction action : actions) {
+            if (action instanceof SkillActions.Breakthrough) {
+                return true;
+            }
+            if (action instanceof SkillActions.Conditional conditional
+                    && (containsBreakthrough(conditional.ifTrue()) || containsBreakthrough(conditional.ifFalse()))) {
+                return true;
+            }
+            if (action instanceof SkillActions.MasteryGate gate && containsBreakthrough(gate.actions())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static Optional<Identifier> cultivationPath(List<SkillAction> actions) {
@@ -297,6 +340,9 @@ public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, Active
 
         instance.getCastData().setStageIndex(cast.stage(cast.progress(0)));
         instance.setPhase(cast.mode() == ActiveCastDefinition.Mode.CHARGE ? CHARGING : CHANNELING);
+        if (cast.passive().isPresent() && caster.level() instanceof ServerLevel) {
+            PassiveSkillService.setEnabled(caster, cast.passive().get(), true);
+        }
     }
 
     @Override
@@ -369,6 +415,10 @@ public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, Active
         LivingEntity caster = instance.getCaster();
         if (!(caster.level() instanceof ServerLevel level) || cast.mode() == ActiveCastDefinition.Mode.INSTANT) {
             return;
+        }
+        //however the cast ended (released, hit, logout, death), so the passive never outlives it
+        if (cast.passive().isPresent()) {
+            PassiveSkillService.setEnabled(caster, cast.passive().get(), false);
         }
 
         Identifier skillId = instance.getSkillId();
@@ -666,18 +716,25 @@ public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, Active
 
     @Override
     public void onAdded(OriginSource source, SkillInstance<Data> instance) {
+        if (isManual()) ManualModeService.onManualAdded(source, instance.getSkillId(), this);
+        //owned by this skill, so it goes when the skill goes
+        if (cast.passive().isPresent()) AscensionOriginSourceHelper.addSkill(source, cast.passive().get(), instance.getSkillId());
     }
 
     @Override
     public void onRemoved(OriginSource source, SkillInstance<Data> instance) {
+        if (isManual()) ManualModeService.onManualRemoved(source, instance.getSkillId(), this);
+        if (cast.passive().isPresent()) AscensionOriginSourceHelper.removeSkill(source, cast.passive().get(), instance.getSkillId());
     }
 
     @Override
     public void applyToEntity(LivingEntity entity, SkillInstance<Data> instance) {
+        if (isManual()) manual.applyEffectToEntity(entity, instance.getSkillId());
     }
 
     @Override
     public void removeFromEntity(LivingEntity entity, SkillInstance<Data> instance) {
+        if (isManual()) manual.removeEffectFromEntity(entity, instance.getSkillId());
     }
 
     @Override

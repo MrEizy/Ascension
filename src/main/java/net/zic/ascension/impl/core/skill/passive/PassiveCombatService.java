@@ -139,13 +139,9 @@ public final class PassiveCombatService {
             double cost = damage * share * costPerDamage;
             ResourceTransactionService.Result paid = ResourceTransactionService.drain(target, shield.resource(), AscensionResourceSources.DAMAGE, cost);
             double spent = paid == null ? 0.0D : paid.appliedAmount();
-            double debugBefore = damage;
             if (Double.isFinite(spent) && spent > 0.0D) {
                 damage -= Math.min(damage * share, spent / costPerDamage);
             }
-            // TEMP DEBUG (qi shield test): remove once confirmed.
-            net.zic.ascension.AscensionCraft.LOGGER.info("[QiShieldDebug] {} from {}: damage {} -> {}, qi wanted {}, qi spent {}",
-                    target.getScoreboardName(), entry.skillId(), debugBefore, damage, cost, spent);
         }
         return damage;
     }

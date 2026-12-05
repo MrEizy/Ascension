@@ -58,5 +58,6 @@ public final class AscensionHudOverlay {
         if (!HudVisibility.isHudVisible()) return;
         SkillWheelOverlay.render(graphics, deltaTracker.getGameTimeDeltaPartialTick(false));
         QiCoatingWheelOverlay.render(graphics, deltaTracker.getGameTimeDeltaPartialTick(false));
+        ManualModeWheelOverlay.render(graphics, deltaTracker.getGameTimeDeltaPartialTick(false));
     }
 }

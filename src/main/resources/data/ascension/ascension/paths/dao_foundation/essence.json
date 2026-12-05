@@ -1,0 +1,565 @@
+{
+  "type": "ascension:dao_foundation_path",
+  "name": {
+    "translate": "ascension.path.dao_foundation.essence.name"
+  },
+  "description": {
+    "translate": "ascension.path.dao_foundation.essence.desc"
+  },
+  "parent": "ascension:foundation/essence",
+  "migration_tier": 2,
+  "realms": [
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.0.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 37796,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 75593,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 113389,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 151186,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.1.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 141607,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 283214,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 424822,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 566429,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.2.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 431442,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 862884,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 1294327,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 1725769,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.3.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 898255,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 1796510,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 2694765,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 3593020,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.4.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 1804066,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 3608131,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 5412197,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 7216263,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.5.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 4272549,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 8545099,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 12817648,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 17090197,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.6.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 11020323,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 22040646,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 33060968,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 44081291,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.7.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 29132575,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 58265149,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 87397724,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 116530299,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.8.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 77858733,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 155717465,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 233576198,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 311434931,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.9.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 208268536,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 416537072,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 624805609,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 833074145,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.10.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 556028004,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 1112056008,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 1668084011,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 2224112015,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": {
+        "translate": "ascension.path.foundation.essence.realm.11.name"
+      },
+      "minor_realms": [
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.weak"
+          },
+          "progress": 1462939668,
+          "stat_scale": -0.5
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.flawed"
+          },
+          "progress": 2925879336,
+          "stat_scale": -0.1
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.normal"
+          },
+          "progress": 4388819004,
+          "stat_scale": 0.05
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.strong"
+          },
+          "progress": 5851758672,
+          "stat_scale": 0.25
+        },
+        {
+          "name": {
+            "translate": "ascension.dao_foundation.tier.peerless"
+          },
+          "progress": 0,
+          "stat_scale": 0.5,
+          "requires": {
+            "parent_minor_realm_below": 1,
+            "max_impurities": 0
+          }
+        }
+      ]
+    }
+  ]
+}

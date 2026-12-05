@@ -6,6 +6,8 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.zic.ascension.AscensionCraft;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,19 +16,39 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.zic.ascension.api.ascension.core.resource.ResourceTransactionRequest;
 import net.zic.ascension.api.ascension.core.skill.SkillData;
 import net.zic.ascension.api.ascension.core.skill.SkillInstance;
+import net.zic.ascension.api.ascension.core.skill.castable.CastData;
+import net.zic.ascension.api.ascension.core.skill.castable.CastableSkill;
+import net.zic.ascension.api.ascension.core.skill.castable.CastingSkillInstance;
+import net.zic.ascension.api.ascension.core.skill.castable.EquipSkillData;
+import net.zic.ascension.api.ascension.core.skill.castable.data.CastResult;
+import net.zic.ascension.api.ascension.core.skill.castable.data.CastStatus;
+import net.zic.ascension.api.ascension.core.skill.mode.ManualDefinition;
+import net.zic.ascension.api.ascension.core.skill.mode.ManualSkill;
 import net.zic.ascension.api.ascension.core.skill.toggleable.ToggleableSkill;
 import net.zic.ascension.api.ascension.datapack.skill.SkillType;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
+import net.zic.ascension.impl.core.skill.mode.ManualModeService;
+import net.zic.ascension.impl.core.skill.passive.PassiveSkillService;
 import net.zic.ascension.impl.datapack.skill.AscensionSkillTypes;
+import net.zic.zenithlib.common.ZenithAttachments;
 
 import java.util.List;
 import java.util.Optional;
 
-public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivationSkill.Data> {
+/**
+ * A body cultivation manual: turns stimuli (damage taken, attacking, moving) into tempering and tempering into path progress
+ * while enabled (BodyCultivationSkillService runs it). It is also a cultivation manual, so it sits in a hotbar slot with an
+ * always-on {@code effect} and a mode wheel; pressing it with the Tempering mode picked (its body mode set) toggles tempering on and off.
+ */
+public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivationSkill.Data>,
+        CastableSkill<BodyCultivationSkill.Data, BodyCultivationSkill.CastState, EquipSkillData.Empty>, ManualSkill {
     private static final SyncHandler<Data> SYNC_HANDLER = new DataSyncHandler();
+    //a short cooldown so a held key doesn't flip tempering every tick
+    private static final int TOGGLE_COOLDOWN_TICKS = 10;
+    private static final Identifier BODY_MODE_SET = AscensionCraft.prefix("body");
 
     private final Component name;
     private final Component description;
@@ -38,6 +60,7 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
     private final ScaledValue maximumTempering;
     private final Conversion conversion;
     private final List<Multiplier> multipliers;
+    private final ManualDefinition manual;
 
     public BodyCultivationSkill(
             Component name,
@@ -48,7 +71,8 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
             List<Stimulus> stimuli,
             ScaledValue maximumTempering,
             Conversion conversion,
-            List<Multiplier> multipliers
+            List<Multiplier> multipliers,
+            ManualDefinition manual
     ) {
         this.name = name;
         this.description = description;
@@ -62,6 +86,22 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
                 : maximumTempering;
         this.conversion = conversion == null ? Conversion.DEFAULT : conversion;
         this.multipliers = multipliers == null ? List.of() : List.copyOf(multipliers);
+        this.manual = manual == null ? ManualDefinition.EMPTY : manual;
+    }
+
+    @Override
+    public Identifier defaultModeSet() {
+        return BODY_MODE_SET;
+    }
+
+    @Override
+    public ManualDefinition manual() {
+        return manual;
+    }
+
+    @Override
+    public Optional<Identifier> manualPath() {
+        return Optional.of(path);
     }
 
     public Identifier path() {
@@ -109,18 +149,84 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
 
     @Override
     public void onAdded(OriginSource source, SkillInstance<Data> instance) {
+        ManualModeService.onManualAdded(source, instance.getSkillId(), this);
     }
 
     @Override
     public void onRemoved(OriginSource source, SkillInstance<Data> instance) {
+        ManualModeService.onManualRemoved(source, instance.getSkillId(), this);
     }
 
     @Override
     public void applyToEntity(LivingEntity entity, SkillInstance<Data> instance) {
+        manual.applyEffectToEntity(entity, instance.getSkillId());
     }
 
     @Override
     public void removeFromEntity(LivingEntity entity, SkillInstance<Data> instance) {
+        manual.removeEffectFromEntity(entity, instance.getSkillId());
+    }
+
+    //the effect is always on, so switching tempering on or off must not add or take it away
+    @Override
+    public void applyEnabledToEntity(LivingEntity entity, SkillInstance<Data> instance) {
+    }
+
+    @Override
+    public void removeEnabledFromEntity(LivingEntity entity, SkillInstance<Data> instance) {
+    }
+
+    //──Hotbar────────────────────────────────────────────────────────
+
+    @Override
+    public EquipSkillData.Empty newEquipData(RegistryAccess access) {
+        return EquipSkillData.Empty.INSTANCE;
+    }
+
+    @Override
+    public SerializerHandler<EquipSkillData.Empty> equipSerializerHandler() {
+        return EquipSkillData.Empty.SERIALIZER_HANDLER;
+    }
+
+    @Override
+    public SyncHandler<EquipSkillData.Empty> equipSyncHandler() {
+        return EquipSkillData.Empty.SYNC_HANDLER;
+    }
+
+    @Override
+    public CastState newCastData(RegistryAccess access) {
+        return CastState.INSTANCE;
+    }
+
+    @Override
+    public SyncHandler<CastState> castSyncHandler() {
+        return CastState.SYNC_HANDLER;
+    }
+
+    @Override
+    public CastResult tryCast(CastingSkillInstance<Data, CastState, EquipSkillData.Empty> instance) {
+        return instance.getCaster().getData(ZenithAttachments.COOLDOWN_HANDLER).isOnCooldown(instance.getSkillId())
+                ? CastResult.fail()
+                : CastResult.success();
+    }
+
+    //the Cultivation mode of a body manual: one press switches tempering on or off
+    @Override
+    public void startCast(CastingSkillInstance<Data, CastState, EquipSkillData.Empty> instance) {
+        LivingEntity caster = instance.getCaster();
+        if (caster.level() instanceof ServerLevel) {
+            PassiveSkillService.setEnabled(caster, instance.getSkillId(), null);
+            caster.getData(ZenithAttachments.COOLDOWN_HANDLER).addCooldown(instance.getSkillId(), TOGGLE_COOLDOWN_TICKS);
+        }
+        instance.end(CastStatus.Reason.COMPLETED);
+    }
+
+    @Override
+    public void tickCast(CastingSkillInstance<Data, CastState, EquipSkillData.Empty> instance) {
+    }
+
+    @Override
+    public void endCast(CastingSkillInstance<Data, CastState, EquipSkillData.Empty> instance) {
     }
 
     @Override
@@ -154,6 +260,15 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
     @Override
     public SyncHandler<Data> syncHandler() {
         return SYNC_HANDLER;
+    }
+
+    //a body manual's cast is a single press, it keeps no state
+    public static final class CastState implements CastData {
+        public static final CastState INSTANCE = new CastState();
+        public static final SyncHandler<CastState> SYNC_HANDLER = new SyncHandler.UnitSyncHandler<>();
+
+        private CastState() {
+        }
     }
 
     public record Stimulus(

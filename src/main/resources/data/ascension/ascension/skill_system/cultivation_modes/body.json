@@ -1,0 +1,26 @@
+{
+  "modes": [
+    {
+      "id": "ascension:tempering",
+      "name": { "translate": "ascension.mode.tempering" },
+      "active_while": "manual_enabled"
+    },
+    {
+      "id": "ascension:breakthrough",
+      "name": { "translate": "ascension.mode.breakthrough" },
+      "skill": "ascension:mode/breakthrough",
+      "requires_full_bar": true
+    },
+    {
+      "id": "ascension:dao_foundation",
+      "name": { "translate": "ascension.mode.dao_foundation" },
+      "skill": "ascension:mode/dao_foundation",
+      "active_while": "cultivation_suppressed"
+    },
+    {
+      "id": "ascension:meditation",
+      "name": { "translate": "ascension.mode.meditation" },
+      "skill": "ascension:mode/meditation"
+    }
+  ]
+}

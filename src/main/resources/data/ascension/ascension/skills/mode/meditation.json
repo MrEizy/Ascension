@@ -1,0 +1,18 @@
+{
+  "type": "ascension:active",
+  "name": { "translate": "ascension.skill.mode.meditation.name" },
+  "description": { "translate": "ascension.skill.mode.meditation.desc" },
+  "cast": {
+    "mode": "channel",
+    "animation": {
+      "id": "ascension:sit_crosslegged",
+      "seated_from": 2.0
+    },
+    "passive": "ascension:mode/meditation_state",
+    "interruption": {
+      "damage_threshold": 1.0
+    }
+  },
+  "require_targets": false,
+  "mastery_xp_per_use": 0.0
+}

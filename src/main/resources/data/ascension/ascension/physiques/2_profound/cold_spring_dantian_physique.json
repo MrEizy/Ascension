@@ -48,6 +48,17 @@
     }
   },
   "path_bonus": {
+    "ascension:authority": {
+      "ascension:foundation/essence": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_cold_spring_dantian_physique_authority_essence",
+            "value": 0.1
+          }
+        ],
+        "multiplier": []
+      }
+    },
     "ascension:affinity": {
       "ascension:foundation/essence": {
         "flat": [

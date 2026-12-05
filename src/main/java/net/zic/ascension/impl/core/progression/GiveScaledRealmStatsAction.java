@@ -48,7 +48,7 @@ public record GiveScaledRealmStatsAction(UUID uuid, Identifier id, Either<Identi
     @Override
     public List<ProgressActionDescription> getDescriptions(RegistryAccess access) {
         return stats.entrySet().stream().map(entry -> ProgressActionDescription.numeric(
-                ProgressionDescriptionUtil.statName(entry.getKey()).copy().append(" (total at first Low)"),
+                Component.translatable("ascension.progression.realm_stats.total_at_first_low", ProgressionDescriptionUtil.statName(entry.getKey())),
                 Component.literal(ProgressionDescriptionUtil.signedNumber(entry.getValue())), entry.getValue())).toList();
     }
 }

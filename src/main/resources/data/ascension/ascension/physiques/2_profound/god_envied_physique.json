@@ -43,6 +43,17 @@
     }
   },
   "path_bonus": {
+    "ascension:authority": {
+      "ascension:foundation/essence": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_god_envied_physique_authority_essence",
+            "value": 0.1
+          }
+        ],
+        "multiplier": []
+      }
+    },
     "ascension:affinity": {
       "ascension:foundation/essence": {
         "flat": [

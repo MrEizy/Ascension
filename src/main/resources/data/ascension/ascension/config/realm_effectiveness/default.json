@@ -2,6 +2,8 @@
   "mortal_authority": 0.1,
   "terminal_growth": 2.0,
   "existential_protection": 0.25,
+  "authority_soft_cap": 3.0,
+  "authority_ceiling": 3.75,
   "multipliers": [
     1.0,
     2.0,

@@ -12,12 +12,29 @@ import org.jspecify.annotations.Nullable;
 
 import java.util.Optional;
 
+/**
+ * One minor realm of a major realm in a path JSON ({@code minor_realms}). For a Dao Foundation path a minor realm is a tier.
+ *
+ * @param name                  the minor realm name
+ * @param tribulation           the tribulation that guards breaking through out of it, if any
+ * @param tribulationMode       whether that tribulation starts on its own or is triggered
+ * @param breakthroughBehaviour how breaking through happens once the bar is full
+ * @param maxProgress           the progress needed to fill the bar ({@code progress})
+ * @param statScale             Dao Foundation paths only: while this tier is held, the parent's foundation scaled stats for this
+ *                              major realm are multiplied by {@code 1 + stat_scale}
+ * @param authority             Dao Foundation paths only: authority stages (minor realms) the parent's channel gains while this
+ *                              tier is held in the parent's current major realm, negative for a weak foundation (default 0)
+ * @param requires              Dao Foundation paths only: what must hold to break through into this tier
+ */
 public record MinorRealmDefinition(
         Component name,
         Identifier tribulation,
         TribulationMode tribulationMode,
         BreakthroughBehaviour breakthroughBehaviour,
-        double maxProgress) implements RealmDefinition {
+        double maxProgress,
+        double statScale,
+        double authority,
+        Optional<DaoFoundationRequirement> requires) implements RealmDefinition {
     @Override
     public Component getName() {
         return name;
@@ -51,15 +68,21 @@ public record MinorRealmDefinition(
                                         else if(obj.breakthroughBehaviour == BreakthroughBehaviour.NONE) return Either.right("none");
                                         return Either.left(obj.breakthroughBehaviour.delayTicks());
                                     }
-                            )
-                    ).apply(instance, (name,progress,reference,tribulationMode,behaviour)->
+                            ),
+                            Codec.DOUBLE.optionalFieldOf("stat_scale", 0.0D).forGetter(MinorRealmDefinition::statScale),
+                            Codec.DOUBLE.optionalFieldOf("authority", 0.0D).forGetter(MinorRealmDefinition::authority),
+                            DaoFoundationRequirement.CODEC.optionalFieldOf("requires").forGetter(MinorRealmDefinition::requires)
+                    ).apply(instance, (name,progress,reference,tribulationMode,behaviour,statScale,authority,requires)->
                             new
                                     MinorRealmDefinition(
                                     name,
                                     reference.orElse(null),
                                     tribulationMode,
                                     behaviour.map(BreakthroughBehaviour::new,type->type.equals("instant") ? BreakthroughBehaviour.INSTANT:BreakthroughBehaviour.NONE),
-                                    progress
+                                    progress,
+                                    statScale,
+                                    authority,
+                                    requires
                             )
                     )
 

@@ -15,6 +15,10 @@ public class AscensionPathTypes {
             "simple_path",
             SimplePathType::new
     );
+    public static final DeferredHolder<PathType,PathType> DAO_FOUNDATION_PATH_TYPE = PATH_TYPES.register(
+            "dao_foundation_path",
+            DaoFoundationPathType::new
+    );
 
     public static void register(IEventBus eventBus){
 
