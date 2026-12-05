@@ -1,0 +1,8 @@
+This needs to, and will eventually be moved to zenithlib
+
+might add a destruction util, if enough functionality overlaps destruction wise?
+not to this but to ascension in general...
+
+idk
+
+- sortOfSmart?

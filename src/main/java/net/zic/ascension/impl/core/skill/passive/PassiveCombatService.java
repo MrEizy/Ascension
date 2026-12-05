@@ -4,6 +4,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.tags.DamageTypeTags;
+import net.zic.ascension.handler.RecoveryTicker;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -63,7 +65,7 @@ public final class PassiveCombatService {
                     attacker,
                     event.getEntity(),
                     0.0D,
-                    Map.of()
+                    Map.of(RecoveryTicker.MOVEMENT_SPEED, RecoveryTicker.movementSpeed(attacker))
             ));
             if (Double.isFinite(bonus)) {
                 multiplier *= Math.max(0.0D, 1.0D + bonus);
@@ -80,6 +82,7 @@ public final class PassiveCombatService {
         }
         double flatReduction = 0.0D;
         double retainedDamage = 1.0D;
+        double chanceToBeHit = 1.0D;
         LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity living ? living : null;
         for (PassiveSkillService.Entry<PassiveModifiers.Defense> entry
                 : PassiveSkillService.modifiers(source, target.registryAccess(), PassiveModifiers.Defense.class)) {
@@ -88,6 +91,11 @@ public final class PassiveCombatService {
                 continue;
             }
             ScaledValue.Context context = new ScaledValue.Context(source, entry.skillId(), target, attacker, 0.0D, Map.of());
+            if (attacker != null && attacker != target && !event.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+                double dodge = defense.dodgeChance().resolve(context);
+                if (event.getSource().is(DamageTypeTags.IS_PROJECTILE)) dodge += defense.projectileDodgeBonus().resolve(context);
+                if (Double.isFinite(dodge)) chanceToBeHit *= 1.0D - Math.clamp(dodge, 0.0D, 0.95D);
+            }
             double flat = defense.flatReduction().resolve(context);
             double percentage = defense.percentageReduction().resolve(context);
             if (Double.isFinite(flat) && flat > 0.0D) {
@@ -96,6 +104,9 @@ public final class PassiveCombatService {
             if (Double.isFinite(percentage) && percentage > 0.0D) {
                 retainedDamage *= 1.0D - Math.clamp(percentage, 0.0D, 0.95D);
             }
+        }
+        if (chanceToBeHit < 1.0D && target.getRandom().nextDouble() < Math.min(0.95D, 1.0D - chanceToBeHit)) {
+            return 0.0D;
         }
         double resolved = Math.max(0.0D, (incomingDamage - flatReduction) * retainedDamage);
         for (PassiveSkillService.Entry<PassiveModifiers.Combat> entry : PassiveSkillService.modifiers(source, target.registryAccess(), PassiveModifiers.Combat.class)) {

@@ -17,10 +17,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.block.GameMasterBlock;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.Config;
 import net.zic.ascension.api.ascension.core.runtime.RuntimeVisualDefinition;
@@ -30,6 +32,8 @@ import net.zic.ascension.impl.core.damage.AscensionDamageService;
 import net.zic.ascension.impl.core.effect.SkillEffectService;
 import net.zic.ascension.impl.core.skill.passive.PassiveTriggerService;
 import net.zic.ascension.impl.runtime.object.RuntimeVisualSync;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
+import net.zic.ascension.world_protection.api.ModificationTicket;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -301,7 +305,10 @@ public final class WeaponSwings {
                 break;
             }
             BlockPos position = candidate.position();
-            BlockState state = level.getBlockState(position);
+            if (!level.isInWorldBounds(position) || !level.mayInteract(player, position)) continue;
+            var chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+            if (chunk == null) continue;
+            BlockState state = chunk.getBlockState(position);
             if (state.isAir() || state.hasBlockEntity()) {
                 continue;
             }
@@ -315,8 +322,31 @@ public final class WeaponSwings {
             if (hardness < 0.0F || hardness > impact.maximumHardness()) {
                 continue;
             }
-            if (player.gameMode.destroyBlock(position)) {
-                broken++;
+            if (!WorldProtectionAPI.isEnabled()) {
+                if (!WorldProtectionAPI.isMutationBlocked(level, position) && player.gameMode.destroyBlock(position)) broken++;
+                continue;
+            }
+            var gameMode = player.gameMode.getGameModeForPlayer();
+            var tool = player.getMainHandItem();
+            if (player.blockActionRestricted(level, position, gameMode)
+                    || (!tool.isEmpty() && !tool.canDestroyBlock(state, level, position, player))
+                    || (state.getBlock() instanceof GameMasterBlock && !player.canUseGameMasterBlocks())
+                    || CommonHooks.fireBlockBreak(level, gameMode, player, position, state).isCanceled()
+                    || level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4) != chunk
+                    || !chunk.getBlockState(position).equals(state)) continue;
+            BlockState replacement = state.getFluidState().createLegacyBlock();
+            try (ModificationTicket ticket = WorldProtectionAPI.beginModification(level, instance.spec.skillId(), position, replacement)) {
+                if (ticket.status() == ModificationTicket.Status.DISABLED) {
+                    if (!WorldProtectionAPI.isMutationBlocked(level, position) && player.gameMode.destroyBlock(position)) broken++;
+                    continue;
+                }
+                if (!ticket.allowed()) continue;
+                boolean modified = level.setBlock(position, replacement, Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                ModificationTicket.Status result = ticket.commit();
+                if (modified && result == ModificationTicket.Status.MODIFIED) {
+                    level.levelEvent(2001, position, Block.getId(state));
+                    broken++;
+                }
             }
         }
     }

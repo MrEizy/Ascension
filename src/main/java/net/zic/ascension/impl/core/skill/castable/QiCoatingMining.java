@@ -63,6 +63,7 @@ import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.impl.core.skill.passive.PassiveTriggerService;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 
 import org.jspecify.annotations.Nullable;
 
@@ -108,9 +109,14 @@ public final class QiCoatingMining {
     private QiCoatingMining() {
     }
 
+    private static boolean protectedPending(ServerLevel level, BlockPos pos) {
+        return WorldProtectionAPI.isProtectedPosition(level, pos);
+    }
+
     @SubscribeEvent
     public static void onBlockDrops(BlockDropsEvent event) {
-        if (!(event.getBreaker() instanceof ServerPlayer player) || !QiCoatingService.coatsWeapon(event.getTool())) {
+        if (WorldProtectionAPI.isMutationBlocked(event.getLevel(), event.getPos())
+                || !(event.getBreaker() instanceof ServerPlayer player) || !QiCoatingService.coatsWeapon(event.getTool())) {
             return;
         }
         QiCoatingSelectionService.Shown shown = shown(player);
@@ -539,7 +545,7 @@ public final class QiCoatingMining {
                     continue;
                 }
                 BlockPos at = center.offset(dx, 0, dz);
-                if (!level.getBlockState(above.setWithOffset(at, Direction.UP)).isAir() || !level.mayInteract(player, at)) {
+                if (protectedPending(level, at) || !level.getBlockState(above.setWithOffset(at, Direction.UP)).isAir() || !level.mayInteract(player, at)) {
                     continue;
                 }
                 UseOnContext here = new UseOnContext(level, player, hand, tool, new BlockHitResult(Vec3.atCenterOf(at), face, at, false));
@@ -558,6 +564,7 @@ public final class QiCoatingMining {
         try {
             for (int i = 0; i < AREA_BLOCKS.size(); i++) {
                 BlockPos at = AREA_BLOCKS.get(i);
+                if (protectedPending(level, at)) continue;
                 BlockState changed = AREA_STATES.get(i);
                 level.setBlock(at, changed, 11);
                 level.gameEvent(GameEvent.BLOCK_CHANGE, at, GameEvent.Context.of(player, changed));
@@ -662,7 +669,7 @@ public final class QiCoatingMining {
         BlockPos pos = hit.getBlockPos();
         BlockState state = level.getBlockState(pos);
         QiCoatingElement.Transform transform = use.transform().get(state.getBlock());
-        if (transform == null || state.getBlock() instanceof LiquidBlock && !state.getFluidState().isSource() || !level.mayInteract(player, pos)
+        if (protectedPending(level, pos) || transform == null || state.getBlock() instanceof LiquidBlock && !state.getFluidState().isSource() || !level.mayInteract(player, pos)
                 || !player.mayUseItemAt(pos, hit.getDirection(), tool)) {
             return;
         }

@@ -4,6 +4,7 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -295,6 +296,9 @@ public class PodHerbBlock extends HorizontalDirectionalBlock {
 
     private InteractionResult harvest(BlockState state, Level level, BlockPos pos, Player player) {
         if (level instanceof ServerLevel serverLevel) {
+            if (WorldProtectionAPI.isMutationBlocked(serverLevel, pos)) {
+                return InteractionResult.FAIL;
+            }
             for (ItemStack drop : Block.getDrops(state, serverLevel, pos, null, player, ItemStack.EMPTY)) {
                 popResource(level, pos, drop);
             }

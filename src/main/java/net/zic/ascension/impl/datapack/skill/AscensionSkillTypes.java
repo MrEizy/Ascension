@@ -6,6 +6,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.datapack.TypeRegistries;
 import net.zic.ascension.api.ascension.datapack.skill.SkillType;
+import net.zic.ascension.impl.datapack.skill.active.ActiveSkillAdvancedType;
 import net.zic.ascension.impl.datapack.skill.active.ActiveSkillType;
 import net.zic.ascension.impl.datapack.skill.body.BodyCultivationSkillType;
 import net.zic.ascension.impl.datapack.skill.concealment.ConcealmentSkillType;
@@ -28,6 +29,10 @@ public final class AscensionSkillTypes {
     public static final DeferredHolder<SkillType, SkillType> ACTIVE_SKILL_TYPE = SKILL_TYPES.register(
             "active",
             ActiveSkillType::new
+    );
+    public static final DeferredHolder<SkillType, SkillType> ACTIVE_ADVANCED_SKILL_TYPE = SKILL_TYPES.register(
+            "active_advanced",
+            ActiveSkillAdvancedType::new
     );
     public static final DeferredHolder<SkillType, SkillType> BODY_CULTIVATION_SKILL_TYPE = SKILL_TYPES.register(
             "body_cultivation",

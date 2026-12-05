@@ -19,6 +19,14 @@
 * Added natural armour scaling through Strength and Vitality
 * Added health recovery upon successfully sleeping through the night, restoring 25% of missing health
 * Added Existential Protection, granting passive defensive benefits across foundation paths (not viewable for player)
+* Added new bloodline; Spiritual Dryad (Heaven)
+  * Added Passive Modifier; Pill Effectiveness
+  * Added Active Action; Accelerate Growth
+* Added new technique; Storm God's Dance (Heaven)
+  * Body Cultivation Skills can now give progress for multiple paths
+* Added a World Skill Protection Engine, allowing terrain destroyed by combat skills to progressively regenerate with custom particle and sound effects.
+* Added server-side configuration for terrain restoration, block protection and regeneration delays, with safeguards against resource duplication.
+* Added administrative commands for inspecting, managing and recovering damaged terrain (`/wspe`).
 * Added Dao Foundations: each Body, Essence and Soul major realm now has a foundation with tiers Weak, Flawed, Normal, Strong and Peerless. A higher tier gives that realm more stats and more authority. Peerless can only be finished at the low stage of a realm
 * Added a mode wheel to cultivation manuals (Shift + skill wheel key while the manual is selected) with four modes: Cultivation (Tempering for body manuals), Breakthrough, Dao Foundation and Meditation
 * Added Breakthrough mode: hold for 30 seconds with a full bar to break through. Letting go or taking damage cancels it, and nothing is lost
@@ -40,6 +48,8 @@
 * Elemental and Weapon Dao comprehension now increases respective damage
 * Rebalanced Strength, Vitality, Agility and Spirit attribute contributions
 * Overhauled health, Qi and stamina regeneration to better accommodate higher cultivation realms
+* Uncapped weapon cultivation progress gain per hit (still capped naturally by health of damaged entity)
+* Changed path progress bar display tooltip in GUI to be clearer at lower percentages
 * Players no longer break through automatically. Progress waits at full until Breakthrough is used. Mobs still break through on their own
 * The introspection foundation toggle now only shows the state. Switching it is done from a manual's Dao Foundation mode
 * Players who already had cultivation get Normal foundations for the realms they hold

@@ -31,6 +31,56 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.config.hud", "HUD Settings");
         add("ascension.config.showExactValues", "Show Values");
 
+        add("ascension.configuration.section.ascension.ascension.world.protection.toml", "World Skill Protection");
+        add("ascension.configuration.section.ascension.ascension.world.protection.toml.title", "World Skill Protection Engine");
+        add("ascension.configuration.general", "General");
+        add("ascension.configuration.general.button", "Configure");
+        add("ascension.configuration.general.tooltip", "General engine settings.");
+        add("ascension.configuration.enabled", "Enabled");
+        add("ascension.configuration.enabled.tooltip", "Whether this feature is enabled.");
+        add("ascension.configuration.restoration", "Restoration");
+        add("ascension.configuration.restoration.button", "Configure");
+        add("ascension.configuration.restoration.tooltip", "Controls how and when modified blocks are restored.");
+        add("ascension.configuration.delay_ticks", "Restoration Delay");
+        add("ascension.configuration.delay_ticks.tooltip", "Default delay before a modified block becomes eligible for restoration, measured in server ticks. 20 ticks equals one second at normal server speed.");
+        add("ascension.configuration.allow_custom_delay", "Allow Custom Restoration Delays");
+        add("ascension.configuration.allow_custom_delay.tooltip", "Allows skills and other systems to specify their own restoration delays instead of using the server default.");
+        add("ascension.configuration.extend_on_repeated_damage", "Extend on Repeated Damage");
+        add("ascension.configuration.extend_on_repeated_damage.tooltip", "Extends the restoration timer when a pending block is modified again.");
+        add("ascension.configuration.progressive_restoration", "Progressive Restoration");
+        add("ascension.configuration.progressive_restoration.tooltip", "Restores eligible blocks in bottom-up, twenty-tick waves within each chunk. Takes full effect after restarting the server. Gravity support checks remain active when disabled.");
+        add("ascension.configuration.restoration_layer_interval_ticks", "Restoration Layer Interval");
+        add("ascension.configuration.restoration_layer_interval_ticks.tooltip", "Minimum delay in server ticks between four-block-high layers of the same restoration wave. Set to 0 for no additional visual pacing. Only applies to progressive restoration.");
+        add("ascension.configuration.effects", "Restoration Effects");
+        add("ascension.configuration.effects.button", "Configure");
+        add("ascension.configuration.effects.tooltip", "Controls visual and audio effects for restored terrain.");
+        add("ascension.configuration.restoration_visuals", "Restoration Visuals");
+        add("ascension.configuration.restoration_visuals.tooltip", "Shows animated material fragments converging on restored blocks. Density adjusts automatically to client performance.");
+        add("ascension.configuration.restoration_sounds", "Restoration Sounds");
+        add("ascension.configuration.restoration_sounds.tooltip", "Plays occasional local material-specific reconstruction sounds.");
+        add("ascension.configuration.protection", "Block Protection");
+        add("ascension.configuration.protection.button", "Configure");
+        add("ascension.configuration.protection.tooltip", "Controls which blocks may be temporarily modified.");
+        add("ascension.configuration.protect_inventories", "Protect Inventories");
+        add("ascension.configuration.protect_inventories.tooltip", "Prevents temporary modification of blocks exposing an item inventory. Block entities remain protected independently of this setting.");
+        add("ascension.configuration.protect_unbreakable", "Protect Unbreakable Blocks");
+        add("ascension.configuration.protect_unbreakable.tooltip", "Prevents temporary modification of blocks with negative destruction hardness.");
+        add("ascension.configuration.protect_fluids", "Protect Fluids");
+        add("ascension.configuration.protect_fluids.tooltip", "Prevents temporary modification of blocks containing fluids, including waterlogged blocks.");
+        add("ascension.configuration.whitelist_only", "Whitelist Only");
+        add("ascension.configuration.whitelist_only.tooltip", "Restricts temporary modifications to blocks included in the whitelist. Other protection rules still apply.");
+        add("ascension.configuration.whitelist", "Block Whitelist");
+        add("ascension.configuration.whitelist.button", "Edit List");
+        add("ascension.configuration.whitelist.tooltip", "Blocks permitted when whitelist-only mode is enabled. Supports block identifiers and tags prefixed with #.");
+        add("ascension.configuration.blacklist", "Block Blacklist");
+        add("ascension.configuration.blacklist.button", "Edit List");
+        add("ascension.configuration.blacklist.tooltip", "Blocks that cannot be temporarily modified. Supports block identifiers and tags prefixed with #. Takes precedence over the whitelist.");
+        add("ascension.configuration.anti_exploit", "Anti-Exploit Protection");
+        add("ascension.configuration.anti_exploit.button", "Configure");
+        add("ascension.configuration.anti_exploit.tooltip", "Safeguards against item duplication and conflicting block modifications.");
+        add("ascension.configuration.protect_pending_blocks", "Protect Pending Blocks");
+        add("ascension.configuration.protect_pending_blocks.tooltip", "Protects positions awaiting restoration against supported external block modifications, helping prevent item duplication and restoration conflicts.");
+
         // Attributes
         add("attributes.ascension.max_qi", "Maximum Qi");
         add("attributes.ascension.qi_regen_rate", "Qi Regeneration");
@@ -47,11 +97,15 @@ public class AscLangProvider extends LanguageProvider {
         add("creativetab.ascension.physique_transfers", "Physiques");
         add("creativetab.ascension.bloodline_transfers", "Bloodlines");
         add("creativetab.ascension.technique_transfers", "Techniques");
+        add("creativetab.ascension.technique_pages", "Technique Pages");
 
 
         // Creative Tab Sections
         add("creative_section.ascension.artifacts", "Ascension Artifacts");
         add("creative_section.ascension.materials", "Ascension Materials");
+
+
+
 
 
 
@@ -119,6 +173,9 @@ public class AscLangProvider extends LanguageProvider {
 
         add("item.ascension.qi_compass", "Qi Compass");
         add("item.ascension.advanced_qi_compass", "Advanced Qi Compass");
+
+        add("item.ascension.storm_wind_scripture", "Storm God’s Dance: Wind Scripture");
+        add("item.ascension.storm_lightning_scripture", "Storm God’s Dance: Lightning Scripture");
 
 
 
@@ -1053,6 +1110,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.bloodline.qi_coatings_dev.desc", "Flip property for testing things easily.");
         add("ascension.bloodline.deep_spring_spirit.name", "Deep Spring Spirit Bloodline");
         add("ascension.bloodline.deep_spring_spirit.desc", "A spirit-blooded lineage descended from beings born in old mountain springs. Its qi is cool, patient, and difficult to exhaust.");
+        add("ascension.bloodline.spiritual_dryad.name", "Spiritual Dryad Bloodline");
+        add("ascension.bloodline.spiritual_dryad.desc", "A lineage of ancient woodland spirits whose vital essence nourishes life and resonates with spiritual flora.");
         add("ascension.bloodline.verdant_flame_spirit.name", "Verdant Flame Spirit Bloodline");
         add("ascension.bloodline.verdant_flame_spirit.desc", "A rare lineage carrying the nature of a living green flame that feeds upon spiritual herbs. Its fire burns cleanly and is highly prized by refiners.");
         add("ascension.bloodline.sun_crowned_phoenix.name", "Sun-Crowned Phoenix Bloodline");
@@ -1156,6 +1215,35 @@ public class AscLangProvider extends LanguageProvider {
 
         add("ascension.technique.boundless_qi_scripture.name", "Boundless Qi Scripture");
         add("ascension.technique.boundless_qi_scripture.desc", "A Qingming Sword Sect breathing technique with no limit and no ceiling. Condense the same breath ten thousand times and the qi within grows without end.");
+        add("ascension.technique.storm_gods_dance.name", "Storm God's Dance");
+        add("ascension.technique.storm_gods_dance.desc", "Temper the body through swift movement, walking the paths of wind and lightning. Trade resilience for speed, evasion and power.");
+
+
+
+
+
+        //Technique Items
+        add("ascension.technique.page_number", "Page %s");
+        add("ascension.technique.technique_page", "Technique Page");
+        add("item.ascension.technique_binder", "Technique Binder");
+        add("item.ascension.technique_page.named", "%s: %s");
+        add("ascension.binder.empty", "Empty. Hold it in your off hand and use a technique page.");
+        add("ascension.binder.technique", "Technique: %s");
+        add("ascension.binder.progress", "Pages: %s / %s");
+        add("ascension.page.invalid", "This page does not belong to a lost technique");
+        add("ascension.page.mismatch", "This page is from a different technique than the binder");
+        add("ascension.page.duplicate", "The binder already has this page");
+        add("ascension.page.added", "%s added (%s/%s)");
+        add("ascension.page.complete", "%s manual complete");
+
+
+
+        //Pages
+        add("ascension.technique.cinderveil_flame_battle_art.page.0", "Page One: Kindling the Cinder");
+        add("ascension.technique.cinderveil_flame_battle_art.page.1", "Page Two: Veil of Ash");
+        add("ascension.technique.cinderveil_flame_battle_art.page.2", "Page Three: The Burning Touch");
+        add("ascension.technique.cinderveil_flame_battle_art.page.3", "Page Four: Cinderburst");
+
 
 
         //Skills
@@ -1316,6 +1404,20 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.spherical_devastation.desc", "Unleash a rotating sphere of annihilating force, scouring everything caught within it and shaking the ground for all who stand nearby.");
         add("ascension.skill.void_pocket.name", "Void Pocket");
         add("ascension.skill.void_pocket.desc", "Unravel the space before you and reach into the void to carve out a space to store your personal valuables.");
+        add("ascension.skill.verdant_physiology.name", "Verdant Physiology");
+        add("ascension.skill.verdant_physiology.desc", "Increases maximum health by 20%, health regeneration by 25%, Qi regeneration by 20%, and beneficial pill effectiveness and duration by 15% and 25%, respectively.");
+        add("ascension.skill.natures_communion.name", "Nature's Communion");
+        add("ascension.skill.natures_communion.desc", "Channel Qi into nearby growing plants to accelerate their natural growth.");
+        add("ascension.skill.speed_is_everything.name", "Speed is Everything");
+        add("ascension.skill.speed_is_everything.desc", "Accumulate tempering by moving on foot or in flight. Greater speed yields more tempering, which is converted into cultivation across your eligible Body, Wind and Lightning paths.");
+        add("ascension.skill.speed_is_everything_damage.name", "Speed is Everything: Momentum");
+        add("ascension.skill.speed_is_everything_damage.desc", "Move and fly faster, and deal up to 25% more damage based on your measured movement speed.");
+        add("ascension.skill.storms_blessing.name", "Storm's Blessing");
+        add("ascension.skill.storms_blessing.desc", "Gain a chance to evade attacks, especially projectiles, at the cost of maximum health and armour.");
+        add("ascension.skill.storm_overdrive.name", "Overdrive");
+        add("ascension.skill.storm_overdrive.desc", "Toggle a heightened state that increases movement, flight and attack speed and damage.");
+
+
         // Dao Foundations: one dao foundation path per base path, its tiers scale what each major realm gave.
         add("ascension.dao_foundation.tier.weak", "Weak");
         add("ascension.dao_foundation.tier.flawed", "Flawed");

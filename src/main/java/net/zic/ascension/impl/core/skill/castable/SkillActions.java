@@ -70,7 +70,8 @@ import net.zic.ascension.impl.runtime.object.PersistentRuntimeVisuals;
 import net.zic.ascension.impl.runtime.weapon.WeaponSwingSpec;
 import net.zic.ascension.impl.runtime.weapon.WeaponTechniqueResolver;
 import net.zic.ascension.impl.runtime.weapon.WeaponVfxUtils;
-import net.zic.ascension.network.ClientboundDivineSensePacket;
+import net.zic.ascension.network.render.ClientboundRenderEffectPacket;
+import net.zic.ascension.network.render.RenderEffect;
 import net.zic.ascension.util.CultivationUtil;
 
 import org.jspecify.annotations.NullMarked;
@@ -418,7 +419,9 @@ public final class SkillActions {
                     highlighted.add(entity.getId());
                 }
             }
-            ClientboundDivineSensePacket.sendToPlayer(player, new ClientboundDivineSensePacket(center, (float) resolvedRadius, (float) resolvedSpeed, resolvedDuration, color, highlighted));
+            ClientboundRenderEffectPacket.sendToPlayer(player, ClientboundRenderEffectPacket.of(RenderEffect.divineSense(
+                    net.zic.ascension.AscensionCraft.prefix("divine_sense"), center, (float) resolvedRadius, (float) resolvedSpeed,
+                    resolvedDuration, color, highlighted.stream().mapToInt(Integer::intValue).toArray())));
             net.zic.ascension.impl.core.innerworld.InnerWorldVeins.reveal(player, center, resolvedRadius);
         }
 

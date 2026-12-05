@@ -1,6 +1,8 @@
 package net.zic.ascension.datagen;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
+import net.zic.ascension.common.item.components.AscensionComponents;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
 import net.minecraft.tags.ItemTags;
@@ -48,6 +50,15 @@ public class AscRecipeProvider extends RecipeProvider {
     @Override
     protected void buildRecipes() {
 
+
+        shapeless(RecipeCategory.MISC, new ItemStackTemplate(ModItems.TECHNIQUE_MANUAL.get(),
+                DataComponentPatch.builder().set(AscensionComponents.REGISTRY_ID_HOLDER.get(),
+                        AscensionCraft.prefix("3_heaven/storm_gods_dance")).build()))
+                .requires(ModItems.STORM_WIND_SCRIPTURE.get())
+                .requires(ModItems.STORM_LIGHTNING_SCRIPTURE.get())
+                .unlockedBy(getHasName(ModItems.STORM_WIND_SCRIPTURE.get()), has(ModItems.STORM_WIND_SCRIPTURE.get()))
+                .unlockedBy(getHasName(ModItems.STORM_LIGHTNING_SCRIPTURE.get()), has(ModItems.STORM_LIGHTNING_SCRIPTURE.get()))
+                .save(output, "ascension:shapeless/storm_gods_dance");
 
         //Trees
         generateRecipes(AscBlockFamilies.IRONWOOD_PLANKS, FeatureFlags.VANILLA_SET);

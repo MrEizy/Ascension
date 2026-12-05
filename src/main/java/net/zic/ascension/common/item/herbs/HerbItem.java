@@ -1,6 +1,8 @@
 package net.zic.ascension.common.item.herbs;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.zic.ascension.world_protection.api.WorldProtectionAPI;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -100,6 +102,9 @@ public class HerbItem extends Item {
             return InteractionResult.FAIL;
         }
 
+        if (level instanceof ServerLevel server && WorldProtectionAPI.isProtectedPosition(server, plantPos)) {
+            return InteractionResult.FAIL;
+        }
         Player player = context.getPlayer();
         if (!level.isClientSide()) {
             level.setBlock(plantPos, state, 3);

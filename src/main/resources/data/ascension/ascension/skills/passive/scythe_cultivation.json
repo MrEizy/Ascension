@@ -28,11 +28,10 @@
                   "key": "ascension:trigger/damage"
                 },
                 "operation": "multiply",
-                "scale": 0.2
+                "scale": 0.35
               }
             ],
-            "minimum": 0.0,
-            "maximum": 33.0
+            "minimum": 0.0
           }
         }
       ]

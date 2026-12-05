@@ -210,5 +210,20 @@ public class AscBlockTagProvider extends BlockTagsProvider {
                 .addTag(BlockTags.FLOWER_POTS)
                 .add(Blocks.DECORATED_POT);
 
+        tag(ModTags.Blocks.ACCELERATABLE_PLANTS)
+                .add(
+                        Blocks.MELON_STEM,
+                        Blocks.PUMPKIN_STEM,
+                        Blocks.SWEET_BERRY_BUSH,
+                        Blocks.NETHER_WART,
+                        Blocks.COCOA,
+                        Blocks.TORCHFLOWER_CROP,
+                        Blocks.PITCHER_CROP,
+                        Blocks.KELP,
+                        Blocks.TWISTING_VINES,
+                        Blocks.WEEPING_VINES,
+                        Blocks.CAVE_VINES
+                );
+
     }
 }

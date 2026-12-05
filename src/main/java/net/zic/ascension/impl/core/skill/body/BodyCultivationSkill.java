@@ -52,7 +52,7 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
 
     private final Component name;
     private final Component description;
-    private final Identifier path;
+    private final List<Identifier> paths;
     private final int priority;
     private final boolean enabledByDefault;
     private final SerializerHandler<Data> serializerHandler;
@@ -65,7 +65,7 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
     public BodyCultivationSkill(
             Component name,
             Component description,
-            Identifier path,
+            List<Identifier> paths,
             int priority,
             boolean enabledByDefault,
             List<Stimulus> stimuli,
@@ -76,7 +76,7 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
     ) {
         this.name = name;
         this.description = description;
-        this.path = path;
+        this.paths = paths.stream().distinct().toList();
         this.priority = priority;
         this.enabledByDefault = enabledByDefault;
         this.serializerHandler = new DataSerializerHandler(enabledByDefault);
@@ -104,8 +104,18 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
         return Optional.of(path);
     }
 
+    public BodyCultivationSkill(Component name, Component description, Identifier path, int priority,
+                                boolean enabledByDefault, List<Stimulus> stimuli, ScaledValue maximumTempering,
+                                Conversion conversion, List<Multiplier> multipliers) {
+        this(name, description, List.of(path), priority, enabledByDefault, stimuli, maximumTempering, conversion, multipliers);
+    }
+
     public Identifier path() {
-        return path;
+        return paths.getFirst();
+    }
+
+    public List<Identifier> paths() {
+        return paths;
     }
 
     public int priority() {

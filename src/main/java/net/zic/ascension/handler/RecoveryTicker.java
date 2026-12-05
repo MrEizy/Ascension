@@ -50,7 +50,10 @@ public final class RecoveryTicker {
     // 10 blocks in one tick is a teleport, not movement (elytra tops out around 3-4).
     private static final double MAX_MOVEMENT_SQR = 100.0D;
     // Last tick's position per online player; the server has no reliable per-player velocity.
-    private static final Map<UUID, Vec3> LAST_POSITIONS = new HashMap<>();
+    public static final Identifier MOVEMENT_SPEED = AscensionCraft.prefix("movement_speed");
+    private static final Map<UUID, MovementSample> LAST_POSITIONS = new HashMap<>();
+
+    private record MovementSample(ServerLevel level, long tick, Vec3 position, double speed) {}
 
     private RecoveryTicker() {
     }
@@ -169,6 +172,7 @@ public final class RecoveryTicker {
     private static void tickStamina(ServerPlayer player) {
         clampStamina(player);
         if (player.isSpectator() || player.getAbilities().instabuild) {
+            LAST_POSITIONS.remove(player.getUUID());
             regenerateStamina(player);
             return;
         }
@@ -234,13 +238,34 @@ public final class RecoveryTicker {
      */
     private static boolean movedSinceLastTick(ServerPlayer player) {
         Vec3 current = player.position();
-        Vec3 previous = LAST_POSITIONS.put(player.getUUID(), current);
-        if (previous == null || player.isPassenger()) {
-            return false;
+        ServerLevel level = (ServerLevel) player.level();
+        long tick = level.getGameTime();
+        MovementSample previous = LAST_POSITIONS.get(player.getUUID());
+        double distanceSqr = previous == null || previous.level() != level || previous.tick() != tick - 1
+                || player.isPassenger() ? 0.0D : current.distanceToSqr(previous.position());
+        boolean moved = distanceSqr > MIN_MOVEMENT_SQR && distanceSqr < MAX_MOVEMENT_SQR;
+        double speed = 0.0D;
+        if (moved && !player.isInWater() && !player.onClimbable() && !player.isVisuallyCrawling()) {
+            Vec3 delta = current.subtract(previous.position());
+            speed = (player.isFallFlying() || player.getAbilities().flying ? delta.length()
+                    : Math.hypot(delta.x, delta.z)) * TICKS_PER_SECOND;
         }
-        double distanceSqr = current.distanceToSqr(previous);
-        // Teleports, pearls and dimension changes aren't movement the player made.
-        return distanceSqr > MIN_MOVEMENT_SQR && distanceSqr < MAX_MOVEMENT_SQR;
+        LAST_POSITIONS.put(player.getUUID(), new MovementSample(level, tick, current, speed));
+        return moved;
+    }
+
+    public static double movementSpeed(LivingEntity entity) {
+        if (!(entity instanceof ServerPlayer player) || !player.isAlive() || player.isPassenger()
+                || player.isSpectator() || player.getAbilities().instabuild || player.isInWater()
+                || player.onClimbable() || player.isVisuallyCrawling()) return 0.0D;
+        MovementSample sample = LAST_POSITIONS.get(player.getUUID());
+        if (sample == null || sample.level() != player.level() || player.level().getGameTime() - sample.tick() > 1) return 0.0D;
+        return sample.speed();
+    }
+
+    @SubscribeEvent
+    public static void onTeleport(net.neoforged.neoforge.event.entity.EntityTeleportEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) LAST_POSITIONS.remove(player.getUUID());
     }
 
     @SubscribeEvent

@@ -29,6 +29,8 @@ import net.zic.ascension.common.blocks.crops.herbs.HerbCropBlock;
 import net.zic.ascension.common.blocks.crops.herbs.LilyPadHerbCropBlock;
 import net.zic.ascension.common.blocks.crops.herbs.PodHerbBlock;
 import net.zic.ascension.common.item.ModItems;
+import net.zic.ascension.common.herbs.HerbDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.ArrayList;
@@ -189,13 +191,14 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
 
     @SuppressWarnings("SameParameterValue")
     protected LootTable.Builder createPodHerbDrops(PodHerbBlock block, float minCount, float maxCount) {
-        return LootTable.lootTable().withPool(
+        LootTable.Builder table = LootTable.lootTable().withPool(
                 LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1.0F))
                         .when(podMatureCondition(block))
                         .add(applyExplosionDecay(block,
                                 LootItem.lootTableItem(block.harvestItem())
                                         .apply(SetItemCountFunction.setCount(UniformGenerator.between(minCount, maxCount))))));
+        return addAncientHerbEssence(table, block, PodHerbBlock.STAGE, block.definition());
     }
 
     private LootItemCondition.Builder podMatureCondition(PodHerbBlock block) {
@@ -225,7 +228,7 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
             table.withPool(matureChancePool(block, seeds, bonusSeedChance));
         }
 
-        return table;
+        return addAncientHerbEssence(table, block, HerbCropBlock.STAGE, block.definition());
     }
 
     @SuppressWarnings("SameParameterValue")
@@ -238,7 +241,7 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
             table.withPool(matureChancePool(block, herb, bonusHerbChance));
         }
 
-        return table;
+        return addAncientHerbEssence(table, block, HerbCropBlock.STAGE, block.definition());
     }
 
     @SuppressWarnings("SameParameterValue")
@@ -252,6 +255,19 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
             table.withPool(matureVariantChancePool(block, normalHerb, bonusHerbChance, false));
         }
 
+        return addAncientHerbEssence(table, block, HerbCropBlock.STAGE, block.definition());
+    }
+
+    private LootTable.Builder addAncientHerbEssence(LootTable.Builder table, Block block, IntegerProperty stage, HerbDefinition definition) {
+        for (int age = 1; age <= definition.maxAgeTier(); age++) {
+            int years = definition.ageThreshold(age).years();
+            if (years < 100) continue;
+            float chance = years >= 1000 ? 0.02F : years >= 500 ? 0.01F : 0.00F;
+            table.withPool(AscAddedLootTableProvider.bloodlinePool(AscensionCraft.prefix("3_heaven/spiritual_dryad_bloodline"), 25, 35)
+                    .when(LootItemBlockStatePropertyCondition.hasBlockStateProperties(block)
+                            .setProperties(StatePropertiesPredicate.Builder.properties().hasProperty(stage, definition.maxGrowthStage() + age)))
+                    .when(LootItemRandomChanceCondition.randomChance(chance)));
+        }
         return table;
     }
 
