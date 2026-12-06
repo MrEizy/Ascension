@@ -381,10 +381,10 @@ public final class AscensionTooltipValueSources {
             }
             if (method.heat() != 1.0D) alchemyModifier(values, "Heat", method.heat(), true);
             if (method.control() != 2.5D) alchemyModifier(values, "Control", method.control(), true);
-            if (method.yield() != 1.0D) alchemyModifier(values, "Essence yield", method.yield(), true);
+            if (method.yield() != 1.0D) alchemyModifier(values, "Pill yield", method.yield(), true);
             if (method.purityDelta() != 0.0D) alchemyModifier(values, "Purity", method.purityDelta(), false);
-            if (method.instabilityDelta() != 0.0D) alchemyModifier(values, "Instability", method.instabilityDelta(), false);
-            if (method.toxicityDelta() != 0.0D) alchemyModifier(values, "Toxicity", method.toxicityDelta(), false);
+            if (method.instabilityDelta() != 0.0D) alchemyPenaltyModifier(values, "Instability", method.instabilityDelta());
+            if (method.toxicityDelta() != 0.0D) alchemyPenaltyModifier(values, "Toxicity", method.toxicityDelta());
             if (method.safeEnergyBonus() != 0.0D) alchemyFlatModifier(values, "Safe energy", method.safeEnergyBonus());
             if (method.explosionEnergyBonus() != 0.0D) alchemyFlatModifier(values, "Explosion tolerance", method.explosionEnergyBonus());
             if (method.qualityBonus() != 0.0D) alchemyModifier(values, "Quality", method.qualityBonus(), false);
@@ -401,6 +401,12 @@ public final class AscensionTooltipValueSources {
         values.add(ZenithTooltipValue.row(Component.literal(name),
                 Component.literal(String.format(java.util.Locale.ROOT, "%+.2f", amount)),
                 amount > 0.0D ? ZenithTooltipValue.Tone.POSITIVE : ZenithTooltipValue.Tone.NEGATIVE));
+    }
+
+    private static void alchemyPenaltyModifier(List<ZenithTooltipValue.Row> values, String name, double amount) {
+        values.add(ZenithTooltipValue.row(Component.literal(name),
+                Component.literal(String.format(java.util.Locale.ROOT, "%+.1f%%", amount * 100.0D)),
+                amount < 0.0D ? ZenithTooltipValue.Tone.POSITIVE : ZenithTooltipValue.Tone.NEGATIVE));
     }
 
     private static void alchemyModifier(List<ZenithTooltipValue.Row> values, String name, double amount, boolean multiplier) {
