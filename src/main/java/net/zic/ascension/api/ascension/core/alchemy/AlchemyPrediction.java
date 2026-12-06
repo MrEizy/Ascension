@@ -59,8 +59,9 @@ public final class AlchemyPrediction {
                 access).focusPrecision();
         long gameTime = MedicinalDecay.now(level);
 
-        ItemStack primary = MedicinalPillFactory.condense(profile, ingredientCount, access, gameTime,
-                quality, plan.focus(), precision);
+        int pillCount = AlchemyPlanEvaluator.pillCount(ingredientCount, plan, access);
+        ItemStack primary = MedicinalPillFactory.condenseBatch(profile, ingredientCount, access, gameTime,
+                quality, plan.focus(), precision, 0, pillCount);
         if (primary.isEmpty()) return List.of(new ItemStack(ModItems.PILL_RESIDUE.get()));
         List<ItemStack> predictions = new ArrayList<>();
         predictions.add(primary);
@@ -70,8 +71,8 @@ public final class AlchemyPrediction {
         List<MedicinalProfile.Effect> alternatives = MedicinalPillFactory.rankedBeneficialEffects(profile, access);
         for (MedicinalProfile.Effect effect : alternatives) {
             if (selectedEffects.contains(effect.id())) continue;
-            ItemStack candidate = MedicinalPillFactory.condense(profile, ingredientCount, access,
-                    gameTime, quality, effect.id(), precision);
+            ItemStack candidate = MedicinalPillFactory.condenseBatch(profile, ingredientCount, access,
+                    gameTime, quality, effect.id(), precision, 0, pillCount);
             if (candidate.isEmpty()) continue;
             MedicinalProfile candidateProfile = candidate.get(AscensionComponents.MEDICINAL_PILL.get());
             if (candidateProfile == null || candidateProfile.effects().isEmpty()) continue;

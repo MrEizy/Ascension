@@ -6,6 +6,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
+import net.zic.ascension.api.ascension.core.alchemy.AlchemyYield;
 import net.zic.ascension.api.ascension.core.alchemy.PillGrade;
 import net.zic.ascension.common.item.ModItems;
 import net.zic.ascension.common.item.components.AscensionComponents;
@@ -81,6 +82,18 @@ public final class MedicinalPillFactory {
                 AscensionComponents.PillData.rankForTier(substance.rankTier()), PillGrade.values()[gradeIndex]
         ));
         stack.set(DataComponents.ITEM_NAME, nameFor(result, primary.id(), access));
+        return stack;
+    }
+
+    public static ItemStack condenseBatch(MedicinalProfile profile, int ingredientCount, RegistryAccess access,
+                                          long gameTime, double ingredientQuality, Identifier desiredEffect,
+                                          double focusPrecision, int gradePenalty, int pillCount) {
+        if (ingredientCount <= 0 || pillCount <= 0) return ItemStack.EMPTY;
+        ItemStack stack = condense(profile, ingredientCount, access, gameTime, ingredientQuality,
+                desiredEffect, focusPrecision, gradePenalty);
+        if (!stack.isEmpty()) {
+            stack.setCount(Math.min(pillCount, Math.min(AlchemyYield.MAX_PILLS, stack.getMaxStackSize())));
+        }
         return stack;
     }
 

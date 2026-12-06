@@ -30,7 +30,7 @@ public final class AlchemyPlanEvaluator {
                 heating.heat(), heating.control(), 3.0D, 8.0D);
         AlchemySubstance base = AlchemyRefinementResolver.refine(material, context, settings).substance();
         return new AlchemySubstance(base.properties(), base.affinities(), base.rankTier(),
-                base.amplifier() * extraction.yield() * heating.yield(),
+                base.amplifier(),
                 Mth.clamp(base.purity() + extraction.purityDelta() + heating.purityDelta(), 0.0D, 1.0D),
                 Math.max(0.0D, base.instability() + extraction.instabilityDelta() + heating.instabilityDelta()));
     }
@@ -49,11 +49,19 @@ public final class AlchemyPlanEvaluator {
         AlchemyTechnique.Refinement method = technique(plan, Stage.STABILIZATION, access);
         AlchemySubstance base = composition.substance();
         AlchemySubstance result = new AlchemySubstance(base.properties(), base.affinities(), base.rankTier(),
-                base.amplifier() * method.yield(),
+                base.amplifier(),
                 Mth.clamp(base.purity() + method.purityDelta() * Math.max(1, count), 0.0D, 1.0D),
                 Math.max(0.0D, base.instability() + method.instabilityDelta() * Math.max(1, count)));
         return new MedicinalComposition(result, composition.products(),
                 Math.max(0.0D, composition.toxicity() + method.toxicityDelta() * Math.max(1, count)));
+    }
+
+    public static int pillCount(int ingredientCount, AlchemyRefinementPlan plan, RegistryAccess access) {
+        double multiplier = 1.0D;
+        for (Stage stage : Stage.values()) {
+            multiplier *= technique(plan, stage, access).yield();
+        }
+        return AlchemyYield.pillCount(ingredientCount, multiplier);
     }
 
     public static double finalQuality(double ingredientQuality, AlchemyRefinementPlan plan, RegistryAccess access) {

@@ -5,7 +5,7 @@
   "basic": false,
   "refinement": {
     "stage": "stabilization",
-    "yield": 0.84,
+    "yield": 0.7,
     "purity_delta": 0.045,
     "instability_delta": -0.035,
     "toxicity_delta": -0.12,

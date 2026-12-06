@@ -5,7 +5,7 @@
   "basic": false,
   "refinement": {
     "stage": "extraction",
-    "yield": 0.88,
+    "yield": 0.7,
     "purity_delta": 0.06,
     "instability_delta": -0.05
   }

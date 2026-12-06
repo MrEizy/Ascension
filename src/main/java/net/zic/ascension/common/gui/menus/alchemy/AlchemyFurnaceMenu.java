@@ -128,18 +128,18 @@ public class AlchemyFurnaceMenu extends AbstractContainerMenu {
                         ? "Learned technique. " : "Not yet learned. ";
         return access + explanation + " " + switch (stage) {
             case EXTRACTION -> String.format(java.util.Locale.ROOT,
-                    "Essence yield %.0f%%, purity %+.0f%%, instability %+.0f%%",
+                    "Pill yield %.0f%%, purity %+.0f%%, instability %+.0f%%",
                     method.yield() * 100, method.purityDelta() * 100, method.instabilityDelta() * 100);
             case HEATING -> String.format(java.util.Locale.ROOT,
-                    "Heat %.2fx, control %.2fx, yield %.0f%%, instability %+.0f%%, Reaction Qi %.2f/tick",
-                    method.heat(), method.control(), method.yield() * 100, method.instabilityDelta() * 100, method.qiPerTick());
+                    "Heat %.2fx, control %.2fx, pill yield %.0f%%, purity %+.0f%%, instability %+.0f%%, Reaction Qi %.2f/tick",
+                    method.heat(), method.control(), method.yield() * 100, method.purityDelta() * 100, method.instabilityDelta() * 100, method.qiPerTick());
             case STABILIZATION -> String.format(java.util.Locale.ROOT,
-                    "Yield %.0f%%, purity %+.0f%%/herb, instability %+.0f%%/herb, targets %d, required score %.0f%%",
-                    method.yield() * 100, method.purityDelta() * 100, method.instabilityDelta() * 100,
+                    "Pill yield %.0f%%, purity %+.0f%%/herb, instability %+.0f%%/herb, toxicity %+.0f%%/herb, targets %d, required score %.0f%%",
+                    method.yield() * 100, method.purityDelta() * 100, method.instabilityDelta() * 100, method.toxicityDelta() * 100,
                     method.stabilization().targetCount(), method.stabilization().requiredScore() * 100);
             case CONDENSATION -> String.format(java.util.Locale.ROOT,
-                    "Ingredient quality %+.0f%%, focus precision %.0f%%",
-                    method.qualityBonus() * 100, method.focusPrecision() * 100);
+                    "Ingredient quality %+.0f%%, focus precision %.0f%%, pill yield %.0f%%",
+                    method.qualityBonus() * 100, method.focusPrecision() * 100, method.yield() * 100);
         };
     }
 

@@ -84,12 +84,16 @@ public class AlchemyFurnaceScreen extends AbstractContainerScreen<AlchemyFurnace
                 int py = topPos + PREVIEW_SLOT_Y;
                 graphics.item(ghost, px, py);
                 graphics.fill(px, py, px + 16, py + 16, 0x50B1E8FF);
+                if (ghost.getCount() > 1) {
+                    String count = Integer.toString(ghost.getCount());
+                    graphics.text(font, count, px + 16 - font.width(count), py + 8, 0xFFFFFFFF, true);
+                }
                 graphics.text(font, Component.literal(previewPage == 0 ? "Predicted" : "Alternate"),
                         leftPos + 7, topPos + 63, 0xFF49788D, false);
                 if (mouseX >= leftPos + 7 && mouseX <= leftPos + 55
                         && mouseY >= topPos + 62 && mouseY <= topPos + 74) {
                     graphics.setTooltipForNextFrame(Component.literal(
-                            "A best-case prediction: assumes sufficient reaction Qi and successful stabilization. "
+                            "A best-case prediction: shows pill quantity and assumes sufficient reaction Qi and successful stabilization. "
                             + "Other outcomes require different focus or refinement conditions. "
                             + "Click the ghost pill to switch predictions."), mouseX, mouseY);
                 }
