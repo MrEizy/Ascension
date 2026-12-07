@@ -1451,6 +1451,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.mode.meditation", "Meditation");
         add("ascension.mode.unknown", "Unknown Mode");
         add("gui.ascension.mode_wheel.active", "%s (On)");
+        add("gui.ascension.mode_wheel.empty", "No modes");
         add("ascension.mode.breakthrough.not_ready", "Your cultivation bar must be full to break through");
         add("ascension.skill.mode.breakthrough.name", "Breakthrough");
         add("ascension.skill.mode.breakthrough.desc", "Hold to gather everything you have cultivated and break through to the next realm. Only works with a full cultivation bar.");

@@ -632,7 +632,7 @@ Persistent form visuals use `ascension:persistent_visual`:
 
 # Cultivation manuals and modes
 A cultivation manual is one hotbar slot that holds everything a manual teaches: an always-on effect, its cultivation, and a mode wheel. Two skill types are manuals:
-- an `ascension:active` skill with a `cultivate` action (the qi and soul manuals in `skills/castable/cultivation/`), whose own cast is the Cultivation mode;
+- an `ascension:active` skill with a `cultivate` action (the qi and soul manuals in `skills/castable/cultivation/`), whose own cast is the Cultivation mode. A manual with `use_default_modes: false` whose modes all name their own skill has no Cultivation mode: the Soul Absorption Manual's `cultivate` action has `rate: 0` only to mark it as the soul path's manual, and Soul Reaping fills the bar;
 - every `ascension:body_cultivation` skill. It can be put in a hotbar slot, and pressing it with the Cultivation mode picked switches tempering on or off. Tempering keeps running while the manual isn't on the hotbar.
 
 Press **Shift + the skill wheel key** while a manual is the selected slot to open its mode wheel. The mode under the mouse when the wheel closes is picked, and is remembered for that manual through death and relogging. Pressing the slot then casts the picked mode's skill.
@@ -662,7 +662,7 @@ A mode entry (also the shape of the default set):
 | `name` | Optional. The name on the wheel, otherwise the mode skill's name |
 | `skill` | Optional. The skill cast when the slot is pressed with this mode picked. Without it, the manual itself is cast |
 | `requires_full_bar` | Optional, default `false`. The mode is greyed out and can't be used until the manual's path has a full bar |
-| `active_while` | Optional. A state that, while it holds, lights the mode up on the wheel (a pale jade segment and "(On)" after the name) to show it is switched on. `cultivation_suppressed` (Dao Foundation building is on) or `manual_enabled` (the manual skill itself is toggled on, as a body manual's tempering) |
+| `active_while` | Optional. A state that, while it holds, lights the mode up on the wheel (a pale jade segment and "(On)" after the name) to show it is switched on. `cultivation_suppressed` (Dao Foundation building is on), `manual_enabled` (the manual skill itself is toggled on, as a body manual's tempering) or `skill_enabled` (the passive the mode's skill switches with `toggle_passive` is on, as the Soul Absorption Manual's Reaper's Veil). A passive switched this way is left out of the skill list while the manual is owned, since the wheel reaches it |
 
 The manual grants the skills its modes name to whoever has the manual, and they go when the manual goes. Put them in the `ascension:hidden` skill tag so they don't show on the skill screen.
 

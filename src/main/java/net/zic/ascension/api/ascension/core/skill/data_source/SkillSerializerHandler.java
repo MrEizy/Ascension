@@ -18,7 +18,6 @@ public class SkillSerializerHandler implements SerializerHandler<SkillHolder> {
             try {
                 SkillInstance<?> instance = SkillInstance.read(skillInput,access);
                 if(instance == null) continue;
-                AscensionCraft.LOGGER.debug("Reading Skill {}",instance.getSkillId());
                 holder.addCachedSkill(instance);
             }catch (Exception e){
                 AscensionCraft.LOGGER.debug("Error loading skill");

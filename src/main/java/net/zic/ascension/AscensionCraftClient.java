@@ -27,7 +27,6 @@ import net.zic.ascension.client.particle.ParticleFieldController;
 import net.zic.ascension.client.animation.PlayerAnimations;
 import net.zic.ascension.client.particle.ParticleFieldParticle;
 import net.zic.ascension.client.gui.AscensionHudOverlay;
-import net.zic.ascension.client.gui.QiCoatingWheelOverlay;
 import net.zic.ascension.client.gui.ManualModeWheelOverlay;
 import net.zic.ascension.client.gui.SkillWheelOverlay;
 import net.zic.ascension.client.renderer.TabletOutlineRenderer;
@@ -229,7 +228,6 @@ public class AscensionCraftClient {
             TabletKeybindHandler.onClientTick(event);
             IntrospectionKeybindHandler.onClientTick(event);
             SkillWheelOverlay.onClientTick();
-            QiCoatingWheelOverlay.onClientTick();
             ManualModeWheelOverlay.onClientTick();
             ParticleFieldController.tick();
             PlayerAnimations.tick();

@@ -46,6 +46,17 @@
     }
   },
   "path_bonus": {
+    "ascension:authority": {
+      "ascension:foundation/essence": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_five_element_spirit_vessel_physique_authority_essence",
+            "value": 0.25
+          }
+        ],
+        "multiplier": []
+      }
+    },
     "ascension:affinity": {
       "ascension:foundation/essence": {
         "flat": [

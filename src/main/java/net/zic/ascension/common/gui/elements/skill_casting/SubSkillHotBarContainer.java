@@ -12,8 +12,8 @@ import net.zic.ascension.AscensionCraft;
 import java.util.List;
 
 /**
- * A sub wheel opened over one hotbar skill: the skill wheel's look, with named options to pick around it. Used for the Qi
- * Coating elements (QiCoatingWheelOverlay) and a cultivation manual's modes (ManualModeWheelOverlay). Options marked active
+ * A sub wheel opened over one hotbar skill: the skill wheel's look, with named options to pick around it. Used by the mode
+ * wheel (ManualModeWheelOverlay) for a manual's modes and a Qi Coating skill's elements. Options marked active
  * (a mode that is switched on) keep a lighter segment lit behind them.
  */
 public class SubSkillHotBarContainer {
@@ -46,6 +46,12 @@ public class SubSkillHotBarContainer {
     private List<Component> names = List.of();
     private int hovered = -1;
     private boolean[] active = new boolean[0];
+    //shown in the middle when there is nothing to pick
+    private Component emptyText = Component.translatable("gui.ascension.mode_wheel.empty");
+
+    public void setEmptyText(Component emptyText) {
+        this.emptyText = emptyText;
+    }
 
     public void setNames(List<Component> names) {
         this.names = List.copyOf(names);
@@ -66,7 +72,7 @@ public class SubSkillHotBarContainer {
     public void render(GuiGraphicsExtractor graphics) {
         renderWheelBackground(graphics);
         if (names.isEmpty()) {
-            renderCentered(graphics, Component.translatable("gui.ascension.qi_coating_wheel.empty"), WHEEL_LEFT + CENTER, WHEEL_TOP + CENTER - 4);
+            renderCentered(graphics, emptyText, WHEEL_LEFT + CENTER, WHEEL_TOP + CENTER - 4);
             return;
         }
         renderActiveSegments(graphics);

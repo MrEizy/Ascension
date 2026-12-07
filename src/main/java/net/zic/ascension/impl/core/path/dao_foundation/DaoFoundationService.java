@@ -9,6 +9,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.CoreRegistries;
 import net.zic.ascension.api.ascension.core.alchemy.medicinal.MedicinalImpurities;
@@ -221,6 +222,33 @@ public final class DaoFoundationService {
         if (path.dropRealmsAbove(foundation.getData(), event.getPathInstance().getCurrentMajorRealm())) {
             refreshParentStats(source, foundation);
             AscensionOriginSourceHelper.markPathDirty(source, foundation.getPathId());
+        }
+    }
+
+    /**
+     * Retries a full foundation tier whose next tier was blocked (a Peerless needing fewer impurities). Progress sources skip
+     * a full bar, so without this the tier would stay stuck after the player met the requirement. Only while Foundation mode
+     * is on, so the blocked reason only shows to someone building a foundation.
+     */
+    @SubscribeEvent
+    public static void onPlayerTick(PlayerTickEvent.Post event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || player.tickCount % DaoFoundationPath.BLOCKED_MESSAGE_INTERVAL != 0
+                || !CultivationUtil.isCultivationSuppressed(player)) {
+            return;
+        }
+        OriginSource source = AscensionOriginSourceHelper.getEntitySource(player);
+        if (source == null) {
+            return;
+        }
+        for (PathInstance<?> instance : AscensionOriginSourceHelper.getPathInstances(source)) {
+            if (instance.getPath() instanceof DaoFoundationPath foundation
+                    && foundation.canBreakthrough(instance.as(DaoFoundationPath.class).getData())
+                    && foundation.breakthrough(source, instance.as(DaoFoundationPath.class), player)) {
+                AscensionOriginSourceHelper.markPathDirty(source, instance.getPathId());
+                //one tier per check
+                return;
+            }
         }
     }
 

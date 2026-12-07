@@ -15,6 +15,23 @@
   "max_minor_realm": 2,
   "on_added": [
     {
+      "type": "ascension:give_path_bonuses",
+      "conflict_action": "replace",
+      "bonuses": {
+        "ascension:authority": {
+          "ascension:foundation/body": {
+            "flat": [
+              {
+                "id": "ascension:3_heaven_storm_gods_dance_authority_body",
+                "value": 0.35
+              }
+            ],
+            "multiplier": []
+          }
+        }
+      }
+    },
+    {
       "type": "ascension:grant_skills",
       "skills": [
         "ascension:body_cultivation/storm_gods_dance",

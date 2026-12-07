@@ -9,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.zic.ascension.api.ascension.core.CoreAttachments;
 import net.zic.ascension.api.ascension.core.CoreRegistries;
 import net.zic.ascension.api.ascension.core.path.PathInstance;
+import net.zic.ascension.api.ascension.core.qi_coating.QiCoatingChannel;
 import net.zic.ascension.api.ascension.core.skill.castable.CastingSkillInstance;
 import net.zic.ascension.api.ascension.core.skill.castable.SkillSlot;
 import net.zic.ascension.api.ascension.core.skill.Skill;
@@ -21,6 +22,7 @@ import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.common.data_attachements.AscensionAttachments;
 import net.zic.ascension.impl.core.skill.castable.ActiveSkill;
+import net.zic.ascension.impl.core.skill.castable.QiCoatingSelectionService;
 import net.zic.ascension.impl.core.skill.castable.SkillActions;
 import net.zic.ascension.skill_casting.SkillCastHandler;
 import net.zic.ascension.util.CultivationUtil;
@@ -34,13 +36,50 @@ import java.util.Optional;
 /**
  * The modes of cultivation manuals: which modes a manual offers (the default set merged with its own), which one the player
  * picked, what pressing the manual's slot casts, and the mode skills a manual grants. Called by ActiveSkill and
- * BodyCultivationSkill (grants), SkillCastHandler (the slot redirect), the Breakthrough action and the mode wheel.
+ * BodyCultivationSkill (grants), SkillCastHandler (the slot redirect), the Breakthrough action and the mode wheel. The
+ * wheel also opens over Qi Coating skills, whose modes are the elements (wheelModes, wheelPick, select).
  */
 @NullMarked
 public final class ManualModeService {
-    public static final Identifier DEFAULT_SET = ManualSkill.DEFAULT_MODE_SET;
-
     private ManualModeService() {
+    }
+
+    /**
+     * The options on the mode wheel of a hotbar skill: a manual's modes, or a Qi Coating skill's elements (one mode per
+     * element the origin can pick, see QiCoatingSelectionService.modes). Empty for a skill without a wheel.
+     */
+    public static List<ModeEntry> wheelModes(Identifier skillId, @Nullable OriginSource source, RegistryAccess access) {
+        ManualSkill manual = manual(skillId, access);
+        if (manual != null && manual.isManual()) {
+            return modes(manual, access);
+        }
+        Optional<QiCoatingChannel> channel = QiCoatingSelectionService.channelOfCastable(skillId, access);
+        return channel.isEmpty() || source == null ? List.of() : QiCoatingSelectionService.modes(source, channel.get(), access);
+    }
+
+    //whether the skill opens a mode wheel (Shift + the skill wheel key): a manual or a Qi Coating skill
+    public static boolean hasWheel(Identifier skillId, RegistryAccess access) {
+        ManualSkill manual = manual(skillId, access);
+        return manual != null && manual.isManual() || QiCoatingSelectionService.channelOfCastable(skillId, access).isPresent();
+    }
+
+    /**
+     * The id of the wheel option the entity has picked for a skill: the manual's picked mode, or the coating element the
+     * channel shows (the stored pick while it is still offered, else the first). Null when there is nothing to pick.
+     */
+    public static @Nullable Identifier wheelPick(LivingEntity entity, Identifier skillId, List<ModeEntry> modes) {
+        RegistryAccess access = entity.registryAccess();
+        ManualSkill manual = manual(skillId, access);
+        if (manual != null && manual.isManual()) {
+            ModeEntry entry = picked(entity, skillId, manual);
+            return entry == null ? null : entry.id();
+        }
+        Optional<QiCoatingChannel> channel = QiCoatingSelectionService.channelOfCastable(skillId, access);
+        if (channel.isEmpty() || modes.isEmpty()) {
+            return null;
+        }
+        Optional<Identifier> stored = entity.getData(CoreAttachments.QI_COATING_SELECTION).get(channel.get());
+        return stored.isPresent() && find(modes, stored.get()) != null ? stored.get() : modes.getFirst().id();
     }
 
     /**
@@ -88,11 +127,17 @@ public final class ManualModeService {
     }
 
     /**
-     * Stores the player's pick for a manual, if they own the manual and it offers the mode.
+     * Stores the player's pick on a skill's mode wheel, if they own the skill and it offers the option: a manual's mode, or a
+     * Qi Coating skill's element (which also switches a coating that is on, QiCoatingSelectionService.select).
      */
     public static void select(ServerPlayer player, Identifier manualId, Identifier modeId) {
         OriginSource source = AscensionOriginSourceHelper.getEntitySource(player);
         if (source == null || !AscensionOriginSourceHelper.hasSkill(source, manualId)) {
+            return;
+        }
+        Optional<QiCoatingChannel> channel = QiCoatingSelectionService.channelOfCastable(manualId, player.registryAccess());
+        if (channel.isPresent()) {
+            QiCoatingSelectionService.select(player, channel.get(), modeId);
             return;
         }
         ManualSkill manual = manual(manualId, player.registryAccess());

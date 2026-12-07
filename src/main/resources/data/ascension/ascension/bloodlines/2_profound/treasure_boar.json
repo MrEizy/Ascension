@@ -12,6 +12,28 @@
       "condition": "ascension:all_purity",
       "actions": [
         {
+          "type": "ascension:give_path_bonuses_using_purity",
+          "conflict_action": "replace",
+          "bonuses": {
+            "ascension:bloodline_authority": {
+              "ascension:foundation/body": {
+                "flat": [
+                  {
+                    "id": "ascension:2_profound_treasure_boar_authority_body",
+                    "value": 0.001
+                  }
+                ],
+                "multiplier": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "condition": "ascension:all_purity",
+      "actions": [
+        {
           "type": "ascension:give_stats_using_purity",
           "conflict_action": "replace",
           "stats": {

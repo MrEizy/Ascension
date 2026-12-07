@@ -1874,6 +1874,7 @@
   "gui.ascension.introspection.toggle_passive.disable": "Disable passive",
   "gui.ascension.introspection.toggle_passive.enable": "Enable passive",
   "gui.ascension.mode_wheel.active": "%s (On)",
+  "gui.ascension.mode_wheel.empty": "No modes",
   "gui.ascension.npc.aggressive": "You have already challenged this cultivator.",
   "gui.ascension.npc.challenge": "Challenge",
   "gui.ascension.npc.challenge_ended": "The challenge has ended.",

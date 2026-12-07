@@ -34,8 +34,8 @@ import java.util.List;
 public class DaoFoundationPath extends SimplePath {
     //it mirrors the parent's major realms, which a path can't look up without an origin
     private static final int MAX_MAJOR_REALMS = 1000;
-    //how often a blocked Peerless repeats its reason while progress keeps arriving
-    private static final int BLOCKED_MESSAGE_INTERVAL = 40;
+    //how often a blocked Peerless is retried (DaoFoundationService.onPlayerTick) and repeats its reason while Foundation mode is on
+    static final int BLOCKED_MESSAGE_INTERVAL = 40;
 
     private final Identifier parent;
     private final int migrationTier;
@@ -82,13 +82,7 @@ public class DaoFoundationPath extends SimplePath {
      * The stat scale of the tier held in a parent major realm, or of the first tier (Weak) if none is held there yet.
      */
     public double statScale(SimplePathData data, int majorRealm) {
-        MajorRealmDefinition ladder = getRealmDefinition(majorRealm);
-        if (ladder == null || majorRealm < 0) {
-            return 0.0D;
-        }
-        List<MajorRealm> held = heldRealms(data);
-        int tier = majorRealm < held.size() ? held.get(majorRealm).getCurrentRealm() : 0;
-        MinorRealmDefinition definition = ladder.realmDefinition(Math.clamp(tier, 0, ladder.getMaxRealm()));
+        MinorRealmDefinition definition = heldTier(data, majorRealm);
         return definition == null ? 0.0D : definition.statScale();
     }
 
@@ -97,14 +91,19 @@ public class DaoFoundationPath extends SimplePath {
      * CultivationAuthority reads it for the parent's current major realm only.
      */
     public double authority(SimplePathData data, int majorRealm) {
+        MinorRealmDefinition definition = heldTier(data, majorRealm);
+        return definition == null ? 0.0D : definition.authority();
+    }
+
+    //the tier held in a parent major realm, Weak if none is held there yet, null outside the ladders
+    private @Nullable MinorRealmDefinition heldTier(SimplePathData data, int majorRealm) {
         MajorRealmDefinition ladder = getRealmDefinition(majorRealm);
         if (ladder == null || majorRealm < 0) {
-            return 0.0D;
+            return null;
         }
         List<MajorRealm> held = heldRealms(data);
         int tier = majorRealm < held.size() ? held.get(majorRealm).getCurrentRealm() : 0;
-        MinorRealmDefinition definition = ladder.realmDefinition(Math.clamp(tier, 0, ladder.getMaxRealm()));
-        return definition == null ? 0.0D : definition.authority();
+        return ladder.realmDefinition(Math.clamp(tier, 0, ladder.getMaxRealm()));
     }
 
     /**

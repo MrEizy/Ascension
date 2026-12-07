@@ -29,21 +29,24 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The mode wheel of a cultivation manual: Shift + the skill wheel key while a manual is the selected hotbar skill. It lists
- * the manual's modes (ManualModeService.modes); the one under the mouse when the wheel closes is picked, and pressing the
- * manual's slot then casts that mode's skill. A mode that needs a full bar is greyed out and can't be picked while the bar
- * isn't full. A mode that is switched on ({@code active_while}, the Dao Foundation mode while Dao Foundation building is
- * on, Tempering while a body manual tempers) is lit up in a lighter colour. Qi Coating skills aren't manuals, so this
- * never opens over them and the coating wheel keeps working. Left-clicking a switchable mode while the wheel is open
- * switches it on or off right there (ServerboundCastManualModePacket) and the light follows; a wheel used that way doesn't
- * change the picked mode when it closes.
- * Ticked and drawn from AscensionCraftClient and AscensionHudOverlay, next to the coating wheel.
+ * The mode wheel: Shift + the skill wheel key while a cultivation manual or a Qi Coating skill is the selected hotbar
+ * skill. It lists the skill's modes (ManualModeService.wheelModes: a manual's modes, a Qi Coating skill's elements); the one
+ * under the mouse when the wheel closes is picked (ServerboundSelectManualModePacket). Pressing a manual's slot then casts
+ * that mode's skill; a Qi Coating skill shows the picked element, switching a coating that is already on. Picking only on
+ * close keeps a coating switch from firing for every element the mouse passes over. A mode that needs a full bar is greyed
+ * out and can't be picked while the bar isn't full. A mode that is switched on ({@code active_while}, the Dao Foundation
+ * mode while Dao Foundation building is on, Tempering while a body manual tempers) is lit up in a lighter colour.
+ * Left-clicking a switchable mode while the wheel is open switches it on or off right there (ServerboundCastManualModePacket)
+ * and the light follows; a wheel used that way doesn't change the picked mode when it closes.
+ * Ticked and drawn from AscensionCraftClient and AscensionHudOverlay.
  */
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID, value = Dist.CLIENT)
 public final class ManualModeWheelOverlay {
     private static @Nullable SubSkillHotBarContainer container;
     private static boolean open;
+    //the wheel's skill: a manual, or a Qi Coating skill when isManual is false
     private static @Nullable Identifier manualId;
+    private static boolean isManual;
     private static List<ModeEntry> modes = List.of();
     //per mode, built when the wheel opens so the render loop doesn't check the bar every frame
     private static boolean[] blocked = new boolean[0];
@@ -68,13 +71,13 @@ public final class ManualModeWheelOverlay {
                 && !minecraft.options.hideGui
                 && ModKeybinds.OPEN_SKILL_WHEEL.isDown()
                 && minecraft.options.keyShift.isDown()
-                && selectedManual() != null;
+                && selectedWheelSkill() != null;
     }
 
     public static void onClientTick() {
         boolean shouldOpen = wantsOpen();
         if (shouldOpen && !open) {
-            open(selectedManual());
+            open(selectedWheelSkill());
         } else if (!shouldOpen && open) {
             close();
         }
@@ -92,8 +95,8 @@ public final class ManualModeWheelOverlay {
         RadialWheelLayout.render(graphics, container::render);
     }
 
-    //the selected slot's skill id, if it is acting as a cultivation manual
-    private static @Nullable Identifier selectedManual() {
+    //the selected slot's skill id, if it has a mode wheel (a cultivation manual or a Qi Coating skill)
+    private static @Nullable Identifier selectedWheelSkill() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return null;
@@ -104,8 +107,7 @@ public final class ManualModeWheelOverlay {
         if (skill == null) {
             return null;
         }
-        ManualSkill manual = ManualModeService.manual(skill, minecraft.level.registryAccess());
-        return manual != null && manual.isManual() ? skill : null;
+        return ManualModeService.hasWheel(skill, minecraft.level.registryAccess()) ? skill : null;
     }
 
     private static void open(@Nullable Identifier openedManual) {
@@ -114,20 +116,23 @@ public final class ManualModeWheelOverlay {
         if (openedManual == null || player == null || minecraft.level == null) {
             return;
         }
+        //null for a Qi Coating skill, whose modes are its elements
         ManualSkill manual = ManualModeService.manual(openedManual, minecraft.level.registryAccess());
-        if (manual == null) {
-            return;
+        if (manual != null && !manual.isManual()) {
+            manual = null;
         }
         if (container == null) {
             container = new SubSkillHotBarContainer();
         }
+        container.setEmptyText(Component.translatable(manual == null ? "gui.ascension.qi_coating_wheel.empty" : "gui.ascension.mode_wheel.empty"));
         open = true;
         manualId = openedManual;
-        modes = ManualModeService.modes(manual, minecraft.level.registryAccess());
+        isManual = manual != null;
+        modes = ManualModeService.wheelModes(openedManual, ClientAscensionData.getSource().orElse(null), minecraft.level.registryAccess());
         blocked = new boolean[modes.size()];
         active = new boolean[modes.size()];
         switchedThisOpen = false;
-        boolean barFull = ManualModeService.barFull(player, manual);
+        boolean barFull = manual != null && ManualModeService.barFull(player, manual);
         List<Component> names = new ArrayList<>(modes.size());
         for (int i = 0; i < modes.size(); i++) {
             ModeEntry entry = modes.get(i);
@@ -136,8 +141,8 @@ public final class ManualModeWheelOverlay {
         }
         baseNames = names;
         refreshActive(true);
-        ModeEntry picked = ManualModeService.picked(player, openedManual, manual);
-        hovered = picked == null ? -1 : modes.indexOf(picked);
+        Identifier picked = ManualModeService.wheelPick(player, openedManual, modes);
+        hovered = indexOf(picked);
         container.setHovered(hovered);
         minecraft.mouseHandler.releaseMouse();
     }
@@ -148,14 +153,16 @@ public final class ManualModeWheelOverlay {
         LocalPlayer player = minecraft.player;
         if (player != null && manualId != null && !switchedThisOpen && hovered >= 0 && hovered < modes.size() && !blocked[hovered]) {
             Identifier picked = modes.get(hovered).id();
-            boolean changed = !player.getData(CoreAttachments.MANUAL_MODE_SELECTION).get(manualId).map(picked::equals).orElse(false);
-            if (changed) {
+            if (!picked.equals(ManualModeService.wheelPick(player, manualId, modes))) {
                 ClientPacketDistributor.sendToServer(new ServerboundSelectManualModePacket(manualId, picked));
                 //set it here too, so a press right after closing predicts the same cast the server will run
-                player.getData(CoreAttachments.MANUAL_MODE_SELECTION).set(manualId, picked);
+                if (isManual) {
+                    player.getData(CoreAttachments.MANUAL_MODE_SELECTION).set(manualId, picked);
+                }
             }
         }
-        if (minecraft.screen == null) {
+        //letting go of Shift first opens the skill wheel this same tick, which needs the mouse free
+        if (minecraft.screen == null && !SkillWheelOverlay.isOpen()) {
             minecraft.mouseHandler.grabMouse();
         }
     }
@@ -209,6 +216,15 @@ public final class ManualModeWheelOverlay {
         }
         ClientPacketDistributor.sendToServer(new ServerboundCastManualModePacket(manualId, modes.get(hovered).id()));
         switchedThisOpen = true;
+    }
+
+    private static int indexOf(@Nullable Identifier modeId) {
+        for (int i = 0; modeId != null && i < modes.size(); i++) {
+            if (modes.get(i).id().equals(modeId)) {
+                return i;
+            }
+        }
+        return -1;
     }
 
     private static void updateHover() {

@@ -50,6 +50,17 @@
     }
   },
   "path_bonus": {
+    "ascension:authority": {
+      "ascension:foundation/soul": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_dual_soul_authority_soul",
+            "value": 0.1
+          }
+        ],
+        "multiplier": []
+      }
+    },
     "ascension:affinity": {
       "ascension:foundation/soul": {
         "flat": [

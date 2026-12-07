@@ -16,6 +16,28 @@
       "condition": "ascension:all_purity",
       "actions": [
         {
+          "type": "ascension:give_path_bonuses_using_purity",
+          "conflict_action": "replace",
+          "bonuses": {
+            "ascension:bloodline_authority": {
+              "ascension:foundation/body": {
+                "flat": [
+                  {
+                    "id": "ascension:3_heaven_azure_thunder_dragon_bloodline_authority_body",
+                    "value": 0.0025
+                  }
+                ],
+                "multiplier": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "condition": "ascension:all_purity",
+      "actions": [
+        {
           "type": "ascension:give_scaled_purity_stats",
           "scaling": "ascension:bloodline",
           "stats": {
