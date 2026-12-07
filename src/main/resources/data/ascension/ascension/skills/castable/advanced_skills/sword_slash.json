@@ -1,6 +1,6 @@
 {
   "type": "ascension:active_advanced",
-  "name": "Example Sword Slash",
+  "name": "Sword Slash",
   "description": "Cut the air with your sword and send an upright crescent of sword qi flying the way you look, up or down as well as forward. It tears a deep crevasse through everything it meets. Realm and mastery lengthen the cut, widen and deepen the crevasse, and make it hit harder.",
   "target": {
     "type": "ascension:self"
@@ -26,16 +26,16 @@
     {
       "type": "ascension:slash_wave",
       "speed": {
-        "start": 1.4,
-        "per_mastery": 0.15,
-        "max": 3.0
+        "start": 2.34,
+        "per_mastery": 1.2,
+        "max": 100.0
       },
       "range": {
-        "start": 20.0,
-        "per_major_realm": 3.0,
-        "per_mastery": 3.0,
+        "start": 13.0,
+        "per_major_realm": 9.0,
+        "per_mastery": 5.0,
         "path": "ascension:weapon/sword",
-        "max": 90.0
+        "max": 900.0
       },
       "width": {
         "start": 3.0,
@@ -62,10 +62,10 @@
       "damage": {
         "amount": {
           "start": 6.0,
-          "per_major_realm": 2.5,
-          "per_mastery": 2.0,
+          "per_major_realm": 16.5,
+          "per_mastery": 5.0,
           "path": "ascension:weapon/sword",
-          "max": 200.0
+          "max": 20000.0
         },
         "falloff": "linear",
         "damage_type": "minecraft:player_attack",
@@ -87,8 +87,8 @@
         "other": true
       },
       "block_filter": {
-        "max_hardness": 50.0,
-        "blacklist_tag": "minecraft:wither_immune"
+        "allow_fluid_breaking": true,
+        "fluid_update": false
       },
       "block_result": {
         "debris": 2,
@@ -96,53 +96,22 @@
         "effect_chance": 0.1
       },
       "respect_protection": true,
-      "slash": {
-        "shape": {
-          "type": "arc",
-          "radius": {
-            "start": 10.0,
-            "per_major_realm": 1.6,
-            "per_mastery": 1.7,
-            "path": "ascension:weapon/sword",
-            "max": 54.0
-          },
-          "arc": 60,
-          "spacing": 0.35,
-          "thickness": 0.35,
-          "rotation": [
-            0,
-            0,
-            90
-          ],
-          "frame": "look"
+      "tilt": 20,
+      "blade": {
+        "alpha": 0.9,
+        "length": {
+          "start": 10.0,
+          "per_major_realm": 1.6,
+          "per_mastery": 1.7,
+          "path": "ascension:weapon/sword",
+          "max": 54.0
         },
-        "emitter": {
-          "particle": "minecraft:dust",
-          "color": "#D6F1FF",
-          "size": 1.5
-        }
-      },
-      "trail": {
-        "shape": {
-          "type": "box",
-          "radius": 0.4,
-          "height": {
-            "start": 10.0,
-            "per_major_realm": 1.6,
-            "per_mastery": 1.7,
-            "path": "ascension:weapon/sword",
-            "max": 54.0
-          },
-          "length": 0.8,
-          "points": 24,
-          "placement": "random",
-          "frame": "look"
-        },
-        "emitter": {
-          "particle": "minecraft:cloud"
-        }
-      },
-      "tilt": 20
+        "bulge": 0.18,
+        "thickness": 1.12,
+        "inner_color": "#750b04",
+        "outer_color": "#330401",
+        "additive": true
+      }
     },
     {
       "type": "ascension:screen_fx",
@@ -164,7 +133,7 @@
     }
   },
   "cooldown": {
-    "base": 120.0
+    "base": 0.0
   },
   "mastery_cap": "transcendence",
   "mastery_xp": {

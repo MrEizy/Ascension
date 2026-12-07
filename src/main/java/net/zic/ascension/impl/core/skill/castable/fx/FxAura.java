@@ -44,22 +44,20 @@ public final class FxAura {
     public static final Identifier DAMAGE_TAKEN = AscensionCraft.prefix("aura/damage_taken");
     public static final Identifier HIT_DAMAGE = AscensionCraft.prefix("aura/hit_damage");
 
-    /** What casting again does while the aura is up. */
     public enum Stacking implements FxEnum {
         IGNORE, REFRESH, REPLACE, TOGGLE;
         public static final Codec<Stacking> CODEC = FxEnum.codec(Stacking.class);
     }
 
     public enum Layout implements FxEnum {
-        RING, /** flat ring around the caster */
-        WHEEL, /** vertical ring facing the way the caster faces */
+        RING,
+        WHEEL,
         FIGURE_EIGHT,
-        TRAIL, /** each follower trails the caster's path, {@code lag} ticks apart */
-        BEHIND; /** fan behind the caster */
+        TRAIL,
+        BEHIND;
         public static final Codec<Layout> CODEC = FxEnum.codec(Layout.class);
     }
 
-    /** Runs when the aura owner takes damage. absorb = fraction of the hit negated; it is stored (x store_ratio) in a variable. */
     public record Hurt(double absorb, Optional<Identifier> storeVariable, double storeRatio, Optional<FxNum> maxStored,
                        List<SkillAction> actions) {
         public static final Codec<Hurt> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -75,7 +73,6 @@ public final class FxAura {
         }
     }
 
-    /** Runs (target = victim) when the aura owner damages something. */
     public record Hit(int cooldown, List<SkillAction> actions) {
         public static final Codec<Hit> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.INT.optionalFieldOf("cooldown", 0).forGetter(Hit::cooldown),
@@ -87,16 +84,16 @@ public final class FxAura {
         }
     }
 
-    public record Attack(FxNum range, int interval, FxTargeting.Selection select, FxTargeting.TargetFilter filter,
-                         int targets, Optional<FxDamage> damage, List<SkillAction> onHit, Optional<FxParticles.Emitter> beam,
+    public record Attack(FxNum range, int interval, FxCombat.Selection select, FxCombat.TargetFilter filter,
+                         int targets, Optional<FxCombat.Damage> damage, List<SkillAction> onHit, Optional<FxParticles.Emitter> beam,
                          int beamPoints, Optional<FxParticles.Burst> impact, Optional<Identifier> sound) {
         public static final Codec<Attack> CODEC = RecordCodecBuilder.create(i -> i.group(
                 FxNum.CODEC.optionalFieldOf("range", FxNum.of(10.0D)).forGetter(Attack::range),
                 Codec.INT.optionalFieldOf("interval", 20).forGetter(Attack::interval),
-                FxTargeting.Selection.CODEC.optionalFieldOf("select", FxTargeting.Selection.NEAREST).forGetter(Attack::select),
-                FxTargeting.TargetFilter.CODEC.optionalFieldOf("filter", FxTargeting.TargetFilter.DEFAULT).forGetter(Attack::filter),
+                FxCombat.Selection.CODEC.optionalFieldOf("select", FxCombat.Selection.NEAREST).forGetter(Attack::select),
+                FxCombat.TargetFilter.CODEC.optionalFieldOf("filter", FxCombat.TargetFilter.DEFAULT).forGetter(Attack::filter),
                 Codec.INT.optionalFieldOf("targets", 1).forGetter(Attack::targets),
-                FxDamage.CODEC.optionalFieldOf("damage").forGetter(Attack::damage),
+                FxCombat.Damage.CODEC.optionalFieldOf("damage").forGetter(Attack::damage),
                 SkillAction.CODEC.listOf().optionalFieldOf("on_hit", List.of()).forGetter(Attack::onHit),
                 FxParticles.Emitter.CODEC.optionalFieldOf("beam").forGetter(Attack::beam),
                 Codec.INT.optionalFieldOf("beam_points", 20).forGetter(Attack::beamPoints),
@@ -109,7 +106,6 @@ public final class FxAura {
         }
     }
 
-    /** A group of followers: orbiting orbs, a trailing chain, a wheel of blades... drawn with particles, optionally attacking. */
     public record Orbital(FxNum count, Layout layout, FxNum radius, double height, double bobAmplitude, double bobSpeed,
                           double angularSpeed, double spread, int lag, Optional<FxParticles.Burst> body,
                           Optional<FxParticles.Burst> trail, Optional<Attack> attack) {
@@ -154,8 +150,7 @@ public final class FxAura {
         }
     }
 
-    // ── runtime ────────────────────────────────────────────────────────────────────────
-
+    //runtime
     private static final Map<UUID, Map<Identifier, Session>> SESSIONS = new HashMap<>();
     private static boolean inHitHook;
 
@@ -194,7 +189,6 @@ public final class FxAura {
         return m != null && m.containsKey(key);
     }
 
-    /** Ends (without running on_end) every aura this skill started on the entity. Called when the skill is removed. */
     public static void endAllForSkill(LivingEntity entity, Identifier skill) {
         Map<Identifier, Session> m = SESSIONS.get(entity.getUUID());
         if (m == null) return;
@@ -280,8 +274,7 @@ public final class FxAura {
         if (s.age >= s.duration) end(s, true);
     }
 
-    // ── orbitals ───────────────────────────────────────────────────────────────────────
-
+    //orbitals
     private static Vec3 orbitPos(Session s, LivingEntity owner, OrbGroup g, int idx, double r) {
         Orbital o = g.spec;
         Vec3 base = owner.position().add(0.0D, o.height(), 0.0D);
@@ -290,7 +283,7 @@ public final class FxAura {
         float yaw = owner.getYRot();
         return switch (o.layout()) {
             case RING -> base.add(Math.cos(a) * r, bob, Math.sin(a) * r);
-            case WHEEL -> base.add(FxShape.Frame.YAW.toWorld(new Vec3(Math.cos(a) * r, Math.sin(a) * r, 0.0D), yaw, 0.0F)).add(0, bob, 0);
+            case WHEEL -> base.add(FxParticles.Shape.Frame.YAW.toWorld(new Vec3(Math.cos(a) * r, Math.sin(a) * r, 0.0D), yaw, 0.0F)).add(0, bob, 0);
             case FIGURE_EIGHT -> base.add(Math.cos(a) * r, bob, Math.sin(a) * Math.cos(a) * r);
             case TRAIL -> {
                 int lag = Math.min(s.history.size() - 1, o.lag() * (idx + 1));
@@ -299,7 +292,7 @@ public final class FxAura {
             }
             case BEHIND -> {
                 double t = ((idx + 0.5D) / g.count - 0.5D) * Math.toRadians(o.spread()) + Math.sin(s.age * 0.05D + idx) * 0.1D;
-                yield base.add(FxShape.Frame.YAW.toWorld(new Vec3(Math.sin(t) * r, bob, -Math.cos(t) * r), yaw, 0.0F));
+                yield base.add(FxParticles.Shape.Frame.YAW.toWorld(new Vec3(Math.sin(t) * r, bob, -Math.cos(t) * r), yaw, 0.0F));
             }
         };
     }
@@ -332,10 +325,10 @@ public final class FxAura {
         List<LivingEntity> candidates = s.level.getEntitiesOfClass(LivingEntity.class, owner.getBoundingBox().inflate(range),
                 e -> a.filter().test(owner, e) && e.distanceToSqr(owner) <= range * range);
         if (candidates.isEmpty()) {
-            g.cooldown[idx] = 5; // nothing in range: look again shortly instead of every tick
+            g.cooldown[idx] = 5;
             return;
         }
-        for (LivingEntity target : FxTargeting.select(candidates, a.select(), a.targets(), pos, rng, owner)) {
+        for (LivingEntity target : FxCombat.select(candidates, a.select(), a.targets(), pos, rng, owner)) {
             Vec3 center = target.getBoundingBox().getCenter();
             a.beam().ifPresent(b -> FxParticles.emitLine(s.level, b, pos, center, a.beamPoints(), sv, rng));
             SkillActionContext c = ctx(s, owner, target);
@@ -350,8 +343,7 @@ public final class FxAura {
         g.cooldown[idx] = Math.max(1, a.interval());
     }
 
-    // ── events ─────────────────────────────────────────────────────────────────────────
-
+    //events
     @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
     public static final class Events {
         @SubscribeEvent
@@ -362,7 +354,6 @@ public final class FxAura {
             }
         }
 
-        /** Absorbs / stores damage taken by an aura owner. */
         @SubscribeEvent
         public static void onHurt(LivingDamageEvent.Pre event) {
             LivingEntity victim = event.getEntity();
@@ -389,7 +380,6 @@ public final class FxAura {
             }
         }
 
-        /** Runs the aura's hit actions when its owner damages something. */
         @SubscribeEvent
         public static void onHit(LivingDamageEvent.Post event) {
             if (inHitHook || event.getEntity().level().isClientSide()) return;

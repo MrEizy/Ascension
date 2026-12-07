@@ -7,8 +7,8 @@ import net.minecraft.world.phys.Vec3;
 import java.util.UUID;
 
 /**
- * One client-side visual drawn by the UniversalRenderer. Plain data (server builds it, a packet carries it, the client draws it).
- * The same record covers every kind; each kind reads the fields it needs and ignores the rest.
+ * One client-side visual drawn by the UniversalRenderer.
+ * The same record covers every kind each kind reads the fields it needs and ignores the rest.
  */
 public record RenderEffect(
         Identifier key, Kind kind,
@@ -22,25 +22,22 @@ public record RenderEffect(
         float waveSpeed,
         boolean throughWalls, boolean additive, boolean hemisphere,
         long[] blocks, int[] blockColors,
-        int[] entityIds, boolean reveal
+        int[] entityIds, boolean reveal,
+        Vec3 direction, float roll,
+        float vignette, float shake, float fovDelta, String postEffect,
+        int outerColor
 ) {
-    /**
-     * WAVE: expanding shell that lights up the scene (fullscreen depth pass). BLOCK_OUTLINES: connected see-through outlines
-     * around blocks, revealed by a wave. RING: flat ring on the ground: static and pulsing, or rings that start at the centre
-     * and expand. DISC: filled glow on the ground. COLUMN: a cylinder wall of mist with light that flows up or down.
-     * DOME: a sphere or hemisphere shell (shields, domains).
-     * <p>
-     * A WAVE with {@code reveal} set (Divine Sense) also outlines the listed {@code entityIds} as the wave reaches them, for as
-     * long as the effect lasts, and lights up hidden things the wave passes (treasure veins, via UniversalRenderer.isWaveReaching).
-     */
+
     public enum Kind {
-        WAVE, BLOCK_OUTLINES, RING, DISC, COLUMN, DOME
+        WAVE, BLOCK_OUTLINES, RING, DISC, COLUMN, DOME, SLASH, SCREEN
     }
 
     public RenderEffect {
         blocks = blocks == null ? new long[0] : blocks;
         blockColors = blockColors == null ? new int[0] : blockColors;
         entityIds = entityIds == null ? new int[0] : entityIds;
+        direction = direction == null ? Vec3.ZERO : direction;
+        postEffect = postEffect == null ? "" : postEffect;
         offset = offset == null ? Vec3.ZERO : offset;
         position = position == null ? Vec3.ZERO : position;
     }
@@ -49,24 +46,35 @@ public record RenderEffect(
         return Identifier.fromNamespaceAndPath("ascension", "render/" + UUID.randomUUID());
     }
 
-    /** A wave from a point (Divine Sense, Tremor Sense). */
     public static RenderEffect wave(Identifier key, Vec3 center, float radius, float speed, int durationTicks, int color) {
         return new RenderEffect(key, Kind.WAVE, -1, center, Vec3.ZERO, durationTicks, 0, 0, color, 1.0F, radius, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 1, speed, false, true, false, null, null, null, false);
+                0, 0, 0, 0, 0, 0, 0, 1, speed, false, true, false, null, null, null, false, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0);
     }
 
-    /** Divine Sense: a wave that also outlines the given entities as it reaches them and reveals hidden things it passes. */
     public static RenderEffect divineSense(Identifier key, Vec3 center, float radius, float speed, int durationTicks, int color,
                                            int[] entityIds) {
         return new RenderEffect(key, Kind.WAVE, -1, center, Vec3.ZERO, durationTicks, 0, 0, color, 1.0F, radius, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 1, speed, false, true, false, null, null, entityIds, true);
+                0, 0, 0, 0, 0, 0, 0, 1, speed, false, true, false, null, null, entityIds, true, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0);
     }
 
-    /** Outlines around blocks, revealed as a wave from the centre reaches them. */
+    public static RenderEffect slash(Identifier key, Vec3 start, Vec3 direction, Vec3 shift, float roll, float blocksPerSecond,
+                                     int durationTicks, float length, float bulge, float thickness, int color, int outerColor,
+                                     boolean additive, float alpha) {
+        return new RenderEffect(key, Kind.SLASH, -1, start, shift, durationTicks, 0, 3, color, alpha, length, bulge, thickness,
+                0, 0, 0, 0, 0, 0, 0, 1, blocksPerSecond, true, additive, false, null, null, null, false, direction, roll, 0.0F, 0.0F, 0.0F, "", outerColor);
+    }
+
+    public static RenderEffect screen(Identifier key, int durationTicks, int fadeIn, int fadeOut, int tint, float vignette, float shake,
+                                      float shakeSpeed, float fovDelta, String postEffect, float intensity) {
+        return new RenderEffect(key, Kind.SCREEN, -1, Vec3.ZERO, Vec3.ZERO, durationTicks, fadeIn, fadeOut, tint, intensity,
+                0, 0, 0, shakeSpeed, 0, 0, 0, 0, 0, 0, 1, 0, false, true, false, null, null, null, false, Vec3.ZERO, 0.0F,
+                vignette, shake, fovDelta, postEffect, 0);
+    }
+
     public static RenderEffect blockOutlines(Identifier key, Vec3 center, float radius, float waveSpeed, int durationTicks, int fadeOut,
                                              long[] blocks, int[] colors) {
         return new RenderEffect(key, Kind.BLOCK_OUTLINES, -1, center, Vec3.ZERO, durationTicks, 0, fadeOut, 0xFFFFFF, 1.0F, radius,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 1, waveSpeed, true, false, false, blocks, colors, null, false);
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 1, waveSpeed, true, false, false, blocks, colors, null, false, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0);
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -101,6 +109,13 @@ public record RenderEffect(
         buf.writeVarInt(entityIds.length);
         for (int id : entityIds) buf.writeVarInt(id);
         buf.writeBoolean(reveal);
+        writeVec(buf, direction);
+        buf.writeFloat(roll);
+        buf.writeFloat(vignette);
+        buf.writeFloat(shake);
+        buf.writeFloat(fovDelta);
+        buf.writeUtf(postEffect);
+        buf.writeInt(outerColor);
     }
 
     public static RenderEffect read(FriendlyByteBuf buf) {
@@ -123,9 +138,14 @@ public record RenderEffect(
         int[] entityIds = new int[buf.readVarInt()];
         for (int i = 0; i < entityIds.length; i++) entityIds[i] = buf.readVarInt();
         boolean reveal = buf.readBoolean();
+        Vec3 direction = readVec(buf);
+        float roll = buf.readFloat();
+        float vignette = buf.readFloat(), shake = buf.readFloat(), fovDelta = buf.readFloat();
+        String postEffect = buf.readUtf();
+        int outerColor = buf.readInt();
         return new RenderEffect(key, kind, entityId, position, offset, duration, fadeIn, fadeOut, color, alpha, radius, height, width,
                 pulseSpeed, pulseAmplitude, flowSpeed, flowStrength, bands, streaks, expandPeriod, expandCount, waveSpeed,
-                throughWalls, additive, hemisphere, blocks, colors, entityIds, reveal);
+                throughWalls, additive, hemisphere, blocks, colors, entityIds, reveal, direction, roll, vignette, shake, fovDelta, postEffect, outerColor);
     }
 
     private static void writeVec(FriendlyByteBuf buf, Vec3 v) {

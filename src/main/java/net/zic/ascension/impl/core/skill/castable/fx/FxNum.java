@@ -17,12 +17,12 @@ import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import java.util.Optional;
 
 /**
- * Every number in the fx actions (durations, radii, counts, damage, ranges...). Either a plain number / one of your existing
+ * Every number in the fx actions (durations, radius, counts, damage, ranges etc...). Either a plain number or one of your existing
  * ScaledValues, or a scaling object (the "start" key marks it):
  *
  * { "start": 5.0, "per_major_realm": 1.0, "per_minor_realm": 0.2, "path": "ascension:body",
  *   "per_mastery": 2.0, "attribute": "ascension:skill_damage_multiplier", "attribute_factor": 1.0,
- *   "plus": any ScaledValue, "multiplier": another FxNum, "floor": true, "min": 1.0, "max": 20.0 }
+ *   "plus": any ScaledValue, "multiplier": another FxNum;, "floor": true, "min": 1.0, "max": 20.0 }
  *
  * value = (start + plus + major*per_major_realm + minor*per_minor_realm + ranks*per_mastery + attribute*factor), floored
  * if asked, times multiplier, clamped to min/max. Realm terms need "path" (the path whose realm is read). per_mastery counts
@@ -71,7 +71,7 @@ public record FxNum(ScaledValue plus, double start, double perMajor, double perM
         }
         if (perMastery != 0.0D) {
             double progression = ctx.variables().getOrDefault(TargetingDefinition.Context.EFFECTIVE_PROGRESSION, 0.0D);
-            int ranks = 0; // ranks above Initiate reached: 0..4, same meaning as ScaledValue's per_mastery
+            int ranks = 0;
             for (SkillMasteryRank rank : SkillMasteryRank.values()) {
                 if (rank != SkillMasteryRank.INITIATE && progression >= rank.progression()) ranks++;
             }
