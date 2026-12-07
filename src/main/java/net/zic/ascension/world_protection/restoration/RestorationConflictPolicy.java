@@ -10,10 +10,15 @@ public final class RestorationConflictPolicy {
     public static boolean canRestoreThroughFlow(BlockState original, BlockState temporary,
                                                 BlockState current, boolean protectPending) {
         if (!protectPending || !temporary.isAir() || original.isAir() || original.hasBlockEntity()
-                || !original.getFluidState().isEmpty() || current.hasBlockEntity()) {
+                || current.hasBlockEntity()) {
             return false;
         }
-        return (current.is(Blocks.WATER) || current.is(Blocks.LAVA))
-                && !current.getFluidState().isEmpty() && !current.getFluidState().isSource();
+        if (!(current.is(Blocks.WATER) || current.is(Blocks.LAVA))
+                || current.getFluidState().isEmpty() || current.getFluidState().isSource()) {
+            return false;
+        }
+        return original.getFluidState().isEmpty()
+                || (original.is(Blocks.WATER) && current.is(Blocks.WATER))
+                || (original.is(Blocks.LAVA) && current.is(Blocks.LAVA));
     }
 }

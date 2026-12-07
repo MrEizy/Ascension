@@ -1,6 +1,8 @@
 package net.zic.ascension.world_protection.restoration;
 
 import com.mojang.logging.LogUtils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Block;
 import net.zic.ascension.world_protection.snapshot.BlockSnapshot;
@@ -117,6 +119,7 @@ public final class RestorationScheduler {
         if (current.equals(snapshot.originalState())) {
             WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
             snapshots.remove(snapshot);
+            resumeFluids(level, position, snapshot);
             return Outcome.ALREADY_RESTORED;
         }
         if (level.getBlockEntity(position) != null || current.hasBlockEntity()) {
@@ -156,10 +159,25 @@ public final class RestorationScheduler {
                 && level.getBlockState(position).equals(snapshot.originalState())) {
             WorldProtectionStorage.remove(chunk, snapshot.packedPosition());
             snapshots.remove(snapshot);
+            resumeFluids(level, position, snapshot);
             return flowingFluid ? Outcome.FLOWING_FLUID_RESTORED : Outcome.RESTORED;
         }
         retry(snapshots, snapshot, tick + RETRY_DELAY_TICKS);
         return Outcome.RETRIED;
+    }
+
+    private static void resumeFluids(ServerLevel level, BlockPos position, BlockSnapshot snapshot) {
+        if (snapshot.originalState().getFluidState().isEmpty() && snapshot.temporaryState().getFluidState().isEmpty()) return;
+        scheduleFluid(level, position);
+        for (Direction direction : Direction.values()) scheduleFluid(level, position.relative(direction));
+    }
+
+    private static void scheduleFluid(ServerLevel level, BlockPos position) {
+        if (!level.isInWorldBounds(position)) return;
+        var chunk = level.getChunkSource().getChunkNow(position.getX() >> 4, position.getZ() >> 4);
+        if (chunk == null) return;
+        var fluid = chunk.getBlockState(position).getFluidState();
+        if (!fluid.isEmpty()) level.scheduleTick(position, fluid.getType(), fluid.getType().getTickDelay(level));
     }
 
     private static void retainConflict(SnapshotStore snapshots, BlockSnapshot snapshot, LevelChunk chunk) {

@@ -46,7 +46,7 @@ public final class WorldProtectionConfig {
         builder.push("protection");
         PROTECT_INVENTORIES = builder.define("protect_inventories", true);
         PROTECT_UNBREAKABLE = builder.define("protect_unbreakable", true);
-        PROTECT_FLUIDS = builder.define("protect_fluids", true);
+        PROTECT_FLUIDS = builder.define("protect_fluids", false);
         WHITELIST_ONLY = builder.define("whitelist_only", false);
         WHITELIST = builder.defineListAllowEmpty("whitelist", List.<String>of(), () -> "minecraft:stone", WorldProtectionConfig::validSelector);
         BLACKLIST = builder.defineListAllowEmpty("blacklist", List.of(

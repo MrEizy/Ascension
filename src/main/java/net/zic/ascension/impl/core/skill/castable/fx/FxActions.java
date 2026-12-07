@@ -676,6 +676,7 @@ public final class FxActions {
     }
 
     private static void carve(Wave w, LivingEntity owner, double step, RandomSource rng) {
+        if (owner == null && w.spec.respectProtection()) return;
         AABB box = slabBounds(w, step);
         for (int x = (int) Math.floor(box.minX); x <= (int) Math.ceil(box.maxX); x++) {
             for (int y = (int) Math.floor(box.minY); y <= (int) Math.ceil(box.maxY); y++) {
@@ -686,7 +687,7 @@ public final class FxActions {
                     if (!inSlab(w, rel.dot(w.dir), rel.dot(w.right) + fuzz * 0.9D, rel.dot(w.up), step, 0.0D)) continue;
                     BlockPos pos = new BlockPos(x, y, z);
                     if (!w.level.isInWorldBounds(pos)) continue;
-                    FxBlocks.breakOne(w.level, pos, owner, w.pos, w.spec.blockFilter(), w.spec.blockResult(), w.spec.respectProtection(), rng);
+                    FxBlocks.breakOne(w.level, pos, owner, w.pos, w.spec.blockFilter(), w.spec.blockResult(), w.spec.respectProtection(), rng, w.ctx.skill());
                 }
             }
         }

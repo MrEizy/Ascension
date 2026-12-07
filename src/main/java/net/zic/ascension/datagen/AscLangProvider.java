@@ -1218,35 +1218,6 @@ public class AscLangProvider extends LanguageProvider {
 
 
 
-
-
-        //Technique Items
-        add("ascension.technique.page_number", "Page %s");
-        add("ascension.technique.technique_page", "Technique Page");
-        add("item.ascension.technique_binder", "Technique Binder");
-        add("item.ascension.technique_page.named", "%s: %s");
-        add("ascension.binder.empty", "Empty. Hold it in your off hand and use a technique page.");
-        add("ascension.binder.technique", "Technique: %s");
-        add("ascension.binder.progress", "Pages: %s / %s");
-        add("ascension.page.invalid", "This page does not belong to a lost technique");
-        add("ascension.page.mismatch", "This page is from a different technique than the binder");
-        add("ascension.page.duplicate", "The binder already has this page");
-        add("ascension.page.added", "%s added (%s/%s)");
-        add("ascension.page.complete", "%s manual complete");
-
-
-
-        //Pages
-        add("ascension.technique.cinderveil_flame_battle_art.page.0", "Page One: Kindling the Cinder");
-        add("ascension.technique.cinderveil_flame_battle_art.page.1", "Page Two: Veil of Ash");
-        add("ascension.technique.cinderveil_flame_battle_art.page.2", "Page Three: The Burning Touch");
-        add("ascension.technique.cinderveil_flame_battle_art.page.3", "Page Four: Cinderburst");
-
-
-
-
-
-
         //Technique Items
         add("ascension.technique.page_number", "Page %s");
         add("ascension.technique.technique_page", "Technique Page");
