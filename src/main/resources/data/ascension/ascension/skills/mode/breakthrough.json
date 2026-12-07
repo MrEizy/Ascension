@@ -1,0 +1,33 @@
+{
+  "type": "ascension:active",
+  "name": { "translate": "ascension.skill.mode.breakthrough.name" },
+  "description": { "translate": "ascension.skill.mode.breakthrough.desc" },
+  "cast": {
+    "mode": "channel",
+    "maximum_ticks": 600,
+    "animation": {
+      "id": "ascension:meditate",
+      "seated_from": 2.0,
+      "seated_only": true,
+      "seated_end": "ascension:meditate_land"
+    },
+    "interruption": {
+      "damage_threshold": 1.0
+    }
+  },
+  "require_targets": false,
+  "actions": [
+    {
+      "type": "ascension:conditional",
+      "condition": {
+        "type": "ascension:variable",
+        "variable": "ascension:cast/ticks",
+        "value": 600
+      },
+      "if_true": [
+        { "type": "ascension:breakthrough" }
+      ]
+    }
+  ],
+  "mastery_xp_per_use": 0.0
+}

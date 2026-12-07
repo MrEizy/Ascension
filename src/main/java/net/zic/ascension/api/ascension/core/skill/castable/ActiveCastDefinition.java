@@ -31,7 +31,10 @@ public record ActiveCastDefinition(
         Movement movement,
         Optional<Interruption> interruption,
         List<Stage> stages,
-        Optional<CastAnimation> animation
+        Optional<CastAnimation> animation,
+        //a toggleable passive switched on for exactly as long as a held cast runs (Meditation's regen and stillness). The
+        //skill grants it to its owner, so it needs no other source
+        Optional<Identifier> passive
 ) {
     public static final Codec<ActiveCastDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Mode.CODEC.optionalFieldOf("mode", Mode.INSTANT).forGetter(ActiveCastDefinition::mode),
@@ -41,7 +44,8 @@ public record ActiveCastDefinition(
             Movement.CODEC.codec().optionalFieldOf("movement", Movement.defaults()).forGetter(ActiveCastDefinition::movement),
             Interruption.CODEC.codec().optionalFieldOf("interruption").forGetter(ActiveCastDefinition::interruption),
             Stage.CODEC.listOf().optionalFieldOf("stages", List.of()).forGetter(ActiveCastDefinition::stages),
-            CastAnimation.CODEC.optionalFieldOf("animation").forGetter(ActiveCastDefinition::animation)
+            CastAnimation.CODEC.optionalFieldOf("animation").forGetter(ActiveCastDefinition::animation),
+            Identifier.CODEC.optionalFieldOf("passive").forGetter(ActiveCastDefinition::passive)
     ).apply(instance, ActiveCastDefinition::new));
 
     public ActiveCastDefinition {
@@ -52,6 +56,7 @@ public record ActiveCastDefinition(
         movement = movement == null ? Movement.defaults() : movement;
         interruption = interruption == null ? Optional.empty() : interruption;
         animation = animation == null ? Optional.empty() : animation;
+        passive = passive == null || mode == Mode.INSTANT ? Optional.empty() : passive;
 
         if (mode == Mode.INSTANT) {
             minimumTicks = 0;
@@ -81,7 +86,7 @@ public record ActiveCastDefinition(
 
     public static ActiveCastDefinition instant() {
         return new ActiveCastDefinition(Mode.INSTANT, 0, 0, Optional.empty(), Movement.defaults(), Optional.empty(), List.of(),
-                Optional.empty());
+                Optional.empty(), Optional.empty());
     }
 
     public double progress(int ticks) {

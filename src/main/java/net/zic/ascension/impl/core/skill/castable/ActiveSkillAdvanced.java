@@ -42,7 +42,7 @@ public class ActiveSkillAdvanced extends ActiveSkill {
                                List<CastRequirement> castRequirements) {
         super(base.getName(), base.getDescription(), base.definitions(), base.cast(), base.target(), base.requireTargets(),
                 base.actions(), base.costs(), base.cooldown(), base.defaultMasteryCap(), base.masteryExperiencePerUse(),
-                base.masteryRequirements());
+                base.masteryRequirements(), base.manual());
         this.onRemove = onRemove == null ? List.of() : List.copyOf(onRemove);
         this.endAurasOnRemove = endAurasOnRemove;
         this.blockList = blockList == null ? BlockHighlights.EMPTY : blockList;

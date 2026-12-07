@@ -1,10 +1,13 @@
 package net.zic.ascension.impl.core.path.simple;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.common.NeoForge;
@@ -50,12 +53,23 @@ public class SimplePath implements Path<SimplePathData> {
     private final Component description;
     private final List<MajorRealmDefinition> realmDefinitions;
     private final ProgressActionHolder actions;
+    private final BreakthroughRule breakthroughRule;
 
     public SimplePath(Component name, Component description, List<MajorRealmDefinition> realmDefinitions, ProgressActionHolder actions) {
+        this(name, description, realmDefinitions, actions, BreakthroughRule.AUTOMATIC);
+    }
+
+    public SimplePath(Component name, Component description, List<MajorRealmDefinition> realmDefinitions, ProgressActionHolder actions,
+                      BreakthroughRule breakthroughRule) {
         this.name = name;
         this.description = description;
         this.realmDefinitions = realmDefinitions;
         this.actions = actions;
+        this.breakthroughRule = breakthroughRule == null ? BreakthroughRule.AUTOMATIC : breakthroughRule;
+    }
+
+    public BreakthroughRule getBreakthroughRule() {
+        return breakthroughRule;
     }
     public List<MajorRealmDefinition> getMajorRealmDefinitions(){
         return realmDefinitions;
@@ -143,6 +157,8 @@ public class SimplePath implements Path<SimplePathData> {
         data.progress = Math.min(data.progress + amount, getMaxProgress(data));
 
         if (!canBreakthrough(data)) return;
+        //players wait at a full bar until they hold the Breakthrough mode, so nobody breaks through by accident or AFK
+        if (!breaksThroughAutomatically(entitySource)) return;
 
         BreakthroughBehaviour behaviour = currentRealm(data).definition().getBreakthroughBehaviour(currentMinorRealm(data));
 
@@ -344,6 +360,55 @@ public class SimplePath implements Path<SimplePathData> {
         if(data.realms.get(realm).setLimitBroken(false,limitBreakSource)) return;
 
         changeRealm(source,instance,Realm.of(data.getCurrentMajorRealm(),0));
+    }
+
+    //the held major realms, for subclasses that manage them themselves (DaoFoundationPath keeps one per parent major realm)
+    protected static List<MajorRealm> heldRealms(SimplePathData data) {
+        return data.realms;
+    }
+
+    protected static void setProgress(SimplePathData data, double progress) {
+        data.progress = progress;
+    }
+
+    /**
+     * Whether a full bar breaks through on its own. On a {@code manual} path players break through only through
+     * {@link #breakthrough} (a manual's Breakthrough mode); mobs, and everyone on an {@code automatic} path, break through
+     * as soon as the bar fills.
+     */
+    protected boolean breaksThroughAutomatically(@Nullable LivingEntity entitySource) {
+        return breakthroughRule == BreakthroughRule.AUTOMATIC || !(entitySource instanceof Player);
+    }
+
+    /**
+     * How players break through on this path ({@code breakthrough} in the path JSON). Paths without a manual to hold the
+     * Breakthrough mode on (weapon and elemental paths) must stay {@code automatic}, or a full bar stops them for good.
+     */
+    public enum BreakthroughRule implements StringRepresentable {
+        AUTOMATIC("automatic"),
+        MANUAL("manual");
+
+        public static final Codec<BreakthroughRule> CODEC = StringRepresentable.fromEnum(BreakthroughRule::values);
+
+        private final String name;
+
+        BreakthroughRule(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
+    }
+
+    @Override
+    public boolean breakthrough(OriginSource source, PathInstance<SimplePathData> instance, LivingEntity entity) {
+        SimplePathData data = instance.getData();
+        if (!canBreakthrough(data)) return false;
+        Realm before = data.getCurrentRealm();
+        tryBreakthrough(source, instance, entity);
+        return !data.getCurrentRealm().equals(before) || getActiveTribulationId(data) != null;
     }
 
     private void tryBreakthrough(OriginSource source, PathInstance<SimplePathData> instance, LivingEntity entitySource){

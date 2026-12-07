@@ -24,12 +24,6 @@ public class AddItemStackModifier extends LootModifier {
 
     @Override
     protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
-        for(LootItemCondition condition : this.conditions) {
-            if(!condition.test(context)) {
-                return generatedLoot;
-            }
-        }
-
         generatedLoot.add(itemStack.create());
         return generatedLoot;
     }

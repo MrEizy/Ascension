@@ -1,0 +1,18 @@
+{
+  "type": "ascension:passive",
+  "name": { "translate": "ascension.skill.mode.meditation_state.name" },
+  "description": { "translate": "ascension.skill.mode.meditation_state.desc" },
+  "toggleable": true,
+  "enabled_by_default": false,
+  "modifiers": [
+    {
+      "type": "ascension:attributes",
+      "modifiers": [
+        { "attribute": "ascension:qi_regen_rate", "operation": "add_multiplied_total", "amount": 1.0 },
+        { "attribute": "ascension:health_regen_rate", "operation": "add_multiplied_total", "amount": 1.0 },
+        { "attribute": "minecraft:movement_speed", "operation": "add_multiplied_total", "amount": -1.0 },
+        { "attribute": "minecraft:jump_strength", "operation": "add_multiplied_total", "amount": -1.0 }
+      ]
+    }
+  ]
+}

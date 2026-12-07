@@ -51,6 +51,8 @@ public final class AscensionSkillActionTypes {
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> INNER_WORLD = TYPES.add("inner_world", SkillActions.InnerWorld.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> VOID_POCKET = TYPES.add("void_pocket", SkillActions.VoidPocket.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> TOGGLE_PASSIVE = TYPES.add("toggle_passive", SkillActions.TogglePassive.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> BREAKTHROUGH = TYPES.add("breakthrough", SkillActions.Breakthrough.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> SET_CULTIVATION_SUPPRESSED = TYPES.add("set_cultivation_suppressed", SkillActions.SetCultivationSuppressed.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> QI_COATING_VISUAL = TYPES.add("qi_coating_visual", SkillActions.QiCoatingVisual.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> QI_COATING = TYPES.add("qi_coating", SkillActions.ApplyQiCoating.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> ACCELERATE_GROWTH = TYPES.add("accelerate_growth", AccelerateGrowthAction.CODEC);

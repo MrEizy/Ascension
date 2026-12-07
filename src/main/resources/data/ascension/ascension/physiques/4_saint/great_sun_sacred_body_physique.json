@@ -69,6 +69,17 @@
     }
   },
   "path_bonus": {
+    "ascension:authority": {
+      "ascension:foundation/body": {
+        "flat": [
+          {
+            "id": "ascension:4_saint_great_sun_sacred_body_physique_authority_body",
+            "value": 0.4
+          }
+        ],
+        "multiplier": []
+      }
+    },
     "ascension:affinity": {
       "ascension:foundation/body": {
         "flat": [

@@ -11,6 +11,23 @@
   "max_minor_realm": 2,
   "on_added": [
     {
+      "type": "ascension:give_path_bonuses",
+      "conflict_action": "replace",
+      "bonuses": {
+        "ascension:authority": {
+          "ascension:foundation/essence": {
+            "flat": [
+              {
+                "id": "ascension:3_heaven_nine_revolutions_slaughter_wheel_authority_essence",
+                "value": 0.35
+              }
+            ],
+            "multiplier": []
+          }
+        }
+      }
+    },
+    {
       "type": "ascension:grant_skills",
       "skills": [
         "ascension:castable/cultivation/nine_revolutions_circulation",

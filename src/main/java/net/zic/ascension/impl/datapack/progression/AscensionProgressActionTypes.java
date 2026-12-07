@@ -10,6 +10,7 @@ import net.zic.ascension.impl.datapack.progression.action.GivePathBonusesActionT
 import net.zic.ascension.impl.datapack.progression.action.GivePathBonusesUsingPurityActionType;
 import net.zic.ascension.impl.datapack.progression.action.GiveStatsActionType;
 import net.zic.ascension.impl.datapack.progression.action.GiveScaledRealmStatsActionType;
+import net.zic.ascension.impl.datapack.progression.action.GiveScaledRealmStatsUsingDaoFoundationActionType;
 import net.zic.ascension.impl.datapack.progression.action.GiveScaledPathBonusActionType;
 import net.zic.ascension.impl.datapack.progression.action.GiveScaledPurityStatsActionType;
 import net.zic.ascension.impl.datapack.progression.action.GiveStatsUsingPurityActionType;
@@ -52,6 +53,8 @@ public final class AscensionProgressActionTypes {
 
     public static final DeferredHolder<ProgressActionType, ProgressActionType> GIVE_SCALED_REALM_STATS = PROGRESS_ACTION_TYPES.register(
             "give_scaled_realm_stats", GiveScaledRealmStatsActionType::new);
+    public static final DeferredHolder<ProgressActionType, ProgressActionType> GIVE_SCALED_REALM_STATS_USING_FOUNDATION = PROGRESS_ACTION_TYPES.register(
+            "give_scaled_realm_stats_using_dao_foundation", GiveScaledRealmStatsUsingDaoFoundationActionType::new);
     public static final DeferredHolder<ProgressActionType, ProgressActionType> GIVE_SCALED_PURITY_STATS = PROGRESS_ACTION_TYPES.register(
             "give_scaled_purity_stats", GiveScaledPurityStatsActionType::new);
 

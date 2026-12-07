@@ -12,6 +12,23 @@
   "physique_connection": "ascension:2_profound/god_envied_physique",
   "on_added": [
     {
+      "type": "ascension:give_path_bonuses",
+      "conflict_action": "replace",
+      "bonuses": {
+        "ascension:authority": {
+          "ascension:foundation/essence": {
+            "flat": [
+              {
+                "id": "ascension:2_profound_boundless_qi_scripture_authority_essence",
+                "value": 0.15
+              }
+            ],
+            "multiplier": []
+          }
+        }
+      }
+    },
+    {
       "type": "ascension:grant_skills",
       "skills": [
         "ascension:castable/cultivation/boundless_cultivation"

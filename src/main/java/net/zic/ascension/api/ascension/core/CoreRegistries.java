@@ -34,6 +34,7 @@ import net.zic.ascension.api.ascension.core.runtime.BeamDefinition;
 import net.zic.ascension.api.ascension.core.effect.SkillEffectDefinition;
 import net.zic.ascension.api.ascension.core.qi_coating.QiCoatingDefinition;
 import net.zic.ascension.api.ascension.core.qi_coating.QiCoatingElement;
+import net.zic.ascension.api.ascension.core.skill.mode.ModeSet;
 import net.zic.ascension.api.ascension.core.runtime.AreaFieldDefinition;
 import net.zic.ascension.api.ascension.core.projectile.NormalProjectileDefinition;
 import net.zic.ascension.api.ascension.core.projectile.VirtualProjectileDefinition;
@@ -95,6 +96,10 @@ public final class CoreRegistries {
     public static final RegistryHelper.DataPackRegistry<QiCoatingElement> QI_COATING_ELEMENT_REGISTRY = RegistryHelper.dataPackRegistry(
             AscensionCraft.MOD_ID, "skill_system/qi_coating_elements", () -> QiCoatingElement.CODEC
     );
+    // The mode sets of cultivation manuals; ascension:default is the set every manual gets.
+    public static final RegistryHelper.DataPackRegistry<ModeSet> CULTIVATION_MODE_SET_REGISTRY = RegistryHelper.dataPackRegistry(
+            AscensionCraft.MOD_ID, "skill_system/cultivation_modes", () -> ModeSet.CODEC
+    );
     public static final RegistryHelper.DataPackRegistry<StaggerDefinition> STAGGER_REGISTRY = RegistryHelper.dataPackRegistry(
             AscensionCraft.MOD_ID, "skill_system/stagger", () -> StaggerDefinition.CODEC
     );
@@ -141,6 +146,7 @@ public final class CoreRegistries {
         register(event, RUNTIME_VISUAL_REGISTRY);
         register(event, QI_COATING_REGISTRY);
         register(event, QI_COATING_ELEMENT_REGISTRY);
+        register(event, CULTIVATION_MODE_SET_REGISTRY);
         register(event, STAGGER_REGISTRY);
         register(event, PROGRESS_ACTION_REGISTRY);
         register(event, PROGRESS_ACTION_CONDITION_REGISTRY);

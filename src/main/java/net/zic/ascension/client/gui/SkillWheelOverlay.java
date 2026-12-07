@@ -27,7 +27,7 @@ public final class SkillWheelOverlay {
                 && !minecraft.player.isSpectator()
                 && !minecraft.options.hideGui
                 && ModKeybinds.OPEN_SKILL_WHEEL.isDown()
-                && !QiCoatingWheelOverlay.wantsOpen();
+                && !ManualModeWheelOverlay.wantsOpen();
 
         if (shouldOpen && !open) {
             open();

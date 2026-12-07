@@ -45,7 +45,7 @@
       ]
     },
     {
-      "chance": 0.003,
+      "chance": 0.01,
       "condition": "minecraft:random_chance"
     }
   ],

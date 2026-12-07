@@ -106,10 +106,11 @@ public class PassiveSkill implements ProgressingSkill<PassiveSkill.Data>, SkillD
             List<Identifier> grantedSkills,
             List<SkillCondition> enableConditions,
             List<SkillAction> enableActions,
-            List<SkillAction> disableActions
+            List<SkillAction> disableActions,
+            int duration
     ) {
         return toggleable
-                ? new ToggleablePassiveSkill(name, description, progressionSettings, modifiers, triggers, definitions, enabledByDefault, upkeep, stateGroup, grantedSkills, enableConditions, enableActions, disableActions)
+                ? new ToggleablePassiveSkill(name, description, progressionSettings, modifiers, triggers, definitions, enabledByDefault, upkeep, stateGroup, grantedSkills, enableConditions, enableActions, disableActions, duration)
                 : new PassiveSkill(name, description, progressionSettings, modifiers, triggers, definitions, true, Optional.empty(), Optional.empty(), List.of(), List.of(), List.of(), List.of());
     }
 
@@ -396,6 +397,8 @@ public class PassiveSkill implements ProgressingSkill<PassiveSkill.Data>, SkillD
         private final SkillProgressionData progression;
         private long lastProgressionExperienceTick = Long.MIN_VALUE / 2L;
         private int paidUptimeTicks;
+        //ticks since a timed passive was switched on, not saved: a relog starts its duration again
+        private int enabledTicks;
         private boolean enabled;
 
         public Data(SkillProgressionData progression, boolean enabled) {
@@ -425,6 +428,14 @@ public class PassiveSkill implements ProgressingSkill<PassiveSkill.Data>, SkillD
 
         public void resetPaidUptimeTicks() {
             paidUptimeTicks = 0;
+        }
+
+        public int addEnabledTick() {
+            return ++enabledTicks;
+        }
+
+        public void resetEnabledTicks() {
+            enabledTicks = 0;
         }
 
         public boolean isEnabled() {

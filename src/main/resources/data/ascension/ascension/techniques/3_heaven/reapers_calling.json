@@ -11,8 +11,26 @@
   "max_minor_realm": 2,
   "on_added": [
     {
+      "type": "ascension:give_path_bonuses",
+      "conflict_action": "replace",
+      "bonuses": {
+        "ascension:authority": {
+          "ascension:foundation/soul": {
+            "flat": [
+              {
+                "id": "ascension:3_heaven_reapers_calling_authority_soul",
+                "value": 0.35
+              }
+            ],
+            "multiplier": []
+          }
+        }
+      }
+    },
+    {
       "type": "ascension:grant_skills",
       "skills": [
+        "ascension:castable/cultivation/soul_absorption_manual",
         "ascension:passive/reapers_calling/samsaras_witness",
         "ascension:passive/reapers_calling/soul_reaping",
         "ascension:concealment/reapers_calling/reapers_veil"

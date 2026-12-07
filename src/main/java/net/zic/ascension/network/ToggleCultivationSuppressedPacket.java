@@ -7,9 +7,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import net.zic.ascension.AscensionCraft;
-import net.zic.ascension.api.ascension.capabilities.AscensionEntityDataProvider;
-import net.zic.ascension.api.ascension.capabilities.CoreCapabilities;
-import net.zic.ascension.common.data_attachements.AscensionAttachments;
+import net.zic.ascension.util.CultivationUtil;
 
 public record ToggleCultivationSuppressedPacket(boolean suppressed) implements CustomPacketPayload {
     public static final Type<ToggleCultivationSuppressedPacket> TYPE = new Type<>(
@@ -40,17 +38,7 @@ public record ToggleCultivationSuppressedPacket(boolean suppressed) implements C
                 return;
             }
 
-            AscensionEntityDataProvider holder = player.getCapability(
-                    CoreCapabilities.ASCENSION_ENTITY_DATA_PROVIDER_CAPABILITY
-            );
-
-            if (holder == null) {
-                return;
-            }
-
-            holder.getData().setCultivationSuppressed(packet.suppressed());
-
-            player.syncData(AscensionAttachments.SIMPLE_ENTITY_DATA);
+            CultivationUtil.setCultivationSuppressed(player, packet.suppressed());
         });
     }
 }

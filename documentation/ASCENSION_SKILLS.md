@@ -16,6 +16,7 @@ Most normal content should require no Java. Active skills are assembled from tar
 - [Runtime conditions](#runtime-conditions)
 - [Scheduled actions and variables](#scheduled-actions-and-variables)
 - [State and form passives](#state-and-form-passives)
+- [Cultivation manuals and modes](#cultivation-manuals-and-modes)
 - [Golden core forming skills](#golden-core-forming-skills)
 - [Absorption cultivation skills](#absorption-cultivation-skills)
 - [Techniques](#techniques)
@@ -194,7 +195,13 @@ seated pose); without them the player snaps back. Endings can be made from the i
 `seated_only: true` plays the animation only on a cushion. Off a cushion, a cast animation (or its `end`) is cut off as
 soon as the player moves or is hit, and stays off until that cast ends. All cultivation skills use `ascension:meditate`
 with `seated_only` and `seated_end` (people often walk around while cultivating, which looked odd mid-meditation). Every client plays it from the cast state it already has, so nothing extra is
-synced. A player on a cushion who isn't casting shows `ascension:sit_crosslegged`.
+synced. A player on a cushion who isn't casting shows `ascension:sit_crosslegged`. The Meditation mode uses
+`ascension:sit_crosslegged` (it doesn't float) off a cushion as well, since its `passive` stops the player moving.
+
+`passive` (optional, held casts only) names a toggleable passive that is switched on for exactly as long as the cast
+runs: on when the cast starts, off however it ends (released, hit, logout, death). The skill grants it to its owner, so
+the passive needs no other source; put it in `ascension:hidden`. Use it for anything that should last only while the
+cast is held, such as Meditation's regen and stillness (`skills/mode/meditation_state.json`).
 
 ## Mastery
 | Rank | JSON | Default XP |
@@ -300,6 +307,7 @@ Built-in modifiers:
 | `ascension:projectiles` | Normal projectile profiles |
 | `ascension:weapon_damage` | Weapon, empty-hand/tag, arrow, or trident damage |
 | `ascension:movement` | Flight, flying-speed, and fall-damage state |
+| `ascension:attributes` | Plain attribute modifiers (`attribute`, `operation`, `amount`) for attributes nothing else covers |
 
 Movement example:
 ```json
@@ -312,6 +320,19 @@ Movement example:
 ```
 
 Movement modifiers are applied while the passive is active. They are especially useful on toggleable states/forms.
+
+Attributes example (Meditation: double qi and health regen, no walking or jumping):
+```json
+{
+  "type": "ascension:attributes",
+  "modifiers": [
+    { "attribute": "ascension:qi_regen_rate", "operation": "add_multiplied_total", "amount": 1.0 },
+    { "attribute": "minecraft:movement_speed", "operation": "add_multiplied_total", "amount": -1.0 }
+  ]
+}
+```
+`operation` is `add_value` (default), `add_multiplied_base` or `add_multiplied_total`; with `add_multiplied_total`, `1.0`
+doubles the value and `-1.0` brings it to zero.
 
 Example defense:
 ```json
@@ -608,6 +629,68 @@ Persistent form visuals use `ascension:persistent_visual`:
 ```
 
 `key` identifies the owned visual instance. Persistent visuals are restored when an enabled passive is attached to the player again, without replaying unrelated enable actions.
+
+# Cultivation manuals and modes
+A cultivation manual is one hotbar slot that holds everything a manual teaches: an always-on effect, its cultivation, and a mode wheel. Two skill types are manuals:
+- an `ascension:active` skill with a `cultivate` action (the qi and soul manuals in `skills/castable/cultivation/`), whose own cast is the Cultivation mode. A manual with `use_default_modes: false` whose modes all name their own skill has no Cultivation mode: the Soul Absorption Manual's `cultivate` action has `rate: 0` only to mark it as the soul path's manual, and Soul Reaping fills the bar;
+- every `ascension:body_cultivation` skill. It can be put in a hotbar slot, and pressing it with the Cultivation mode picked switches tempering on or off. Tempering keeps running while the manual isn't on the hotbar.
+
+Press **Shift + the skill wheel key** while a manual is the selected slot to open its mode wheel. The mode under the mouse when the wheel closes is picked, and is remembered for that manual through death and relogging. Pressing the slot then casts the picked mode's skill.
+
+Both types take three optional fields, so a manual without them gets no effect and the default modes:
+
+```json
+"effect": [ { "type": "ascension:defense", "...": "..." } ],
+"modes": [
+  { "id": "example:empower", "name": { "translate": "example.mode.empower" }, "skill": "example:iron_fist/empower" },
+  { "id": "ascension:meditation", "skill": "example:iron_fist/deep_meditation" }
+],
+"use_default_modes": true
+```
+| Field | Meaning |
+|---|---|
+| `effect` | Passive modifiers (the same as a passive skill's `modifiers`) that are on while the manual is owned, equipped or not, and whether tempering is on or off |
+| `modes` | The manual's own modes. An entry with the id of a default mode changes only the fields it names; a new id adds a mode after the default ones |
+| `use_default_modes` | Optional, default `true`. `false` offers only the manual's own modes |
+| `mode_set` | Optional. The shared set to use, an id under `skill_system/cultivation_modes/`. Defaults to `ascension:body` for body manuals and `ascension:default` for the rest |
+
+A mode entry (also the shape of the default set):
+
+| Field | Meaning |
+|---|---|
+| `id` | The mode's id |
+| `name` | Optional. The name on the wheel, otherwise the mode skill's name |
+| `skill` | Optional. The skill cast when the slot is pressed with this mode picked. Without it, the manual itself is cast |
+| `requires_full_bar` | Optional, default `false`. The mode is greyed out and can't be used until the manual's path has a full bar |
+| `active_while` | Optional. A state that, while it holds, lights the mode up on the wheel (a pale jade segment and "(On)" after the name) to show it is switched on. `cultivation_suppressed` (Dao Foundation building is on), `manual_enabled` (the manual skill itself is toggled on, as a body manual's tempering) or `skill_enabled` (the passive the mode's skill switches with `toggle_passive` is on, as the Soul Absorption Manual's Reaper's Veil). A passive switched this way is left out of the skill list while the manual is owned, since the wheel reaches it |
+
+The manual grants the skills its modes name to whoever has the manual, and they go when the manual goes. Put them in the `ascension:hidden` skill tag so they don't show on the skill screen.
+
+**How a mode runs** comes from its skill, so modes need no new skill types:
+- a `channel` active skill is **held** (Cultivation, Meditation, Breakthrough);
+- an `instant` active skill whose action is `ascension:toggle_passive` is a **toggle**. The passive owns upkeep and `state_group` (modes in the same group never run together);
+- the same, toggling a passive with a `duration`, is **timed**: the passive switches itself off after `duration` ticks. Give the instant skill a `cooldown` for the wait afterwards. The duration count isn't saved, so it starts again after a relog.
+
+**Switching from the wheel.** Left-clicking a mode with `active_while` (Dao Foundation, Tempering) while the wheel is open casts it once (`ServerboundCastManualModePacket`, `ManualModeService.castFromWheel`): it switches on or off right there, the light and "(On)" follow as soon as the server syncs, and the wheel stays open. A wheel used that way leaves the picked mode alone when it closes, so the slot still does what it did. Releasing over a mode without clicking picks it as before. The cast goes through the normal cast path, so cooldowns and costs apply, and it is ignored while another cast is running.
+
+Modes of one manual can run together: switching the picked mode doesn't turn a toggle off. For example, turn Foundation on, switch to Cultivation, and hold.
+
+## The default set
+`data/ascension/ascension/skill_system/cultivation_modes/default.json` lists the modes every qi manual gets, in wheel order. Body manuals (`ascension:body_cultivation`) use `body.json` instead: the same modes, but **Tempering** (`ascension:tempering`) in place of Cultivation, since a body manual tempers rather than cultivates. Tempering casts the manual itself, which toggles tempering on and off exactly like the skill screen's toggle button (both stay), and it has `active_while: manual_enabled`, so it is lit on the wheel while tempering is on. Another datapack can replace either file to change them for every manual of that kind.
+
+| Mode | Skill | What it does |
+|---|---|---|
+| `ascension:cultivation` | the manual | The manual's own cultivation |
+| `ascension:breakthrough` | `ascension:mode/breakthrough` | Hold for 600 ticks (30 seconds) with a full bar to break through one minor realm, or into the next major realm. Letting go or taking damage cancels it and nothing is lost. `requires_full_bar` |
+| `ascension:dao_foundation` | `ascension:mode/dao_foundation` | Press to switch cultivation suppression (foundation building) on or off. The introspection indicator shows the state. `active_while: cultivation_suppressed`, so it is lit on the wheel while on |
+| `ascension:meditation` | `ascension:mode/meditation` | Hold to sit cross-legged: qi and health regen are doubled and the player can't walk or jump, through the cast's `passive` (`ascension:mode/meditation_state`). Health regen is only the mod's own above 20 max health; below that it is vanilla's food regen, which this doesn't double |
+
+## Breakthroughs
+Players never break through from progress alone. Cultivating, body tempering, pills and give-progress actions fill the bar, and progress then waits at full until the player holds Breakthrough. That covers minor and major realms, and stops accidental and AFK breakthroughs. Mobs still break through as soon as the bar fills.
+
+Two actions support this:
+- `ascension:breakthrough`, with optional `path`, breaks the path through a full bar on purpose. Without `path`, it uses the path of the manual in the caster's selected hotbar slot. A realm with a tribulation starts its tribulation instead. `mode/breakthrough.json` runs it on the last tick of its channel through an `ascension:conditional` on the variable `ascension:cast/ticks`.
+- `ascension:set_cultivation_suppressed`, with optional `mode` (`toggle`, `enable` or `disable`, default `toggle`), switches the caster's cultivation suppression.
 
 # Golden core forming skills
 A castable skill that forms a golden core by triggering a path's manual golden core tribulation. It is instant and grants nothing itself, see `ASCENSION_GOLDEN_CORES.md` for the full flow.

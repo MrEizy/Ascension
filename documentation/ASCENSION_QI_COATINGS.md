@@ -36,7 +36,7 @@ Players get two skills when any of their paths reaches its 3rd major realm (ever
 
 The two have separate state groups and visual keys, so one of each can be on at a time (`QiCoatingChannel`: `body` and `external`).
 
-**Elements.** Which coating each skill shows is the player's pick in the **coating wheel**: with one of the two skills selected on the hotbar, hold Shift (the sneak key) and the skill wheel key.
+**Elements.** Which coating each skill shows is the player's pick on the skill's **mode wheel**, the same wheel cultivation manuals use (ManualModeWheelOverlay): with one of the two skills selected on the hotbar, hold Shift (the sneak key) and the skill wheel key. Each element is one mode (`QiCoatingSelectionService.modes`), and the pick goes through `ServerboundSelectManualModePacket` to `ManualModeService.select`, which hands it to `QiCoatingSelectionService.select`.
 The wheel lists the elements whose path the player has. Elements are data, in `skill_system/qi_coating_elements/`:
 
 ```json

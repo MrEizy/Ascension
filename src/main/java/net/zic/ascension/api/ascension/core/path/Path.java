@@ -131,6 +131,18 @@ public interface Path<D extends PathData> {
     boolean canProgress(D data);
     boolean canBreakthrough(D data);
 
+    /**
+     * Breaks through a full bar on purpose (the Breakthrough mode of a cultivation manual). Players never break through
+     * from progress alone, see SimplePath.breaksThroughAutomatically.
+     * @param source the origin source this path is attached too
+     * @param instance the instance breaking through
+     * @param entity the entity breaking through, the target of any tribulation
+     * @return true if the realm changed or a breakthrough tribulation started
+     */
+    default boolean breakthrough(OriginSource source, PathInstance<D> instance, LivingEntity entity) {
+        return false;
+    }
+
     int getMaxMinorRealm(D data, int majorRealm);
     Realm getPreviousRealm(D data);
     Realm getNextRealm(D data);

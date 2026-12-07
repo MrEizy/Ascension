@@ -48,6 +48,17 @@
     }
   },
   "path_bonus": {
+    "ascension:authority": {
+      "ascension:foundation/soul": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_nine_life_demon_cat_body_physique_authority_soul",
+            "value": 0.25
+          }
+        ],
+        "multiplier": []
+      }
+    },
     "ascension:affinity": {
       "ascension:foundation/soul": {
         "flat": [

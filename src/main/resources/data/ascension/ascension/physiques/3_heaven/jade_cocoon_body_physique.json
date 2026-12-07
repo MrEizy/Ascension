@@ -48,6 +48,17 @@
     }
   },
   "path_bonus": {
+    "ascension:authority": {
+      "ascension:foundation/body": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_jade_cocoon_body_physique_authority_body",
+            "value": 0.25
+          }
+        ],
+        "multiplier": []
+      }
+    },
     "ascension:affinity": {
       "ascension:foundation/body": {
         "flat": [

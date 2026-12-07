@@ -1,6 +1,7 @@
 package net.zic.ascension.skill_casting;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +17,7 @@ import net.zic.ascension.api.ascension.core.skill.castable.data.CastStatus;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.common.data_attachements.AscensionAttachments;
+import net.zic.ascension.impl.core.skill.mode.ManualModeService;
 import net.zic.ascension.skill_casting.hotbar.SkillHotBar;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
@@ -92,6 +94,12 @@ public class SkillCastHandler {
         if (slot < 0 || slot >= getMaxSlots()) {
             return;
         }
+        //a mode cast (a manual's mode skill, not in any slot) belongs to the manual it was cast from, so switching away ends
+        //it; otherwise a Breakthrough held while switching would break through the newly selected manual's path
+        Identifier casting = getCastingSkill();
+        if (slot != hotBar.getSelectedSlot() && casting != null && findSlot(casting) == null) {
+            endCast(CastStatus.Reason.INVALIDATED);
+        }
         hotBar.select(slot);
     }
 
@@ -165,7 +173,28 @@ public class SkillCastHandler {
             return;
         }
 
-        CastingSkillInstance<?, ?, ?> cast = slot.createCast(player.level().registryAccess());
+        //a cultivation manual casts its picked mode's skill instead of itself
+        Identifier target = ManualModeService.castTarget(player, slot.getSkillId());
+        if (target == null) {
+            if (!player.level().isClientSide()) {
+                player.sendOverlayMessage(Component.translatable("ascension.mode.breakthrough.not_ready"));
+            }
+            requireCastInputRelease();
+            return;
+        }
+
+        CastingSkillInstance<?, ?, ?> cast;
+        if (target.equals(slot.getSkillId())) {
+            cast = slot.createCast(player.level().registryAccess());
+        } else {
+            if (source == null || !AscensionOriginSourceHelper.hasSkill(source, target)) {
+                return;
+            }
+            cast = CastingSkillInstance.create(player, target, player.level().registryAccess());
+            if (cast == null) {
+                return;
+            }
+        }
         getCaster().startCast(cast);
     }
 

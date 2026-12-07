@@ -4,14 +4,19 @@ import net.lucent.easygui.gui.RenderableElement;
 import net.lucent.easygui.gui.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.CoreRegistries;
 import net.zic.ascension.api.ascension.core.skill.Skill;
 import net.zic.ascension.api.ascension.core.skill.castable.CastableSkill;
+import net.zic.ascension.api.ascension.core.skill.mode.ManualSkill;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.common.gui.data.ClientAscensionData;
@@ -19,6 +24,8 @@ import net.zic.ascension.common.gui.elements.general.ScrollBar;
 import net.zic.ascension.common.gui.elements.general.TextInputField;
 import net.zic.ascension.common.gui.elements.info.DescriptionDisplayContainer;
 import net.zic.ascension.common.util.ModTags;
+import net.zic.ascension.impl.core.skill.mode.ManualAbsorption;
+import net.zic.ascension.client.keybind.ModKeybinds;
 import net.zic.ascension.common.gui.elements.introspection.BackButton;
 import net.zic.ascension.common.gui.elements.introspection.IntrospectionContainer;
 import net.zic.ascension.network.SelectSkillSlotPacket;
@@ -180,6 +187,8 @@ public class SkillDisplayContainer extends RenderableElement {
 
         List<Identifier> ownedSkills = AscensionOriginSourceHelper.getSkills(source).stream()
                 .filter(id -> ModTags.Skills.isListed(id, source.getRegistryAccess()))
+                //shown in the manual's own description instead
+                .filter(id -> ManualAbsorption.absorbedBy(source, id) == null)
                 .sorted(Comparator.comparing(Identifier::toString))
                 .toList();
         List<Identifier> skills = filterBySearch(ownedSkills, source);
@@ -269,11 +278,46 @@ public class SkillDisplayContainer extends RenderableElement {
                 description = Component.empty()
                         .append(description);
             }
+            //how to reach the mode wheel, shown first so it isn't lost under a long description
+            if (skill instanceof ManualSkill manual && manual.isManual()) {
+                description = Component.empty()
+                        .append(Component.translatable("gui.ascension.introspection.manual_modes_hint",
+                                Component.keybind(ModKeybinds.OPEN_SKILL_WHEEL.getName())).withStyle(ChatFormatting.GRAY))
+                        .append(CommonComponents.NEW_LINE).append(CommonComponents.NEW_LINE)
+                        .append(description);
+            }
+            OriginSource source = ClientAscensionData.getSource().orElse(null);
+            if (source != null) {
+                description = withAbsorbedPassives(description, source, player.registryAccess());
+            }
             showInformation(skill.getName(), description);
         }, () -> showInformation(
                 Component.literal(selectedSkill.toString()),
                 Component.translatable("gui.ascension.introspection.data_unavailable")
         ));
+    }
+
+    //lists the always-on passives the manual absorbed, each with its name and description
+    private Component withAbsorbedPassives(Component description, OriginSource source, RegistryAccess access) {
+        List<Identifier> absorbed = ManualAbsorption.absorbed(source, selectedSkill);
+        if (absorbed.isEmpty()) {
+            return description;
+        }
+        MutableComponent text = Component.empty().append(description)
+                .append(CommonComponents.NEW_LINE).append(CommonComponents.NEW_LINE)
+                .append(Component.translatable("gui.ascension.introspection.manual_effects").withStyle(ChatFormatting.GOLD));
+        for (int i = 0; i < absorbed.size(); i++) {
+            Skill passive = CoreRegistries.safeAccess(CoreRegistries.SKILL_REGISTRY, absorbed.get(i), access);
+            if (passive == null) {
+                continue;
+            }
+            text.append(CommonComponents.NEW_LINE).append(CommonComponents.NEW_LINE)
+                    .append(passive.getName().copy().withStyle(ChatFormatting.YELLOW));
+            if (passive.getDescription() != null) {
+                text.append(CommonComponents.NEW_LINE).append(passive.getDescription());
+            }
+        }
+        return text;
     }
 
     private void showInformation(Component title, Component description) {

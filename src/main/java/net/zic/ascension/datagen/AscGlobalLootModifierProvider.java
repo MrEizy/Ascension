@@ -77,7 +77,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                 new LootItemCondition[] {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/magma_cube")).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.005f).build()
+                        LootItemRandomChanceCondition.randomChance(0.01f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.MAGMA_CUBE_EMBER_SPIRIT_BLOODLINE
@@ -158,7 +158,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/chicken")).build(),
                         chickenVariant(ChickenVariants.COLD).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.003f).build()
+                        LootItemRandomChanceCondition.randomChance(0.01f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.COLD_CHICKEN_RAVEN_BLOODLINE
@@ -168,7 +168,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/chicken")).build(),
                         chickenVariant(ChickenVariants.TEMPERATE).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.001f).build()
+                        LootItemRandomChanceCondition.randomChance(0.01f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.TEMPERATE_CHICKEN_CRANE_BLOODLINE
@@ -178,7 +178,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/chicken")).build(),
                         chickenVariant(ChickenVariants.WARM).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.001f).build()
+                        LootItemRandomChanceCondition.randomChance(0.01f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.WARM_CHICKEN_PHOENIX_BLOODLINE
@@ -187,7 +187,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                 new LootItemCondition[] {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/magma_cube")).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.0005f).build()
+                        LootItemRandomChanceCondition.randomChance(1f / 256f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.MAGMA_CUBE_EMBER_TOUCHED_MERIDIANS_PHYSIQUE
@@ -274,7 +274,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                 new LootItemCondition[] {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/slime")).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.0001f).build()
+                        LootItemRandomChanceCondition.randomChance(1f / 256f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.SLIME_DAMPENED_FIRE_BODY_PHYSIQUE
@@ -301,7 +301,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                 new LootItemCondition[] {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/silverfish")).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.0005f).build()
+                        LootItemRandomChanceCondition.randomChance(1f / 256f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.SILVERFISH_IRON_ANT_BONES_PHYSIQUE
@@ -403,7 +403,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                 new LootItemCondition[] {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/blaze")).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.0005f).build()
+                        LootItemRandomChanceCondition.randomChance(1f / 256f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.BLAZE_FIRE_SPIRIT_BODY_UNSTABLE_PHYSIQUE
@@ -412,7 +412,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                 new LootItemCondition[] {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/frog")).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.0005f).build()
+                        LootItemRandomChanceCondition.randomChance(1f / 256f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.FROG_FIREFLY_SPIRIT_EYES_PHYSIQUE
@@ -451,7 +451,7 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                 new LootItemCondition[] {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("entities/enderman")).build(),
                         killedPersonallyByPlayer().build(),
-                        LootItemRandomChanceCondition.randomChance(0.001f).build()
+                        LootItemRandomChanceCondition.randomChance(1f / 256f).build()
                 },
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.ENDERMAN_ABYSS_DRIFTER_PHYSIQUE

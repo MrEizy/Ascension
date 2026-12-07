@@ -10,6 +10,7 @@ import net.zic.ascension.api.ascension.core.skill.Skill;
 import net.zic.ascension.api.ascension.datapack.skill.SkillType;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.impl.core.skill.body.BodyCultivationSkill;
+import net.zic.ascension.api.ascension.core.skill.mode.ManualDefinition;
 
 import java.util.List;
 
@@ -32,7 +33,8 @@ public final class BodyCultivationSkillType extends SkillType {
                 BodyCultivationSkill.Stimulus.CODEC.listOf().fieldOf("stimuli").forGetter(BodyCultivationSkill::stimuli),
                 ScaledValue.COMPACT_CODEC.optionalFieldOf("maximum_tempering", ScaledValue.constant(100.0D)).forGetter(BodyCultivationSkill::maximumTempering),
                 BodyCultivationSkill.Conversion.CODEC.fieldOf("conversion").forGetter(BodyCultivationSkill::conversion),
-                BodyCultivationSkill.Multiplier.CODEC.listOf().optionalFieldOf("multipliers", List.of()).forGetter(BodyCultivationSkill::multipliers)
+                BodyCultivationSkill.Multiplier.CODEC.listOf().optionalFieldOf("multipliers", List.of()).forGetter(BodyCultivationSkill::multipliers),
+                ManualDefinition.MAP_CODEC.forGetter(BodyCultivationSkill::manual)
         ).apply(instance, BodyCultivationSkill::new));
     }
 }

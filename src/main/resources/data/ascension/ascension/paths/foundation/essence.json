@@ -2,6 +2,7 @@
   "type": "ascension:simple_path",
   "name": { "translate": "ascension.path.foundation.essence.name" },
   "description": { "translate": "ascension.path.foundation.essence.desc" },
+  "breakthrough": "manual",
   "realms": [
     {
       "name": { "translate": "ascension.path.foundation.essence.realm.0.name" },
@@ -139,7 +140,7 @@
       "condition": "ascension:realm_change/all_realms",
       "actions": [
         {
-          "type": "ascension:give_scaled_realm_stats",
+          "type": "ascension:give_scaled_realm_stats_using_dao_foundation",
           "scaling": "ascension:foundation",
           "stats": {
             "ascension:spirit": 11.0,

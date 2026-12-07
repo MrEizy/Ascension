@@ -7,6 +7,7 @@ import net.zic.ascension.api.ascension.core.CoreRegistries;
 import net.zic.ascension.api.ascension.core.path.Path;
 import net.zic.ascension.api.ascension.core.skill.Skill;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
+import net.zic.ascension.impl.core.path.CultivationAuthority;
 import net.zic.zenithlib.common.ZenithRegistries;
 import net.zic.zenithlib.stats.Stat;
 
@@ -40,6 +41,12 @@ final class ProgressionDescriptionUtil {
                     "ascension.tooltip.progression.affinity",
                     pathName
             );
+        }
+        if (CultivationAuthority.AUTHORITY_CATEGORY.equals(category)) {
+            return Component.translatable("ascension.tooltip.progression.authority", pathName);
+        }
+        if (CultivationAuthority.BLOODLINE_AUTHORITY_CATEGORY.equals(category)) {
+            return Component.translatable("ascension.tooltip.progression.bloodline_authority", pathName);
         }
 
         return Component.translatable(

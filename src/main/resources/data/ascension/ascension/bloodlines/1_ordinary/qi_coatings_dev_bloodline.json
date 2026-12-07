@@ -18,7 +18,48 @@
     "ascension:elemental/time",
     "ascension:elemental/life"
   ],
-  "purity_handler": [],
+  "purity_handler": [
+    {
+      "condition": "ascension:all_purity",
+      "actions": [
+        {
+          "type": "ascension:give_path_bonuses_using_purity",
+          "conflict_action": "replace",
+          "bonuses": {
+            "ascension:bloodline_authority": {
+              "ascension:foundation/body": {
+                "flat": [
+                  {
+                    "id": "ascension:qi_coatings_dev_bloodline_authority_body",
+                    "value": 0.0085
+                  }
+                ],
+                "multiplier": []
+              },
+              "ascension:foundation/essence": {
+                "flat": [
+                  {
+                    "id": "ascension:qi_coatings_dev_bloodline_authority_essence",
+                    "value": 0.0085
+                  }
+                ],
+                "multiplier": []
+              },
+              "ascension:foundation/soul": {
+                "flat": [
+                  {
+                    "id": "ascension:qi_coatings_dev_bloodline_authority_soul",
+                    "value": 0.0085
+                  }
+                ],
+                "multiplier": []
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
   "item_tooltip": {
     "theme": "ascension:bloodline_essence",
     "template": "ascension:default_bloodline_essence",

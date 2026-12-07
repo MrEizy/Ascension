@@ -13,6 +13,7 @@ import net.zic.ascension.api.ascension.core.skill.passive.PassiveModifier;
 import net.zic.ascension.api.ascension.core.skill.passive.PassiveTrigger;
 import net.zic.ascension.api.ascension.datapack.skill.SkillType;
 import net.zic.ascension.impl.core.skill.passive.PassiveSkill;
+import net.zic.ascension.impl.core.skill.passive.ToggleablePassiveSkill;
 
 import java.util.List;
 
@@ -44,7 +45,8 @@ public final class PassiveSkillType extends SkillType {
                 Identifier.CODEC.listOf().optionalFieldOf("granted_skills", List.of()).forGetter(PassiveSkill::grantedSkills),
                 SkillCondition.CODEC.listOf().optionalFieldOf("enable_conditions", List.of()).forGetter(PassiveSkill::enableConditions),
                 SkillAction.CODEC.listOf().optionalFieldOf("on_enable", List.of()).forGetter(PassiveSkill::enableActions),
-                SkillAction.CODEC.listOf().optionalFieldOf("on_disable", List.of()).forGetter(PassiveSkill::disableActions)
+                SkillAction.CODEC.listOf().optionalFieldOf("on_disable", List.of()).forGetter(PassiveSkill::disableActions),
+                Codec.intRange(0, 72000).optionalFieldOf("duration", 0).forGetter(skill -> skill instanceof ToggleablePassiveSkill toggleable ? toggleable.duration() : 0)
         ).apply(instance, PassiveSkill::create));
     }
 }

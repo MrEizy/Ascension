@@ -11,6 +11,23 @@
   "max_minor_realm": 2,
   "on_added": [
     {
+      "type": "ascension:give_path_bonuses",
+      "conflict_action": "replace",
+      "bonuses": {
+        "ascension:authority": {
+          "ascension:foundation/body": {
+            "flat": [
+              {
+                "id": "ascension:3_heaven_five_element_body_technique_authority_body",
+                "value": 0.35
+              }
+            ],
+            "multiplier": []
+          }
+        }
+      }
+    },
+    {
       "type": "ascension:grant_skills",
       "skills": [
         "ascension:body_cultivation/five_harmony_tempering",

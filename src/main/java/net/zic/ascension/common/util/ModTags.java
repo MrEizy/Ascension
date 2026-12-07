@@ -184,6 +184,8 @@ public class ModTags {
     public static class Skills {
         // Skills that only back another skill, such as the passive a Qi Coating hotbar skill toggles; left out of skill lists.
         public static final TagKey<Skill<?>> HIDDEN = createTag("hidden");
+        // Passives that keep their own skill menu entry instead of being shown under the cultivation manual that grants them.
+        public static final TagKey<Skill<?>> NOT_ABSORBED = createTag("not_absorbed");
 
         private static TagKey<Skill<?>> createTag(String name) {
             return TagKey.create(CoreRegistries.SKILL_REGISTRY.key(), Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, name));

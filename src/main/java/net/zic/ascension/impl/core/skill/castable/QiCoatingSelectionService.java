@@ -20,11 +20,13 @@ import net.zic.ascension.api.ascension.core.qi_coating.QiCoatingElement;
 import net.zic.ascension.api.ascension.core.qi_coating.QiCoatingSelection;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillAction;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillActionContext;
+import net.zic.ascension.api.ascension.core.skill.mode.ModeEntry;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.impl.core.skill.passive.PassiveSkill;
 import net.zic.ascension.impl.core.skill.passive.PassiveSkillService;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -33,7 +35,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Server side of the Qi Coating skills: which element each channel shows (picked in the coating wheel, stored in
+ * Server side of the Qi Coating skills: which element each channel shows (picked on the skill's mode wheel, stored in
  * CoreAttachments.QI_COATING_SELECTION), and switching between elements while a coating is on. A switch never shows two
  * coatings at once: the old one is taken off, and the new one only goes on once the old one has had time to shrink away.
  */
@@ -64,6 +66,21 @@ public final class QiCoatingSelectionService {
                         .thenComparing(entry -> entry.getKey().identifier().toString()))
                 .map(entry -> entry.getKey().identifier())
                 .toList();
+    }
+
+    /**
+     * The available elements as mode wheel options (ManualModeService.wheelModes): the element's id and name, no skill of
+     * its own, so pressing the slot still casts the Qi Coating skill, which shows the picked element.
+     */
+    public static List<ModeEntry> modes(OriginSource source, QiCoatingChannel channel, RegistryAccess access) {
+        List<Identifier> available = available(source, channel, access);
+        List<ModeEntry> modes = new ArrayList<>(available.size());
+        for (int i = 0; i < available.size(); i++) {
+            QiCoatingElement element = QiCoatingElement.byId(available.get(i), access);
+            modes.add(new ModeEntry(available.get(i), Optional.ofNullable(element == null ? null : element.name()),
+                    Optional.empty(), Optional.empty(), Optional.empty()));
+        }
+        return modes;
     }
 
     /**

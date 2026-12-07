@@ -9,6 +9,7 @@ import net.zic.ascension.api.ascension.datapack.progresison.ProgressActionType;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 
 import java.util.*;
+import java.util.function.Predicate;
 
 /**
  * Holds a list of conditions + list of actions for that condition
@@ -45,6 +46,30 @@ public record ProgressActionHolder(UUID holderId, List<Pair<ProgressActionCondit
             }
         }
     }
+
+    /**
+     * Runs only the actions {@code filter} accepts, still behind their conditions. Used to re-apply one kind of action (the
+     * foundation scaled stats, when a foundation tier changes) without re-running the rest (skill grants and so on).
+     */
+    public void runMatching(Predicate<ProgressAction> filter, OriginSource source, Identifier contextIdentifier, Object contextData,
+                            ProgressDirection direction, String salt){
+        for(Pair<ProgressActionConditionReference, List<ProgressActionReference>> listener : listeners){
+            ProgressActionCondition condition = listener.getFirst().resolve(source.getRegistryAccess());
+            if(condition == null) continue;
+            boolean tested = false;
+            for(ProgressActionReference reference : listener.getSecond()){
+                ProgressAction action = reference.resolve(source.getRegistryAccess());
+                if(action == null || !filter.test(action)) continue;
+                //the condition is only tested once a matching action is found
+                if(!tested){
+                    if(!condition.test(source, contextIdentifier, contextData, direction, salt)) break;
+                    tested = true;
+                }
+                action.run(holderId, source, contextIdentifier, contextData, direction, salt);
+            }
+        }
+    }
+
     public static final Codec<ProgressActionReference> ACTION_REFERENCE_CODEC =
             Codec.either(
                     Identifier.CODEC,

@@ -625,6 +625,8 @@ public class AscLangProvider extends LanguageProvider {
         add("gui.ascension.introspection.no_skills_description", "This character has not acquired any skills.");
         add("gui.ascension.introspection.no_matching_skills", "No matching skills");
         add("gui.ascension.introspection.no_matching_skills_description", "None of your skills match the search.");
+        add("gui.ascension.introspection.manual_effects", "Manual Effects");
+        add("gui.ascension.introspection.manual_modes_hint", "Hold Shift + %s to open the manual modes");
         add("gui.ascension.introspection.search_skills", "Search skills...");
         add("gui.ascension.introspection.no_stats", "No Ascension stats are currently available.");
         add("gui.ascension.introspection.data_unavailable", "Synchronized Ascension data is temporarily unavailable.");
@@ -640,10 +642,12 @@ public class AscLangProvider extends LanguageProvider {
         add("gui.ascension.introspection.skill_mastery_maxed", "Mastery: %s (maximum)");
         add("gui.ascension.introspection.skill_mastery_unavailable", "Mastery: %s (progression unavailable)");
         add("gui.ascension.introspection.path_progress", "Path: %s%%");
+        add("gui.ascension.introspection.dao_foundation", "Dao Foundation: %s (%s%% to %s)");
+        add("gui.ascension.introspection.dao_foundation.complete", "Dao Foundation: %s");
         add("gui.ascension.introspection.skill_slots.open", "Show skill slots");
         add("gui.ascension.introspection.skill_slots.close", "Hide skill slots");
-        add("gui.ascension.introspection.cultivation_suppression.enable", "Enable foundation growth");
-        add("gui.ascension.introspection.cultivation_suppression.disable", "Disable foundation growth");
+        add("gui.ascension.introspection.cultivation_suppression.enable", "Enable Dao Foundation growth");
+        add("gui.ascension.introspection.cultivation_suppression.disable", "Disable Dao Foundation growth");
         add("gui.ascension.starter.confirm", "Confirm selection");
         add("gui.ascension.starter.cancel", "Clear selection");
         add("gui.ascension.introspection.attribute.health", "Health");
@@ -1365,6 +1369,12 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.guardian_dharma_idol.desc", "Manifest a guardian Dharma.");
         add("ascension.skill.samsaras_witness.name", "Samsara's Witness");
         add("ascension.skill.samsaras_witness.desc", "The burdens witnessed along the six roads settle into an clarity of soul and body");
+        add("ascension.skill.soul_reaping.name", "Soul Reaping");
+        add("ascension.skill.soul_reaping.desc", "Each life extinguished and absorbed tempers the practiser's Soul, giving them glimpses into the Death Dao itself.");
+        add("ascension.skill.soul_absorption_manual.name", "Soul Absorption Manual");
+        add("ascension.skill.soul_absorption_manual.desc", "Manual that Guides Reapers along their Path, Reaping souls and Gaining insight into Death.");
+        add("ascension.skill.reapers_veil.name", "Reaper's Veil");
+        add("ascension.skill.reapers_veil.desc", "Those you reap never knew what was coming; your name is concealed from the world.");
         add("ascension.skill.nine_revolutions_circulation.name", "Nine Revolutions Circulation");
         add("ascension.skill.nine_revolutions_circulation.desc", "Circulates essence through nine meridian routes, grinding into fuel for the forming Slaughter Wheel.");
         add("ascension.skill.unending_revolution.name", "Unending Revolution");
@@ -1414,6 +1424,45 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.storm_overdrive.desc", "Toggle a heightened state that increases movement, flight and attack speed and damage.");
 
 
+        // Dao Foundations: one dao foundation path per base path, its tiers scale what each major realm gave.
+        add("ascension.dao_foundation.tier.weak", "Weak");
+        add("ascension.dao_foundation.tier.flawed", "Flawed");
+        add("ascension.dao_foundation.tier.normal", "Normal");
+        add("ascension.dao_foundation.tier.strong", "Strong");
+        add("ascension.dao_foundation.tier.peerless", "Peerless");
+        add("ascension.path.dao_foundation.body.name", "Body Dao Foundation");
+        add("ascension.path.dao_foundation.body.desc", "The Dao Foundation laid under each realm of the body. The firmer it is built before moving on, the more that realm gives.");
+        add("ascension.path.dao_foundation.essence.name", "Essence Dao Foundation");
+        add("ascension.path.dao_foundation.essence.desc", "The Dao Foundation laid under each realm of essence. The firmer it is built before moving on, the more that realm gives.");
+        add("ascension.path.dao_foundation.soul.name", "Soul Dao Foundation");
+        add("ascension.path.dao_foundation.soul.desc", "The Dao Foundation laid under each realm of the soul. The firmer it is built before moving on, the more that realm gives.");
+        add("ascension.dao_foundation.blocked.realm", "A Peerless Dao Foundation can only be completed at the low stage of a realm");
+        add("ascension.dao_foundation.blocked.impurities", "Medicinal impurities stop your Dao Foundation from becoming Peerless");
+        add("ascension.progression.realm_stats.total_at_first_low", "%s (total at first Low)");
+        add("commands.ascension.cultivation.suppressed", "%s cultivation suppressed: %s");
+        add("commands.ascension.authority.stages", "Bonus stages (minor realms): Body %s | Essence %s | Soul %s");
+        add("ascension.tooltip.progression.authority", "%s Authority");
+        add("ascension.tooltip.progression.bloodline_authority", "%s Bloodline Authority");
+        // Cultivation manual modes: picked on the mode wheel (Shift + skill wheel key over a manual).
+        add("ascension.mode.cultivation", "Cultivation");
+        add("ascension.mode.tempering", "Tempering");
+        add("ascension.mode.breakthrough", "Breakthrough");
+        add("ascension.mode.dao_foundation", "Dao Foundation");
+        add("ascension.mode.meditation", "Meditation");
+        add("ascension.mode.unknown", "Unknown Mode");
+        add("gui.ascension.mode_wheel.active", "%s (On)");
+        add("gui.ascension.mode_wheel.empty", "No modes");
+        add("ascension.mode.breakthrough.not_ready", "Your cultivation bar must be full to break through");
+        add("ascension.skill.mode.breakthrough.name", "Breakthrough");
+        add("ascension.skill.mode.breakthrough.desc", "Hold to gather everything you have cultivated and break through to the next realm. Only works with a full cultivation bar.");
+        add("ascension.skill.mode.dao_foundation.name", "Dao Foundation");
+        add("ascension.skill.mode.dao_foundation.desc", "Press to turn Dao Foundation building on or off. While on, your cultivation builds your Dao Foundation instead of your realm.");
+        add("ascension.skill.mode.meditation.name", "Meditation");
+        add("ascension.skill.mode.meditation.desc", "Hold to sit in stillness. While you meditate your qi and health regenerate twice as fast, but you cannot move.");
+        add("ascension.skill.mode.meditation_state.name", "Meditating");
+        add("ascension.skill.mode.meditation_state.desc", "Qi and health regenerate twice as fast. You cannot move or jump.");
+        add("gui.ascension.introspection.cultivation_suppression.on", "[ Toggle Dao Foundation in Manual ]");
+        add("gui.ascension.introspection.cultivation_suppression.off", "[ Toggle Dao Foundation in Manual ]");
         // Qi Coating skills: the element is picked in the coating wheel (Shift + skill wheel key).
         add("ascension.skill.qi_coating.name", "Qi Coating");
         add("ascension.skill.qi_coating.desc", "Control innate elemental qi and coat your body. Press Shift + %s to change mode.");

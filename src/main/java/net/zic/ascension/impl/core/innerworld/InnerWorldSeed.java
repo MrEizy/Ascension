@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.zic.ascension.api.ascension.core.path.PathInstance;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
+import net.zic.ascension.impl.core.path.dao_foundation.DaoFoundationService;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -54,7 +55,8 @@ public final class InnerWorldSeed {
         double total = 0.0;
         for (Identifier path : AscensionOriginSourceHelper.getPaths(source)) {
             PathInstance instance = AscensionOriginSourceHelper.getPathInstance(source, path);
-            if (instance == null) {
+            if (instance == null || DaoFoundationService.isDaoFoundation(instance)) {
+                //a foundation mirrors its parent's realms, counting it would weigh that parent twice
                 continue;
             }
             int major = instance.getCurrentMajorRealm();

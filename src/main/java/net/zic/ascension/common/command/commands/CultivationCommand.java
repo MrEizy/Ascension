@@ -22,6 +22,7 @@ import net.zic.ascension.api.ascension.core.path.realm.Realm;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.impl.core.path.simple.SimplePathData;
+import net.zic.ascension.util.CultivationUtil;
 
 import java.util.Collection;
 import java.util.Comparator;
@@ -217,10 +218,11 @@ public final class CultivationCommand {
         for (ServerPlayer player : EntityArgument.getPlayers(context, "target")) {
             AscensionEntityDataProvider provider = player.getCapability(CoreCapabilities.ASCENSION_ENTITY_DATA_PROVIDER_CAPABILITY);
             if (provider == null || provider.getData() == null) continue;
-            boolean suppressed = state == null ? !provider.getData().isCultivationSuppressed() : state;
-            provider.getData().setCultivationSuppressed(suppressed);
-            context.getSource().sendSuccess(() -> Component.literal(player.getName().getString()
-                    + " cultivation suppressed: " + suppressed), true);
+            boolean suppressed = state == null ? !CultivationUtil.isCultivationSuppressed(player) : state;
+            //also syncs, so the HUD bar and the introspection indicator follow the command
+            CultivationUtil.setCultivationSuppressed(player, suppressed);
+            context.getSource().sendSuccess(() -> Component.translatable("commands.ascension.cultivation.suppressed",
+                    player.getName(), String.valueOf(suppressed)), true);
             updated++;
         }
         return updated;

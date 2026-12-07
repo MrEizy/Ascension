@@ -1,0 +1,39 @@
+{
+  "type": "ascension:active",
+  "name": {"translate": "ascension.skill.soul_absorption_manual.name"},
+  "description": {"translate": "ascension.skill.soul_absorption_manual.desc"},
+  "require_targets": false,
+  "actions": [
+    {
+      "type": "ascension:cultivate",
+      "path": "ascension:foundation/soul",
+      "consume_atmospheric_qi": false,
+      "rate": 0.0
+    }
+  ],
+  "use_default_modes": false,
+  "modes": [
+    {
+      "id": "ascension:meditation",
+      "name": {"translate": "ascension.mode.meditation"},
+      "skill": "ascension:mode/meditation"
+    },
+    {
+      "id": "ascension:breakthrough",
+      "name": {"translate": "ascension.mode.breakthrough"},
+      "skill": "ascension:mode/breakthrough",
+      "requires_full_bar": true
+    },
+    {
+      "id": "ascension:dao_foundation",
+      "name": {"translate": "ascension.mode.dao_foundation"},
+      "skill": "ascension:mode/dao_foundation",
+      "active_while": "cultivation_suppressed"
+    },
+    {
+      "id": "ascension:reapers_veil",
+      "skill": "ascension:mode/reapers_veil",
+      "active_while": "skill_enabled"
+    }
+  ]
+}

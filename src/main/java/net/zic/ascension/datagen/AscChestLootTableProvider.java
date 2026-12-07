@@ -268,7 +268,7 @@ public class AscChestLootTableProvider implements LootTableSubProvider {
                         .add(LootItem.lootTableItem(ModItems.IRON_BLADE.get()).setWeight(20)))
                 .withPool(LootPool.lootPool()
                         .setRolls(ConstantValue.exactly(1))
-                        .when(LootItemRandomChanceCondition.randomChance(0.11f))
+                        .when(LootItemRandomChanceCondition.randomChance(0.333f))
                         .add(LootItem.lootTableItem(Items.ENCHANTED_BOOK)
                                 .apply(new SetEnchantmentsFunction.Builder()
                                         .withEnchantment(

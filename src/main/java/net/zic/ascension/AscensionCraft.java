@@ -346,11 +346,15 @@ public class AscensionCraft {
                     SelectSkillSlotPacket.TYPE,
                     SelectSkillSlotPacket.STREAM_CODEC,
                     SelectSkillSlotPacket::handle
+            );            registrar.playToServer(
+                    ServerboundSelectManualModePacket.TYPE,
+                    ServerboundSelectManualModePacket.STREAM_CODEC,
+                    ServerboundSelectManualModePacket::handle
             );
             registrar.playToServer(
-                    SelectQiCoatingElementPacket.TYPE,
-                    SelectQiCoatingElementPacket.STREAM_CODEC,
-                    SelectQiCoatingElementPacket::handle
+                    ServerboundCastManualModePacket.TYPE,
+                    ServerboundCastManualModePacket.STREAM_CODEC,
+                    ServerboundCastManualModePacket::handle
             );
             registrar.playToServer(
                     TogglePassiveSkillPacket.TYPE,
@@ -361,12 +365,6 @@ public class AscensionCraft {
                     WeaponSwingRequestPacket.TYPE,
                     WeaponSwingRequestPacket.STREAM_CODEC,
                     WeaponSwingRequestPacket::handle
-            );
-
-            registrar.playToServer(
-                    ToggleCultivationSuppressedPacket.TYPE,
-                    ToggleCultivationSuppressedPacket.STREAM_CODEC,
-                    ToggleCultivationSuppressedPacket::handle
             );
 
             registrar.playToServer(
