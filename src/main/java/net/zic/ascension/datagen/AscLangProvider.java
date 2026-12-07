@@ -1222,8 +1222,6 @@ public class AscLangProvider extends LanguageProvider {
 
 
 
-
-
         //Technique Items
         add("ascension.technique.page_number", "Page %s");
         add("ascension.technique.technique_page", "Technique Page");

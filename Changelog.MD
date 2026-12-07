@@ -110,7 +110,7 @@
 * Turned all Divine senses into 3 different types. Soul, Essence and Body only.
 * Skills can actually gain Mastery now
 * Passive Skills have Levels, Active Skills have Ranks for master
-* Buffed the effect of focus steering 
+* Buffed the effect of focus steering
 * Cultivation Pill Tooltips now show percentage of gain
 * Mob Cultivation expanded
   * randomized cultivation paths, skills, rarity traits, and species-specific configurations for 26 mobs
@@ -182,7 +182,7 @@
 * Added 3 new Tool sets + Weapons Black Iron, Frost Silver, Spiritual Stone
 * Added Inner World with JSon compatibility for special biomes etc...
 * Ported Most blocks from 1.21.1
-* Added Datapack support for Paths, Bloodlines, Physiques, Techniques, Skills, Tribulations and Atmospheric Qi Density.  
+* Added Datapack support for Paths, Bloodlines, Physiques, Techniques, Skills, Tribulations and Atmospheric Qi Density.
 * [**W.I.P**] [**Extremely Bugged**] Added New World Type -> Jianghu with overhauled terrain generation and increased world height (max y = 416)
 * [**W.I.P**] [Needs Decoration] Added 8 new biomes; Heavenreach Peaks, Greystone Foothills, Azure Cloud Range, Ancient Grove, Jadebloom Forest, Misty Woods, Verdant Moor, Golden Steppe
 * Added 3 new Tool sets + Weapons: Black Iron, Frost Silver, Spiritual Stone

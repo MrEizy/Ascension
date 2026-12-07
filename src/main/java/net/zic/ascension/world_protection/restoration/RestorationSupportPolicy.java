@@ -3,6 +3,7 @@ package net.zic.ascension.world_protection.restoration;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.zic.ascension.world_protection.snapshot.BlockSnapshot;
 import net.zic.ascension.world_protection.snapshot.SnapshotStore;
@@ -20,7 +21,7 @@ final class RestorationSupportPolicy {
         var original = snapshot.originalState();
         var level = snapshot.level();
         boolean gravity = original.getBlock() instanceof FallingBlock;
-        if (!gravity && (original.isAir() || original.isSolid())) {
+        if (!gravity && (original.isAir() || original.isSolid() || original.getBlock() instanceof LiquidBlock)) {
             return Decision.READY;
         }
         if (gravity) {
