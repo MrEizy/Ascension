@@ -28,10 +28,6 @@ public final class FxConditions {
         public static final Codec<Hand> CODEC = FxEnum.codec(Hand.class);
     }
 
-    /**
-     * Whether the subject holds a matching item: any item in an item tag ({@code "tag": "minecraft:swords"}), or one of a list
-     * of item IDs, in the main hand, the off hand, or either. With both a tag and a list, either match counts.
-     */
     public record HoldingItem(ActionSubject subject, Hand hand, Optional<Identifier> tag, List<Identifier> items) implements SkillCondition {
         public static final MapCodec<HoldingItem> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 ActionSubject.CODEC.optionalFieldOf("subject", ActionSubject.CASTER).forGetter(HoldingItem::subject),

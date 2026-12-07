@@ -29,7 +29,9 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
 import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
 import net.zic.ascension.AscensionCraft;
@@ -49,9 +51,9 @@ import java.util.Set;
 /**
  * The one renderer for spell visuals. Everything that is drawn in the world by a skill (Divine Sense waves, Tremor Sense block
  * outlines, pulsing and expanding ground rings, glowing discs, columns of mist with light flowing up, domes) is a RenderEffect
- * (see its Kind) started by a packet and drawn here. Divine Sense lives here completely: the wave, the outlines on the entities
+ * (see its Kind) started by a packet and drawn here (screen effects too: shake, field of view, tint, vignette, post-effect). Divine Sense lives here completely: the wave, the outlines on the entities
  * it reveals (entityOutlineColor, applied through render state modifiers), and the check hidden things use to light up (isWaveReaching). To add a visual, add a Kind and a draw method to this class.
- * <p>
+ *
  * Geometry kinds draw in AfterTranslucentFeatures through ModRenderTypes.fxSurface (additive or translucent, with or without
  * depth), block outlines through the no-depth line type, and waves in AfterLevel as a fullscreen depth pass.
  */
@@ -62,6 +64,7 @@ public final class UniversalRenderer {
     private static final float OUTLINE_FLARE_DISTANCE = 3.0F;
     private static final double MAX_DRAW_DISTANCE = 192.0D;
     private static final long CLOCK_START = System.nanoTime();
+    private static Identifier appliedPostEffect;
     private static MappableRingBuffer waveUniform;
 
     private UniversalRenderer() {
@@ -85,7 +88,6 @@ public final class UniversalRenderer {
             return (endNanos - System.nanoTime()) / 1.0E9F;
         }
 
-        /** 0..1 easing in over fade_in ticks and out over fade_out ticks (out is measured from the refreshed end). */
         float envelope() {
             float in = fx.fadeIn() <= 0 ? 1.0F : Math.min(1.0F, elapsed() / (fx.fadeIn() / 20.0F));
             float out = fx.fadeOut() <= 0 ? 1.0F : Math.min(1.0F, remaining() / (fx.fadeOut() / 20.0F));
@@ -97,14 +99,12 @@ public final class UniversalRenderer {
         return (long) (Math.max(1, fx.durationTicks()) * 50_000_000L);
     }
 
-    // ── public api ─────────────────────────────────────────────────────────────────────
-
+    //public api
     public static void apply(ClientboundRenderEffectPacket packet) {
         for (Identifier key : packet.clear()) ACTIVE.remove(key);
         for (RenderEffect fx : packet.add()) add(fx);
     }
 
-    /** Starts an effect, or, if one with the same key and kind is running, updates it and extends its end (no restart). */
     public static void add(RenderEffect fx) {
         Active existing = ACTIVE.get(fx.key());
         if (existing != null && existing.fx.kind() == fx.kind()) {
@@ -119,19 +119,37 @@ public final class UniversalRenderer {
         ACTIVE.remove(key);
     }
 
-    // ── events ─────────────────────────────────────────────────────────────────────────
-
+    //events
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
         if (!ACTIVE.isEmpty()) {
             long now = System.nanoTime();
             ACTIVE.values().removeIf(a -> now >= a.endNanos);
         }
+        Identifier wanted = null;
+        for (Active a : ACTIVE.values()) {
+            if (a.fx.kind() == RenderEffect.Kind.SCREEN && !a.fx.postEffect().isEmpty()) wanted = Identifier.tryParse(a.fx.postEffect());
+        }
+        if (wanted == null ? appliedPostEffect != null : !wanted.equals(appliedPostEffect)) {
+            setPostEffect(wanted);
+            appliedPostEffect = wanted;
+        }
+    }
+
+    /** The only place that touches the post-effect API. */
+    private static void setPostEffect(Identifier id) {
+        var renderer = Minecraft.getInstance().gameRenderer;
+        if (id == null) renderer.clearPostEffect();
+        else renderer.setPostEffect(id);
     }
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         ACTIVE.clear();
+        if (appliedPostEffect != null) {
+            setPostEffect(null);
+            appliedPostEffect = null;
+        }
     }
 
     @SubscribeEvent
@@ -145,7 +163,7 @@ public final class UniversalRenderer {
 
         for (Active a : List.copyOf(ACTIVE.values())) {
             RenderEffect fx = a.fx;
-            if (fx.kind() == RenderEffect.Kind.WAVE) continue; // drawn in AfterLevel
+            if (fx.kind() == RenderEffect.Kind.WAVE || fx.kind() == RenderEffect.Kind.SCREEN) continue; // waves: AfterLevel; screen: gui and camera events
             float env = a.envelope();
             if (env <= 0.0F) continue;
             Vec3 anchor = anchor(mc, fx, partial);
@@ -155,6 +173,12 @@ public final class UniversalRenderer {
 
             if (fx.kind() == RenderEffect.Kind.BLOCK_OUTLINES) {
                 blockOutlines(mc, buffers, pose, fx, a, cam, anchor);
+                continue;
+            }
+            if (fx.kind() == RenderEffect.Kind.SLASH) {
+                if (fx.direction().lengthSqr() < 0.25D) continue;
+                slash(buffers.getBuffer(ModRenderTypes.fxSurface(fx.additive(), !fx.throughWalls())), pose, cam, fx, a.elapsed(), env);
+                buffers.endLastBatch();
                 continue;
             }
             VertexConsumer surface = buffers.getBuffer(ModRenderTypes.fxSurface(fx.additive(), !fx.throughWalls()));
@@ -170,7 +194,6 @@ public final class UniversalRenderer {
         }
     }
 
-    /** Waves are a fullscreen depth pass, drawn once the world is finished. */
     @SubscribeEvent
     public static void onAfterLevel(RenderLevelStageEvent.AfterLevel event) {
         if (ACTIVE.isEmpty()) return;
@@ -181,8 +204,7 @@ public final class UniversalRenderer {
         }
     }
 
-    // ── Divine Sense: entity outlines and hidden-thing reveal ───────────────────────────
-
+    //Divine Sense: entity outlines and hidden-thing reveal
     @SubscribeEvent
     public static void onRegisterRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
         event.registerEntityModifier(
@@ -206,10 +228,6 @@ public final class UniversalRenderer {
         }
     }
 
-    /**
-     * The outline colour (ARGB) for an entity a Divine Sense wave has reached, or 0 if it isn't highlighted. The outline flares
-     * toward white right behind the wave front, then settles to the wave's colour.
-     */
     public static int entityOutlineColor(Entity entity) {
         for (Active a : ACTIVE.values()) {
             RenderEffect fx = a.fx;
@@ -231,7 +249,6 @@ public final class UniversalRenderer {
         return 0;
     }
 
-    /** True while a revealing wave (Divine Sense) has reached this point. Used to light up revealed treasure veins. */
     public static boolean isWaveReaching(Vec3 point) {
         for (Active a : ACTIVE.values()) {
             RenderEffect fx = a.fx;
@@ -249,8 +266,57 @@ public final class UniversalRenderer {
         return false;
     }
 
-    // ── helpers ────────────────────────────────────────────────────────────────────────
+    //screen effects: camera shake, field of view, tint, vignette
+    @SubscribeEvent
+    public static void onCameraAngles(ViewportEvent.ComputeCameraAngles event) {
+        for (Active a : ACTIVE.values()) {
+            RenderEffect fx = a.fx;
+            if (fx.kind() != RenderEffect.Kind.SCREEN) continue;
+            float amplitude = fx.shake() * a.envelope() * fx.alpha();
+            if (amplitude <= 0.0F) continue;
+            float s = a.elapsed() * 20.0F * fx.pulseSpeed();
+            event.setYaw(event.getYaw() + (float) Math.sin(s * 1.7F) * amplitude);
+            event.setPitch(event.getPitch() + (float) Math.sin(s * 2.3F + 1.0F) * amplitude);
+            event.setRoll(event.getRoll() + (float) Math.sin(s * 1.1F + 2.0F) * amplitude * 0.5F);
+        }
+    }
 
+    @SubscribeEvent
+    public static void onFov(ViewportEvent.ComputeFov event) {
+        for (Active a : ACTIVE.values()) {
+            if (a.fx.kind() != RenderEffect.Kind.SCREEN) continue;
+            event.setFOV(event.getFOV() + a.fx.fovDelta() * a.envelope() * a.fx.alpha());
+        }
+    }
+
+    @SubscribeEvent
+    public static void onRenderGui(RenderGuiEvent.Pre event) {
+        var g = event.getGuiGraphics();
+        int w = g.guiWidth(), h = g.guiHeight();
+        for (Active a : ACTIVE.values()) {
+            RenderEffect fx = a.fx;
+            if (fx.kind() != RenderEffect.Kind.SCREEN) continue;
+            float env = a.envelope() * fx.alpha();
+            if (env <= 0.0F) continue;
+            if ((fx.color() & 0xFFFFFF) != 0) {
+                g.fill(0, 0, w, h, (Math.min(255, (int) (160 * env)) << 24) | (fx.color() & 0xFFFFFF));
+            }
+            if (fx.vignette() > 0.0F) {
+                int steps = 10;
+                for (int i = 0; i < steps; i++) {
+                    int alpha = Math.min(255, (int) (fx.vignette() * env * 28 * (steps - i) / steps * 2));
+                    int bx = (int) (w * 0.05F * (i + 1) / steps * 2), by = (int) (h * 0.05F * (i + 1) / steps * 2);
+                    int color = alpha << 24;
+                    g.fill(0, 0, w, by, color);
+                    g.fill(0, h - by, w, h, color);
+                    g.fill(0, 0, bx, h, color);
+                    g.fill(w - bx, 0, w, h, color);
+                }
+            }
+        }
+    }
+
+    //helpers
     private static Vec3 anchor(Minecraft mc, RenderEffect fx, float partial) {
         if (fx.entityId() < 0) return fx.position().add(fx.offset());
         Entity entity = mc.level.getEntity(fx.entityId());
@@ -269,24 +335,17 @@ public final class UniversalRenderer {
         c.addVertex(pose, (float) x, (float) y, (float) z).setColor(channel(rgb, 16), channel(rgb, 8), channel(rgb, 0), alphaByte(alpha));
     }
 
-    /** 1 +- amplitude, breathing at pulse_speed cycles per second. */
     private static float pulse(RenderEffect fx, float time) {
         return 1.0F + fx.pulseAmplitude() * (float) Math.sin(time * fx.pulseSpeed() * Math.PI * 2.0D);
     }
 
-    /** Light that travels along a coordinate: 1 - strength + strength * a moving sine; positive speed travels up. */
     private static float flow(RenderEffect fx, float fraction, float time, float extent) {
         if (fx.flowStrength() <= 0.0F) return 1.0F;
         double phase = Math.PI * 2.0D * (Math.max(1, fx.bands()) * fraction - fx.flowSpeed() * time / Math.max(0.5F, extent));
         return 1.0F - fx.flowStrength() + fx.flowStrength() * (0.5F + 0.5F * (float) Math.sin(phase));
     }
 
-    // ── ring / disc ────────────────────────────────────────────────────────────────────
-
-    /**
-     * The circle line at radius: only its outer edge glows, the middle stays empty, and it breathes with the pulse. With
-     * expand_period, waves are also born at the centre, travel out, and merge into the line, which flares as each one reaches it.
-     */
+    //ring / disc
     private static void ring(VertexConsumer c, PoseStack.Pose pose, Vec3 centre, RenderEffect fx, float env, float time) {
         float arrival = 0.0F;
         if (fx.expandPeriod() > 0) {
@@ -311,7 +370,6 @@ public final class UniversalRenderer {
         return t * t * (3.0F - 2.0F * t);
     }
 
-    /** Glowing floor disc, brightest in the middle (or at the rim with a hollow centre when width is under the radius). */
     private static void disc(VertexConsumer c, PoseStack.Pose pose, Vec3 centre, RenderEffect fx, float env, float time) {
         int steps = 8;
         float a = fx.alpha() * env * pulse(fx, time);
@@ -335,9 +393,60 @@ public final class UniversalRenderer {
         }
     }
 
-    // ── column ─────────────────────────────────────────────────────────────────────────
+    //slash (a single curved blade of light, traveling with the wave)
 
-    /** Cylinder wall, opaque at the bottom, fading to nothing at the top, with bands of light flowing along it. */
+    private static Vec3 rotateAbout(Vec3 v, Vec3 axis, double angle) {
+        double cos = Math.cos(angle), sin = Math.sin(angle);
+        return v.scale(cos).add(axis.cross(v).scale(sin)).add(axis.scale(axis.dot(v) * (1.0D - cos)));
+    }
+
+    private static void slash(VertexConsumer c, PoseStack.Pose pose, Vec3 cam, RenderEffect fx, float elapsed, float env) {
+        Vec3 dir = fx.direction().normalize();
+        Vec3 right0 = Math.abs(dir.y) > 0.999D ? new Vec3(1, 0, 0) : new Vec3(-dir.z, 0.0D, dir.x).normalize();
+        Vec3 up = rotateAbout(right0.cross(dir).normalize(), dir, fx.roll());
+        Vec3 right = rotateAbout(right0, dir, fx.roll());
+        Vec3 front = fx.position().add(dir.scale(fx.waveSpeed() * elapsed)).add(fx.offset()).subtract(cam);
+        int segments = Math.clamp((int) (fx.radius() * 2.5F), 12, 48);
+        int inner = fx.color(), outer = fx.outerColor() == 0 ? inner : fx.outerColor();
+        float innerA = argbAlpha(inner), outerA = argbAlpha(outer);
+        float[][] passes = {{2.6F, 0.35F}, {1.0F, 1.0F}};
+        for (float[] pass : passes) {
+            boolean glow = pass[0] > 1.5F;
+            for (Vec3 axis : new Vec3[]{right, dir}) {
+                for (int i = 0; i < segments; i++) {
+                    float t0 = -1.0F + 2.0F * i / segments, t1 = -1.0F + 2.0F * (i + 1) / segments;
+                    Vec3 p0 = bladePoint(front, up, dir, fx, t0), p1 = bladePoint(front, up, dir, fx, t1);
+                    double w0 = fx.width() * pass[0] * 0.5D * Math.pow(Math.max(0.0D, 1.0D - t0 * t0), 0.6D);
+                    double w1 = fx.width() * pass[0] * 0.5D * Math.pow(Math.max(0.0D, 1.0D - t1 * t1), 0.6D);
+                    float tip0 = fx.alpha() * env * pass[1] * (1.0F - 0.6F * Math.abs(t0)), tip1 = fx.alpha() * env * pass[1] * (1.0F - 0.6F * Math.abs(t1));
+                    int midColor = glow ? outer : inner, edgeColor = outer;
+                    float mid0 = tip0 * (glow ? outerA : innerA), mid1 = tip1 * (glow ? outerA : innerA);
+                    float edge0 = glow ? 0.0F : tip0 * outerA, edge1 = glow ? 0.0F : tip1 * outerA;
+                    Vec3 l0 = p0.subtract(axis.scale(w0)), l1 = p1.subtract(axis.scale(w1));
+                    Vec3 r0 = p0.add(axis.scale(w0)), r1 = p1.add(axis.scale(w1));
+                    v(c, pose, l0.x, l0.y, l0.z, edgeColor, edge0);
+                    v(c, pose, p0.x, p0.y, p0.z, midColor, mid0);
+                    v(c, pose, p1.x, p1.y, p1.z, midColor, mid1);
+                    v(c, pose, l1.x, l1.y, l1.z, edgeColor, edge1);
+                    v(c, pose, p0.x, p0.y, p0.z, midColor, mid0);
+                    v(c, pose, r0.x, r0.y, r0.z, edgeColor, edge0);
+                    v(c, pose, r1.x, r1.y, r1.z, edgeColor, edge1);
+                    v(c, pose, p1.x, p1.y, p1.z, midColor, mid1);
+                }
+            }
+        }
+    }
+
+    private static float argbAlpha(int argb) {
+        int a = argb >>> 24;
+        return a == 0 ? 1.0F : a / 255.0F;
+    }
+
+    private static Vec3 bladePoint(Vec3 front, Vec3 up, Vec3 dir, RenderEffect fx, float t) {
+        return front.add(up.scale(t * fx.radius() * 0.5F)).add(dir.scale(fx.height() * (1.0F - t * t)));
+    }
+
+    //column
     private static void column(VertexConsumer c, PoseStack.Pose pose, Vec3 centre, RenderEffect fx, float env, float time) {
         int rows = Math.clamp((int) (fx.height() * 5), 6, 48);
         int segments = Math.clamp((int) (fx.radius() * 8), 24, 96);
@@ -358,20 +467,17 @@ public final class UniversalRenderer {
         }
     }
 
-    /** Strongest at the bottom and fading right away, but keeping a faint tail so the top is still noticeable. */
     private static float columnFade(float fraction) {
         float inverse = 1.0F - fraction;
         return 0.3F * inverse + 0.7F * inverse * inverse;
     }
 
-    /** Vertical rays of light around the wall that drift as they flow. */
     private static float streak(RenderEffect fx, double angle, float time) {
         if (fx.streaks() <= 0) return 1.0F;
         return 0.55F + 0.45F * (float) Math.sin(fx.streaks() * angle + time * 0.8D * Math.signum(fx.flowSpeed() == 0 ? 1 : fx.flowSpeed()));
     }
 
-    // ── dome ───────────────────────────────────────────────────────────────────────────
-
+    //dome
     private static void dome(VertexConsumer c, PoseStack.Pose pose, Vec3 centre, RenderEffect fx, float env, float time) {
         int stacks = Math.clamp((int) (fx.radius() * 4), 8, 32), slices = Math.clamp((int) (fx.radius() * 8), 16, 64);
         double from = fx.hemisphere() ? 0.0D : -Math.PI / 2, to = Math.PI / 2;
@@ -390,8 +496,7 @@ public final class UniversalRenderer {
         }
     }
 
-    // ── block outlines (connected silhouettes, like the tablet preview) ─────────────────
-
+    //block outlines (connected silhouettes, like the tablet preview)
     private static float waveRadius(RenderEffect fx, float elapsed) {
         float progress = Math.clamp(elapsed / Math.max(0.05F, fx.radius() / Math.max(fx.waveSpeed(), 0.001F)), 0.0F, 1.0F);
         return fx.radius() * Math.min(1.0F, progress + (float) Math.sin(Math.PI * progress) * PROPAGATION_SWELL);
@@ -409,9 +514,9 @@ public final class UniversalRenderer {
             BlockPos pos = BlockPos.of(fx.blocks()[i]);
             double dx = pos.getX() + 0.5D - centre.x, dy = pos.getY() + 0.5D - centre.y, dz = pos.getZ() + 0.5D - centre.z;
             float dist = (float) Math.sqrt(dx * dx + dy * dy + dz * dz);
-            if (dist > wave) continue; // the wave hasn't reached it yet
+            if (dist > wave) continue;
             if (pos.getCenter().distanceToSqr(cam) > MAX_DRAW_DISTANCE * MAX_DRAW_DISTANCE) continue;
-            if (mc.level.getBlockState(pos).isAir()) continue; // mined since the scan
+            if (mc.level.getBlockState(pos).isAir()) continue;
             flares[i] = 1.0F - Math.clamp((wave - dist) / OUTLINE_FLARE_DISTANCE, 0.0F, 1.0F);
             show[i] = true;
             groups.computeIfAbsent(fx.blockColors()[i], k -> new HashSet<>()).add(fx.blocks()[i]);
@@ -435,7 +540,7 @@ public final class UniversalRenderer {
     private static void outline(VertexConsumer lines, PoseStack.Pose pose, Set<Long> group, BlockPos pos, double ox, double oy, double oz,
                                 int r, int g, int b, int a) {
         for (Direction face : Direction.values()) {
-            if (group.contains(pos.relative(face).asLong())) continue; // not an exposed face
+            if (group.contains(pos.relative(face).asLong())) continue;
             Direction[] uv = faceAxes(face);
             Direction u = uv[0], w = uv[1];
             edge(lines, pose, group, pos, face, u.getOpposite(), ox, oy, oz, 0, 0, 0, 1, u, w, r, g, b, a);
@@ -466,7 +571,7 @@ public final class UniversalRenderer {
                              double ox, double oy, double oz, double u0, double v0, double u1, double v1, Direction uAxis, Direction vAxis,
                              int r, int g, int b, int a) {
         BlockPos neighbor = pos.relative(neighborDir);
-        if (group.contains(neighbor.asLong()) && !group.contains(neighbor.relative(face).asLong())) return; // internal edge
+        if (group.contains(neighbor.asLong()) && !group.contains(neighbor.relative(face).asLong())) return;
         double[] base = faceBase(face);
         double x0 = ox + base[0] + u0 * uAxis.getStepX() + v0 * vAxis.getStepX(), y0 = oy + base[1] + u0 * uAxis.getStepY() + v0 * vAxis.getStepY(), z0 = oz + base[2] + u0 * uAxis.getStepZ() + v0 * vAxis.getStepZ();
         double x1 = ox + base[0] + u1 * uAxis.getStepX() + v1 * vAxis.getStepX(), y1 = oy + base[1] + u1 * uAxis.getStepY() + v1 * vAxis.getStepY(), z1 = oz + base[2] + u1 * uAxis.getStepZ() + v1 * vAxis.getStepZ();
@@ -481,22 +586,22 @@ public final class UniversalRenderer {
         lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.0F);
     }
 
-    // ── wave (the Divine Sense pass) ───────────────────────────────────────────────────
+    //wave (the Divine Sense)
 
     private static void wave(Active a, Matrix4f viewMatrix, Matrix4f projectionMatrix) {
         RenderEffect fx = a.fx;
         Minecraft mc = Minecraft.getInstance();
         float elapsed = a.elapsed();
         if (fx.expandPeriod() > 0) {
-            elapsed %= fx.expandPeriod() / 20.0F; // repeating waves: a new one every period
+            elapsed %= fx.expandPeriod() / 20.0F;
         }
         float progress = Math.clamp(elapsed / Math.max(0.05F, fx.radius() / Math.max(fx.waveSpeed(), 0.001F)), 0.0F, 1.0F);
-        if (progress >= 1.0F) return; // this wave has finished spreading
+        if (progress >= 1.0F) return;
         float radius = waveRadius(fx, elapsed);
         float trailWidth = Math.clamp(1.8F + fx.radius() * 0.025F, 2.0F, 4.25F);
         float frontWidth = Math.clamp(0.32F + fx.radius() * 0.0025F, 0.36F, 0.52F);
         Vec3 camera = mc.gameRenderer.getMainCamera().position();
-        // follows its entity while it moves, otherwise it stays where it started
+
         Vec3 center = fx.entityId() >= 0 && mc.level != null
                 ? anchor(mc, fx, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false))
                 : fx.position().add(fx.offset());

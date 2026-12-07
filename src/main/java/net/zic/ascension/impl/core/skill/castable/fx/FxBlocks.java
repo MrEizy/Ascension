@@ -3,6 +3,7 @@ package net.zic.ascension.impl.core.skill.castable.fx;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,19 +18,18 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.level.block.GameMasterBlock;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.bus.api.Event;
+import net.neoforged.bus.api.ICancellableEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillActionContext;
-import net.zic.ascension.world_protection.api.WorldProtectionAPI;
-import net.zic.ascension.world_protection.api.ModificationTicket;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -39,8 +39,7 @@ import java.util.UUID;
 
 /**
  * Block destruction engine: any area shape (sphere, crater, tunnel, cone...), instant or rippling outward over time, filtered by
- * hardness/tags, optional drops, debris particles, replacement blocks, regeneration, and protection-plugin friendly (fires
- * BreakBlockEvent for players).
+ * hardness/tags, optional drops, debris particles, replacement blocks, regeneration, and protection-plugin friendly.
  */
 public final class FxBlocks {
     private FxBlocks() {
@@ -62,16 +61,19 @@ public final class FxBlocks {
     }
 
     public record Filter(double maxHardness, Optional<Identifier> whitelist, Optional<Identifier> blacklist,
-                         boolean destroyUnbreakable, boolean skipBlockEntities, boolean breakFluids) {
-        public static final Filter DEFAULT = new Filter(-1.0D, Optional.empty(), Optional.empty(), false, true, false);
+                         boolean destroyUnbreakable, boolean skipBlockEntities, boolean allowFluidBreaking, boolean fluidUpdate) {
+        public static final Filter DEFAULT = new Filter(-1.0D, Optional.empty(), Optional.empty(), false, true, false, true);
         public static final Codec<Filter> CODEC = RecordCodecBuilder.create(i -> i.group(
                 Codec.DOUBLE.optionalFieldOf("max_hardness", -1.0D).forGetter(Filter::maxHardness),
                 Identifier.CODEC.optionalFieldOf("whitelist_tag").forGetter(Filter::whitelist),
                 Identifier.CODEC.optionalFieldOf("blacklist_tag").forGetter(Filter::blacklist),
                 Codec.BOOL.optionalFieldOf("destroy_unbreakable", false).forGetter(Filter::destroyUnbreakable),
                 Codec.BOOL.optionalFieldOf("skip_block_entities", true).forGetter(Filter::skipBlockEntities),
-                Codec.BOOL.optionalFieldOf("break_fluids", false).forGetter(Filter::breakFluids)
-        ).apply(i, Filter::new));
+                Codec.BOOL.optionalFieldOf("allow_fluid_breaking").forGetter(f -> Optional.of(f.allowFluidBreaking())),
+                Codec.BOOL.optionalFieldOf("break_fluids").forGetter(f -> Optional.<Boolean>empty()), // old name of allow_fluid_breaking
+                Codec.BOOL.optionalFieldOf("fluid_update", true).forGetter(Filter::fluidUpdate)
+        ).apply(i, (maxHardness, whitelist, blacklist, unbreakable, skipEntities, allow, legacy, update) ->
+                new Filter(maxHardness, whitelist, blacklist, unbreakable, skipEntities, allow.orElse(legacy.orElse(false)), update)));
     }
 
     public record Result(boolean drops, double dropChance, Optional<Identifier> replaceWith, int regenAfter, int debris,
@@ -88,9 +90,9 @@ public final class FxBlocks {
         ).apply(i, Result::new));
     }
 
-    public record Spec(FxTargeting.Area area, Pacing pacing, Filter filter, Result result, boolean respectProtection) {
+    public record Spec(FxCombat.Area area, Pacing pacing, Filter filter, Result result, boolean respectProtection) {
         public static final com.mojang.serialization.MapCodec<Spec> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
-                FxTargeting.Area.CODEC.optionalFieldOf("area", FxTargeting.Area.DEFAULT).forGetter(Spec::area),
+                FxCombat.Area.CODEC.optionalFieldOf("area", FxCombat.Area.DEFAULT).forGetter(Spec::area),
                 Pacing.CODEC.optionalFieldOf("pacing", Pacing.DEFAULT).forGetter(Spec::pacing),
                 Filter.CODEC.optionalFieldOf("filter", Filter.DEFAULT).forGetter(Spec::filter),
                 Result.CODEC.optionalFieldOf("result", Result.DEFAULT).forGetter(Spec::result),
@@ -99,15 +101,13 @@ public final class FxBlocks {
         public static final Codec<Spec> CODEC = MAP_CODEC.codec();
     }
 
-    // ── runtime ────────────────────────────────────────────────────────────────────────
-
+    //runtime
     private static final List<Job> JOBS = new ArrayList<>();
-    private static final Identifier DEFAULT_SOURCE = AscensionCraft.prefix("block_break");
+    private static final List<Regen> REGEN = new ArrayList<>();
 
     private static final class Job {
         ServerLevel level;
         UUID owner;
-        Identifier source;
         Spec spec;
         Vec3 origin;
         List<BlockPos> positions;
@@ -115,8 +115,11 @@ public final class FxBlocks {
         int perTick;
     }
 
+    private record Regen(ServerLevel level, BlockPos pos, BlockState original, BlockState placed, long due) {
+    }
+
     public static void start(ServerLevel level, LivingEntity caster, Vec3 anchor, float yaw, float pitch, SkillActionContext sv, Spec spec) {
-        FxTargeting.Resolved area = spec.area().resolve(sv);
+        FxCombat.Resolved area = spec.area().resolve(sv);
         Vec3 origin = anchor.add(spec.area().frame().toWorld(spec.area().offset(), yaw, pitch));
         int ext = (int) Math.ceil(Math.min(area.extent(), 64.0D));
         BlockPos center = BlockPos.containing(origin);
@@ -137,7 +140,6 @@ public final class FxBlocks {
         Job job = new Job();
         job.level = level;
         job.owner = caster == null ? null : caster.getUUID();
-        job.source = sv.skill();
         job.spec = spec;
         job.origin = origin;
         job.positions = list;
@@ -149,7 +151,7 @@ public final class FxBlocks {
             job.perTick = (int) Math.ceil(list.size() / (double) Math.max(1, spec.pacing().duration()));
         }
         job.perTick = Math.max(1, job.perTick);
-        step(job); // first batch right away
+        step(job);
         if (job.next < job.positions.size()) JOBS.add(job);
     }
 
@@ -157,10 +159,6 @@ public final class FxBlocks {
         ServerLevel level = job.level;
         RandomSource rng = level.getRandom();
         LivingEntity owner = job.owner == null ? null : level.getEntity(job.owner) instanceof LivingEntity l ? l : null;
-        if (job.owner != null && owner == null && job.spec.respectProtection()) {
-            job.next = job.positions.size();
-            return;
-        }
         int end = Math.min(job.positions.size(), job.next + job.perTick);
         for (; job.next < end; job.next++) {
             breakBlock(job, job.positions.get(job.next), owner, rng);
@@ -168,62 +166,30 @@ public final class FxBlocks {
     }
 
     private static void breakBlock(Job job, BlockPos pos, LivingEntity owner, RandomSource rng) {
-        breakOne(job.level, pos, owner, job.origin, job.spec.filter(), job.spec.result(), job.spec.respectProtection(), rng, job.source);
+        breakOne(job.level, pos, owner, job.origin, job.spec.filter(), job.spec.result(), job.spec.respectProtection(), rng);
     }
 
-    /**
-     * Breaks one block the way block_break does (filters, protection, effects, drops, replacement, regrowth). For other systems
-     * that carve terrain, such as slash_wave is where debris flies away from.
-     */
     public static void breakOne(ServerLevel level, BlockPos pos, LivingEntity owner, Vec3 origin, Filter f, Result res,
                                 boolean respectProtection, RandomSource rng) {
-        breakOne(level, pos, owner, origin, f, res, respectProtection, rng, DEFAULT_SOURCE);
-    }
-
-    public static void breakOne(ServerLevel level, BlockPos pos, LivingEntity owner, Vec3 origin, Filter f, Result res,
-                                boolean respectProtection, RandomSource rng, Identifier source) {
-        if (!level.isInWorldBounds(pos)) return;
-        var chunk = level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4);
-        if (chunk == null) return;
-        BlockState state = chunk.getBlockState(pos);
+        BlockState state = level.getBlockState(pos);
         if (state.isAir()) return;
         if (!f.destroyUnbreakable() && state.getDestroySpeed(level, pos) < 0.0F) return;
         if (f.maxHardness() >= 0.0D && state.getDestroySpeed(level, pos) > f.maxHardness()) return;
         if (f.whitelist().isPresent() && !state.is(TagKey.create(Registries.BLOCK, f.whitelist().get()))) return;
         if (f.blacklist().isPresent() && state.is(TagKey.create(Registries.BLOCK, f.blacklist().get()))) return;
         if (f.skipBlockEntities() && level.getBlockEntity(pos) != null) return;
-        if (!f.breakFluids() && state.getBlock() instanceof LiquidBlock) return;
+        boolean fluidBlock = state.getBlock() instanceof LiquidBlock;
+        if (fluidBlock && !f.allowFluidBreaking()) return;
         if (respectProtection && owner instanceof ServerPlayer player) {
-            if (!level.mayInteract(player, pos) || player.blockActionRestricted(level, pos, player.gameMode.getGameModeForPlayer())
-                    || (state.getBlock() instanceof GameMasterBlock && !player.canUseGameMasterBlocks())
-                    || NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, player)).isCanceled()) return;
-            if (level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != chunk
-                    || !chunk.getBlockState(pos).equals(state)) return;
+            if (Protection.denied(level, pos, state, player)) return;
         }
 
+        BlockState leftover = !fluidBlock && !f.allowFluidBreaking() && !state.getFluidState().isEmpty()
+                ? state.getFluidState().createLegacyBlock()
+                : Blocks.AIR.defaultBlockState();
         BlockState replacement = res.replaceWith()
                 .map(id -> BuiltInRegistries.BLOCK.getValue(id).defaultBlockState())
-                .orElse(Blocks.AIR.defaultBlockState());
-        if (state.equals(replacement)) return;
-        Identifier attribution = source == null ? DEFAULT_SOURCE : source;
-        try (ModificationTicket ticket = res.regenAfter() > 0
-                ? WorldProtectionAPI.beginModification(level, attribution, pos, replacement, res.regenAfter())
-                : WorldProtectionAPI.beginModification(level, attribution, pos, replacement)) {
-            if (ticket.status() == ModificationTicket.Status.DISABLED) {
-                if (WorldProtectionAPI.isMutationBlocked(level, pos)) return;
-                if (res.drops() && rng.nextDouble() < res.dropChance()) {
-                    if (!level.destroyBlock(pos, true, owner)) return;
-                    if (!replacement.isAir()) level.setBlock(pos, replacement, Block.UPDATE_CLIENTS);
-                } else if (!level.setBlock(pos, replacement, Block.UPDATE_CLIENTS)) {
-                    return;
-                }
-            } else {
-                if (!ticket.allowed()) return;
-                boolean modified = level.setBlock(pos, replacement, Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
-                ModificationTicket.Status result = ticket.commit();
-                if (!modified || result != ModificationTicket.Status.MODIFIED) return;
-            }
-        }
+                .orElse(leftover);
         if (res.debris() > 0) {
             Vec3 c = Vec3.atCenterOf(pos);
             Vec3 out = c.subtract(origin);
@@ -232,7 +198,98 @@ public final class FxBlocks {
                     dir.x * 0.3D, dir.y * 0.3D + 0.2D, dir.z * 0.3D, res.debrisSpeed());
         }
         if (rng.nextDouble() < res.effectChance()) {
-            level.levelEvent(2001, pos, Block.getId(state));
+            level.levelEvent(2001, pos, Block.getId(state)); // break sound + particles
+        }
+        if (res.drops() && rng.nextDouble() < res.dropChance()) {
+            Block.dropResources(state, level, pos);
+        }
+
+        int flags = Block.UPDATE_CLIENTS;
+        if (!f.fluidUpdate() && touchesFluid(level, pos, state, replacement)) {
+            flags |= Block.UPDATE_KNOWN_SHAPE;
+        }
+        level.setBlock(pos, replacement, flags);
+        if (f.fluidUpdate()) {
+            updateFluids(level, pos);
+        }
+        if (res.regenAfter() > 0) {
+            REGEN.add(new Regen(level, pos, state, replacement, level.getGameTime() + res.regenAfter()));
+        }
+    }
+
+    private static boolean touchesFluid(ServerLevel level, BlockPos pos, BlockState before, BlockState after) {
+        if (!before.getFluidState().isEmpty() || !after.getFluidState().isEmpty()) return true;
+        for (Direction direction : Direction.values()) {
+            if (!level.getFluidState(pos.relative(direction)).isEmpty()) return true;
+        }
+        return false;
+    }
+
+    private static void updateFluids(ServerLevel level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbour = pos.relative(direction);
+            FluidState fluid = level.getFluidState(neighbour);
+            if (!fluid.isEmpty()) level.scheduleTick(neighbour, fluid.getType(), fluid.getType().getTickDelay(level));
+        }
+        FluidState own = level.getFluidState(pos);
+        if (!own.isEmpty()) level.scheduleTick(pos, own.getType(), own.getType().getTickDelay(level));
+    }
+
+    /**
+     * Asks other mods (claims, protection) whether this player may break the block by posting NeoForge's block-break event.
+     */
+    private static final class Protection {
+        private static final String[] CLASSES = {
+                "net.neoforged.neoforge.event.level.block.BreakBlockEvent",
+                "net.neoforged.neoforge.event.level.BlockEvent$BreakEvent"
+        };
+        private static java.lang.reflect.Constructor<?> constructor;
+        private static boolean resolved;
+
+        private static java.lang.reflect.Constructor<?> resolve() {
+            if (resolved) return constructor;
+            resolved = true;
+            for (String name : CLASSES) {
+                try {
+                    Class<?> type = Class.forName(name);
+                    for (java.lang.reflect.Constructor<?> c : type.getConstructors()) {
+                        if (arguments(c, null, null, null, null) != null) {
+                            constructor = c;
+                            return c;
+                        }
+                    }
+                } catch (ReflectiveOperationException | LinkageError ignored) {
+                }
+            }
+            AscensionCraft.LOGGER.warn("block_break: no usable NeoForge block-break event found, protection checks are skipped");
+            return null;
+        }
+
+        private static Object[] arguments(java.lang.reflect.Constructor<?> c, ServerLevel level, BlockPos pos, BlockState state,
+                                          ServerPlayer player) {
+            Class<?>[] types = c.getParameterTypes();
+            Object[] args = new Object[types.length];
+            for (int i = 0; i < types.length; i++) {
+                Class<?> t = types[i];
+                if (t.isAssignableFrom(ServerLevel.class)) args[i] = level;
+                else if (t == BlockPos.class) args[i] = pos;
+                else if (t == BlockState.class) args[i] = state;
+                else if (t.isAssignableFrom(ServerPlayer.class)) args[i] = player;
+                else return null;
+            }
+            return args;
+        }
+
+        static boolean denied(ServerLevel level, BlockPos pos, BlockState state, ServerPlayer player) {
+            java.lang.reflect.Constructor<?> c = resolve();
+            if (c == null) return false;
+            try {
+                Object event = c.newInstance(arguments(c, level, pos, state, player));
+                NeoForge.EVENT_BUS.post((Event) event);
+                return event instanceof ICancellableEvent cancellable && cancellable.isCanceled();
+            } catch (ReflectiveOperationException | RuntimeException e) {
+                return false;
+            }
         }
     }
 
@@ -246,17 +303,33 @@ public final class FxBlocks {
                     if (job.next >= job.positions.size()) JOBS.remove(job);
                 }
             }
+            if (!REGEN.isEmpty()) {
+                for (Regen r : new ArrayList<>(REGEN)) {
+                    if (r.level().getGameTime() >= r.due()) {
+                        restore(r);
+                        REGEN.remove(r);
+                    }
+                }
+            }
         }
 
         @SubscribeEvent
         public static void onServerStopping(ServerStoppingEvent event) {
+            REGEN.forEach(FxBlocks::restore);
+            REGEN.clear();
             JOBS.clear();
         }
 
         @SubscribeEvent
         public static void onServerStopped(ServerStoppedEvent event) {
+            REGEN.clear();
             JOBS.clear();
         }
     }
 
+    private static void restore(Regen r) {
+        if (r.level().getBlockState(r.pos()) == r.placed()) {
+            r.level().setBlock(r.pos(), r.original(), Block.UPDATE_CLIENTS);
+        }
+    }
 }

@@ -66,7 +66,6 @@ import net.zic.ascension.impl.datapack.technique.AscensionTechniqueTypes;
 import net.zic.ascension.impl.value.source.AscensionScaledValueSourceTypes;
 import net.zic.ascension.impl.resource.AscensionResourceTypes;
 import net.zic.ascension.impl.datapack.skill.AscensionSkillActionTypes;
-import net.zic.ascension.impl.core.skill.castable.fx.FxScreen;
 import net.zic.ascension.impl.datapack.targeting.AscensionTargetingTypes;
 import net.zic.ascension.impl.datapack.effect.AscensionSkillEffectModuleTypes;
 import net.zic.ascension.common.effects.ModEffects;
@@ -508,11 +507,6 @@ public class AscensionCraft {
                     OffhandCooldownPayload.TYPE,
                     OffhandCooldownPayload.CODEC,
                     OffhandCooldownPayload::handle
-            );
-            registrar.playToClient(
-                    FxScreen.Payload.TYPE,
-                    FxScreen.Payload.STREAM_CODEC,
-                    FxScreen.Payload::handle
             );
             registrar.playToClient(
                     ClientboundRenderEffectPacket.TYPE,
