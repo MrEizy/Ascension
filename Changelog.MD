@@ -29,7 +29,7 @@
 * **Bloodfeast Banquet**: a channelled skill that drains everything around you into your cultivation, shown by a pulsing blood-red field with streams of life flowing to you
 * **Sword Slash**: needs a sword in your hand. Sends an upright crescent of sword qi flying the way you look, up and down as well as forward, tipped a little to either side at random. It tears a deep crevasse through everything it meets and hurts what stands in it. Realm and mastery lengthen, widen and deepen the cut and raise the damage
 * **Foxfire Manipulation** and **Indestructible Vajra** rebuilt as data-driven skills that scale with realm and mastery
-* Advanced Active Skill Type (`ascension:active_advanced`): everything an active skill does, plus clean-up of long-lived effects when the skill is removed, cast requirements with their own failure messages (for example holding a sword), and an optional `block_list` of blocks a skill can highlight, unlocked by mastery rank
+* **Advanced Active Skill Type** (`ascension:active_advanced`): everything an active skill does, plus clean-up of long-lived effects when the skill is removed, cast requirements with their own failure messages (for example holding a sword), and an optional `block_list` of blocks a skill can highlight, unlocked by mastery rank
 
 **Skill effects toolkit (datapack)**
 * Particle shapes: rings, slashes and arcs, spheres, helixes, cones, boxes, and revolved profiles such as bells. Placed precisely or randomly, drawn instantly, growing, sweeping, or following the caster
