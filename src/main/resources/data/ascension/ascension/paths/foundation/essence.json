@@ -2,6 +2,7 @@
   "type": "ascension:simple_path",
   "name": { "translate": "ascension.path.foundation.essence.name" },
   "description": { "translate": "ascension.path.foundation.essence.desc" },
+  "breakthrough": "manual",
   "realms": [
     {
       "name": { "translate": "ascension.path.foundation.essence.realm.0.name" },

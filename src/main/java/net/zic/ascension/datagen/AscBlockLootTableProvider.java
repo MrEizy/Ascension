@@ -67,7 +67,7 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
                         // Rare secondary drop; no silk touch so the ore can't be re-placed and re-mined for rolls
                         .withPool(AscAddedLootTableProvider.bloodlinePool(AscensionCraft.prefix("2_profound/jade_cicada_bloodline"), 5, 9)
                                 .when(doesNotHaveSilkTouch())
-                                .when(LootItemRandomChanceCondition.randomChance(0.005f))));
+                                .when(LootItemRandomChanceCondition.randomChance(0.01f))));
 
         add(ModBlocks.SPIRITUAL_STONE_CLUSTER.get(),
                 createMultipleOreDrops(ModBlocks.SPIRITUAL_STONE_CLUSTER.get(), ModItems.SPIRITUAL_STONE.get(), 1, 3));

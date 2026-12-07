@@ -13,7 +13,7 @@
     "ascension:weapon/scythe"
   ],
   "skills": [
-    "ascension:concealment/reapers_veil"
+    "ascension:concealment/reapers_calling/reapers_veil"
   ],
   "stats": {
     "ascension:vitality": {

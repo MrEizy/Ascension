@@ -1,0 +1,16 @@
+{
+  "type": "ascension:active",
+  "name": { "translate": "ascension.skill.reapers_veil.name" },
+  "description": { "translate": "ascension.skill.reapers_veil.desc" },
+  "cast": {
+    "mode": "instant"
+  },
+  "cooldown": {
+    "base": 0.5
+  },
+  "require_targets": false,
+  "actions": [
+    { "type": "ascension:toggle_passive", "skill": "ascension:concealment/reapers_calling/reapers_veil" }
+  ],
+  "mastery_xp_per_use": 0.0
+}

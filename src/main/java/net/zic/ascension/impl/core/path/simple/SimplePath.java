@@ -1,9 +1,11 @@
 package net.zic.ascension.impl.core.path.simple;
 
+import com.mojang.serialization.Codec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.storage.ValueInput;
@@ -51,12 +53,23 @@ public class SimplePath implements Path<SimplePathData> {
     private final Component description;
     private final List<MajorRealmDefinition> realmDefinitions;
     private final ProgressActionHolder actions;
+    private final BreakthroughRule breakthroughRule;
 
     public SimplePath(Component name, Component description, List<MajorRealmDefinition> realmDefinitions, ProgressActionHolder actions) {
+        this(name, description, realmDefinitions, actions, BreakthroughRule.AUTOMATIC);
+    }
+
+    public SimplePath(Component name, Component description, List<MajorRealmDefinition> realmDefinitions, ProgressActionHolder actions,
+                      BreakthroughRule breakthroughRule) {
         this.name = name;
         this.description = description;
         this.realmDefinitions = realmDefinitions;
         this.actions = actions;
+        this.breakthroughRule = breakthroughRule == null ? BreakthroughRule.AUTOMATIC : breakthroughRule;
+    }
+
+    public BreakthroughRule getBreakthroughRule() {
+        return breakthroughRule;
     }
     public List<MajorRealmDefinition> getMajorRealmDefinitions(){
         return realmDefinitions;
@@ -359,11 +372,34 @@ public class SimplePath implements Path<SimplePathData> {
     }
 
     /**
-     * Whether a full bar breaks through on its own. Players break through only through {@link #breakthrough}, mobs keep
-     * breaking through as soon as the bar fills.
+     * Whether a full bar breaks through on its own. On a {@code manual} path players break through only through
+     * {@link #breakthrough} (a manual's Breakthrough mode); mobs, and everyone on an {@code automatic} path, break through
+     * as soon as the bar fills.
      */
     protected boolean breaksThroughAutomatically(@Nullable LivingEntity entitySource) {
-        return !(entitySource instanceof Player);
+        return breakthroughRule == BreakthroughRule.AUTOMATIC || !(entitySource instanceof Player);
+    }
+
+    /**
+     * How players break through on this path ({@code breakthrough} in the path JSON). Paths without a manual to hold the
+     * Breakthrough mode on (weapon and elemental paths) must stay {@code automatic}, or a full bar stops them for good.
+     */
+    public enum BreakthroughRule implements StringRepresentable {
+        AUTOMATIC("automatic"),
+        MANUAL("manual");
+
+        public static final Codec<BreakthroughRule> CODEC = StringRepresentable.fromEnum(BreakthroughRule::values);
+
+        private final String name;
+
+        BreakthroughRule(String name) {
+            this.name = name;
+        }
+
+        @Override
+        public String getSerializedName() {
+            return name;
+        }
     }
 
     @Override

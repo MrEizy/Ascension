@@ -2,6 +2,7 @@
   "type": "ascension:simple_path",
   "name": { "translate": "ascension.path.soul.name" },
   "description": { "translate": "ascension.path.soul.desc" },
+  "breakthrough": "manual",
   "realms": [
     {
       "name": { "translate": "ascension.path.foundation.soul.realm.0.name" },

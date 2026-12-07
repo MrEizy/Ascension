@@ -9,9 +9,11 @@
     "ascension:passive/qi_coating/qi_coating",
     "ascension:passive/qi_coating/external_qi_coating",
     "ascension:passive/qi_step/qi_step",
+    "ascension:passive/storm_gods_dance/overdrive",
     "ascension:mode/breakthrough",
     "ascension:mode/dao_foundation",
     "ascension:mode/meditation",
+    "ascension:mode/reapers_veil",
     "ascension:mode/meditation_state"
   ]
 }

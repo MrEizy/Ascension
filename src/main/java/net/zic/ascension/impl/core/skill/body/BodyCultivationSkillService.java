@@ -17,6 +17,7 @@ import net.zic.ascension.impl.core.technique.TechniqueCultivationLimits;
 import net.zic.ascension.handler.RecoveryTicker;
 import net.zic.ascension.util.CultivationUtil;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,9 +50,7 @@ public final class BodyCultivationSkillService {
         BodyCultivationSkill.Data data = entry.data();
         Identifier skillId = entry.skillId();
 
-        PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, bodySkill.path());
-        if (path == null || !CultivationUtil.receiver(player, source, bodySkill.path(), path).canProgress() || !net.zic.ascension.impl.core.technique.TechniqueCultivationLimits.canCultivate(
-                source, skillId, bodySkill.path(), path)) {
+        if (eligiblePaths(player, source, skillId, bodySkill).isEmpty()) {
             return;
         }
 
@@ -125,9 +124,8 @@ public final class BodyCultivationSkillService {
         if (data.tempering() <= EPSILON) {
             return;
         }
-        PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, skill.path());
-        if (path == null || !CultivationUtil.receiver(player, source, skill.path(), path).canProgress() || !net.zic.ascension.impl.core.technique.TechniqueCultivationLimits.canCultivate(
-                source, skillId, skill.path(), path)) {
+        List<Identifier> paths = eligiblePaths(player, source, skillId, skill);
+        if (paths.isEmpty()) {
             return;
         }
 
@@ -161,10 +159,10 @@ public final class BodyCultivationSkillService {
         }
 
         double progress = amount * progressPerTempering / paths.size();
+        //paths were checked above, before the costs were paid
         for (Identifier pathId : paths) {
             PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, pathId);
-            if (path != null && path.canProgress()
-                    && TechniqueCultivationLimits.canCultivate(source, skillId, pathId, path)) {
+            if (path != null) {
                 CultivationUtil.cultivate(player, source, pathId, path, pathId, progress);
             }
         }
@@ -242,12 +240,19 @@ public final class BodyCultivationSkillService {
         return selected;
     }
 
-    private static List<Identifier> eligiblePaths(OriginSource source, Identifier skillId, BodyCultivationSkill skill) {
-        return skill.paths().stream().filter(pathId -> {
+    //receiver(): with cultivation suppressed (Foundation mode) the progress goes to the dao foundation, so that is what must have room
+    private static List<Identifier> eligiblePaths(ServerPlayer player, OriginSource source, Identifier skillId, BodyCultivationSkill skill) {
+        List<Identifier> paths = skill.paths();
+        List<Identifier> eligible = new ArrayList<>(paths.size());
+        for (int i = 0; i < paths.size(); i++) {
+            Identifier pathId = paths.get(i);
             PathInstance<?> path = AscensionOriginSourceHelper.getPathInstance(source, pathId);
-            return path != null && path.canProgress()
-                    && TechniqueCultivationLimits.canCultivate(source, skillId, pathId, path);
-        }).toList();
+            if (path != null && CultivationUtil.receiver(player, source, pathId, path).canProgress()
+                    && TechniqueCultivationLimits.canCultivate(source, skillId, pathId, path)) {
+                eligible.add(pathId);
+            }
+        }
+        return eligible;
     }
 
     private record Entry(Identifier skillId, BodyCultivationSkill skill, BodyCultivationSkill.Data data) {

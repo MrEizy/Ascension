@@ -23,7 +23,8 @@ import java.util.Optional;
  * @param requiresFullBar the mode can only be picked and used while the manual's path has a full bar (Breakthrough)
  * @param activeWhile     a state that, while it holds, lights the mode up on the wheel to show it is switched on
  *                        ({@code cultivation_suppressed}: Dao Foundation building is on; {@code manual_enabled}: the manual
- *                        skill itself is toggled on, as a body manual's tempering)
+ *                        skill itself is toggled on, as a body manual's tempering; {@code skill_enabled}: the passive the
+ *                        mode's skill toggles is on, as Reaper's Veil)
  */
 @NullMarked
 public record ModeEntry(
@@ -63,7 +64,8 @@ public record ModeEntry(
      */
     public enum ActiveWhile implements StringRepresentable {
         CULTIVATION_SUPPRESSED("cultivation_suppressed"),
-        MANUAL_ENABLED("manual_enabled");
+        MANUAL_ENABLED("manual_enabled"),
+        SKILL_ENABLED("skill_enabled");
 
         public static final Codec<ActiveWhile> CODEC = StringRepresentable.fromEnum(ActiveWhile::values);
 

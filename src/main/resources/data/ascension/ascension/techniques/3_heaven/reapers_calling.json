@@ -13,6 +13,7 @@
     {
       "type": "ascension:grant_skills",
       "skills": [
+        "ascension:castable/cultivation/soul_absorption_manual",
         "ascension:passive/reapers_calling/samsaras_witness",
         "ascension:passive/reapers_calling/soul_reaping",
         "ascension:concealment/reapers_calling/reapers_veil"

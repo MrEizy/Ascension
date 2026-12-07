@@ -23,6 +23,7 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.client.renderer.SpaceRiftRenderer;
 import net.zic.ascension.client.visual.SpaceRiftClientState;
+import net.zic.ascension.common.command.AscensionCommand;
 import net.zic.ascension.network.SpaceRiftInteractPayload;
 import org.joml.Matrix4f;
 
@@ -112,7 +113,8 @@ public final class SpaceRiftEvents {
     // Usage: /rift [front|above] [radius] [seconds]. Without a placement the rift hangs above and ahead of you, tilted toward you.
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-        LiteralArgumentBuilder<CommandSourceStack> root = withSizeArguments(Commands.literal("rift"), Placement.ANGLED);
+        LiteralArgumentBuilder<CommandSourceStack> root = withSizeArguments(Commands.literal("rift"), Placement.ANGLED)
+                .requires(AscensionCommand::isAdmin);
         root.then(withSizeArguments(Commands.literal("front"), Placement.FRONT));
         root.then(withSizeArguments(Commands.literal("above"), Placement.ABOVE));
         event.getDispatcher().register(root);

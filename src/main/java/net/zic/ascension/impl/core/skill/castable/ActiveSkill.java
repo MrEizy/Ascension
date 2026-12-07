@@ -55,7 +55,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-public final class ActiveSkill implements CastableSkill<ActiveSkill.Data, ActiveCastData, EquipSkillData.Empty>, ProgressingSkill<ActiveSkill.Data>, SkillDefinitions.Owner, ManualSkill {
+public class ActiveSkill implements CastableSkill<ActiveSkill.Data, ActiveCastData, EquipSkillData.Empty>, ProgressingSkill<ActiveSkill.Data>, SkillDefinitions.Owner, ManualSkill {
     //charge skills build up while held and release when let go, channel skills execute every tick while held
     public static final Identifier CHARGING = AscensionCraft.prefix("charging");
     public static final Identifier CHANNELING = AscensionCraft.prefix("channeling");

@@ -101,13 +101,15 @@ public final class BodyCultivationSkill implements ToggleableSkill<BodyCultivati
 
     @Override
     public Optional<Identifier> manualPath() {
-        return Optional.of(path);
+        //the mode wheel and slot redirect follow one path, the first listed
+        return Optional.of(path());
     }
 
     public BodyCultivationSkill(Component name, Component description, Identifier path, int priority,
                                 boolean enabledByDefault, List<Stimulus> stimuli, ScaledValue maximumTempering,
                                 Conversion conversion, List<Multiplier> multipliers) {
-        this(name, description, List.of(path), priority, enabledByDefault, stimuli, maximumTempering, conversion, multipliers);
+        this(name, description, List.of(path), priority, enabledByDefault, stimuli, maximumTempering, conversion, multipliers,
+                ManualDefinition.EMPTY);
     }
 
     public Identifier path() {

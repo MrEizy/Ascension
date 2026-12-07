@@ -625,6 +625,8 @@ public class AscLangProvider extends LanguageProvider {
         add("gui.ascension.introspection.no_skills_description", "This character has not acquired any skills.");
         add("gui.ascension.introspection.no_matching_skills", "No matching skills");
         add("gui.ascension.introspection.no_matching_skills_description", "None of your skills match the search.");
+        add("gui.ascension.introspection.manual_effects", "Manual Effects");
+        add("gui.ascension.introspection.manual_modes_hint", "Hold Shift + %s to open the manual modes");
         add("gui.ascension.introspection.search_skills", "Search skills...");
         add("gui.ascension.introspection.no_stats", "No Ascension stats are currently available.");
         add("gui.ascension.introspection.data_unavailable", "Synchronized Ascension data is temporarily unavailable.");
@@ -1369,6 +1371,12 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.guardian_dharma_idol.desc", "Manifest a guardian Dharma.");
         add("ascension.skill.samsaras_witness.name", "Samsara's Witness");
         add("ascension.skill.samsaras_witness.desc", "The burdens witnessed along the six roads settle into an clarity of soul and body");
+        add("ascension.skill.soul_reaping.name", "Soul Reaping");
+        add("ascension.skill.soul_reaping.desc", "Each life extinguished and absorbed tempers the practiser's Soul, giving them glimpses into the Death Dao itself.");
+        add("ascension.skill.soul_absorption_manual.name", "Soul Absorption Manual");
+        add("ascension.skill.soul_absorption_manual.desc", "Manual that Guides Reapers along their Path, Reaping souls and Gaining insight into Death.");
+        add("ascension.skill.reapers_veil.name", "Reaper's Veil");
+        add("ascension.skill.reapers_veil.desc", "Those you reap never knew what was coming; your name is concealed from the world.");
         add("ascension.skill.nine_revolutions_circulation.name", "Nine Revolutions Circulation");
         add("ascension.skill.nine_revolutions_circulation.desc", "Circulates essence through nine meridian routes, grinding into fuel for the forming Slaughter Wheel.");
         add("ascension.skill.unending_revolution.name", "Unending Revolution");
@@ -1454,8 +1462,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.mode.meditation.desc", "Hold to sit in stillness. While you meditate your qi and health regenerate twice as fast, but you cannot move.");
         add("ascension.skill.mode.meditation_state.name", "Meditating");
         add("ascension.skill.mode.meditation_state.desc", "Qi and health regenerate twice as fast. You cannot move or jump.");
-        add("gui.ascension.introspection.cultivation_suppression.on", "Dao Foundation building is on. Switch it with the Dao Foundation mode of a cultivation manual");
-        add("gui.ascension.introspection.cultivation_suppression.off", "Dao Foundation building is off. Switch it with the Dao Foundation mode of a cultivation manual");
+        add("gui.ascension.introspection.cultivation_suppression.on", "[ Toggle Dao Foundation in Manual ]");
+        add("gui.ascension.introspection.cultivation_suppression.off", "[ Toggle Dao Foundation in Manual ]");
         // Qi Coating skills: the element is picked in the coating wheel (Shift + skill wheel key).
         add("ascension.skill.qi_coating.name", "Qi Coating");
         add("ascension.skill.qi_coating.desc", "Control innate elemental qi and coat your body. Press Shift + %s to change mode.");

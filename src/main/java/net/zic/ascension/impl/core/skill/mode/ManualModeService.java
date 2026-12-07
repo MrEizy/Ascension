@@ -12,6 +12,7 @@ import net.zic.ascension.api.ascension.core.path.PathInstance;
 import net.zic.ascension.api.ascension.core.skill.castable.CastingSkillInstance;
 import net.zic.ascension.api.ascension.core.skill.castable.SkillSlot;
 import net.zic.ascension.api.ascension.core.skill.Skill;
+import net.zic.ascension.api.ascension.core.skill.castable.action.SkillAction;
 import net.zic.ascension.api.ascension.core.skill.mode.ManualSkill;
 import net.zic.ascension.api.ascension.core.skill.mode.ModeEntry;
 import net.zic.ascension.api.ascension.core.skill.mode.ModeSet;
@@ -19,6 +20,8 @@ import net.zic.ascension.api.ascension.core.skill.toggleable.ToggleableSkills;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.common.data_attachements.AscensionAttachments;
+import net.zic.ascension.impl.core.skill.castable.ActiveSkill;
+import net.zic.ascension.impl.core.skill.castable.SkillActions;
 import net.zic.ascension.skill_casting.SkillCastHandler;
 import net.zic.ascension.util.CultivationUtil;
 import org.jspecify.annotations.NullMarked;
@@ -183,7 +186,31 @@ public final class ManualModeService {
         return entry.activeWhile().map(state -> switch (state) {
             case CULTIVATION_SUPPRESSED -> CultivationUtil.isCultivationSuppressed(entity);
             case MANUAL_ENABLED -> source != null && ToggleableSkills.isEnabled(AscensionOriginSourceHelper.getSkill(source, manualId));
+            case SKILL_ENABLED -> source != null && toggledPassiveEnabled(entry, source, entity.registryAccess());
         }).orElse(false);
+    }
+
+    //checked each frame by the wheel
+    private static boolean toggledPassiveEnabled(ModeEntry entry, OriginSource source, RegistryAccess access) {
+        Identifier passive = entry.skill().isPresent() ? toggledPassive(entry.skill().get(), access) : null;
+        return passive != null && ToggleableSkills.isEnabled(AscensionOriginSourceHelper.getSkill(source, passive));
+    }
+
+    /**
+     * The passive a mode skill switches with {@code toggle_passive} (Reaper's Veil), or null if it switches none. Also used by
+     * ManualAbsorption to keep such a passive out of the skill list while its manual is owned.
+     */
+    public static @Nullable Identifier toggledPassive(Identifier modeSkill, RegistryAccess access) {
+        if (!(CoreRegistries.safeAccess(CoreRegistries.SKILL_REGISTRY, modeSkill, access) instanceof ActiveSkill active)) {
+            return null;
+        }
+        List<SkillAction> actions = active.actions();
+        for (int i = 0; i < actions.size(); i++) {
+            if (actions.get(i) instanceof SkillActions.TogglePassive toggle) {
+                return toggle.skill();
+            }
+        }
+        return null;
     }
 
     /**

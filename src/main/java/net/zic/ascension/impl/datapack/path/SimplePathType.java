@@ -21,7 +21,8 @@ public class SimplePathType extends PathType {
                         ComponentSerialization.CODEC.fieldOf("name").forGetter(path -> path.getName(null)),
                         ComponentSerialization.CODEC.fieldOf("description").forGetter(path -> path.getDescription(null)),
                         MajorRealmDefinition.CODEC.listOf().fieldOf("realms").forGetter(SimplePath::getMajorRealmDefinitions),
-                        ProgressActionHolder.PROGRESS_HOLDER_CODEC.optionalFieldOf("actions",new ProgressActionHolder(UUID.randomUUID(),List.of())).forGetter(SimplePath::getProgressActionHolder)
+                        ProgressActionHolder.PROGRESS_HOLDER_CODEC.optionalFieldOf("actions",new ProgressActionHolder(UUID.randomUUID(),List.of())).forGetter(SimplePath::getProgressActionHolder),
+                        SimplePath.BreakthroughRule.CODEC.optionalFieldOf("breakthrough", SimplePath.BreakthroughRule.AUTOMATIC).forGetter(SimplePath::getBreakthroughRule)
                   ).apply(instance, SimplePath::new)
         );
     }
