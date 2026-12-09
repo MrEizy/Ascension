@@ -24,6 +24,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.zic.ascension.mixins.accessor.ServerGamePacketListenerImplAccessor;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -135,6 +138,7 @@ public final class FxActions {
                 if (!onHit.isEmpty()) SkillActionRuntime.execute(t, onHit);
                 hitBurst.ifPresent(b -> FxParticles.emitBurst(context.level(), b, center, yaw, pitch, sv, context.level().getGameTime(), rng, 1.0D));
             }
+
             if (!onComplete.isEmpty() && !targets.isEmpty()) {
                 Map<Identifier, Double> vars = new HashMap<>(context.variables());
                 vars.put(AREA_TARGETS, (double) targets.size());
@@ -223,7 +227,7 @@ public final class FxActions {
         }
     }
 
-    //tremor_sense
+    //tremor sense
     public record TremorSense(FxNum radius, FxNum speed, FxNum duration, int color, boolean wave, int maxBlocks) implements SkillAction {
         public static final MapCodec<TremorSense> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 FxNum.CODEC.optionalFieldOf("radius", FxNum.of(16.0D)).forGetter(TremorSense::radius),
@@ -437,7 +441,7 @@ public final class FxActions {
         }
     }
 
-    //particle_stream
+    //particle stream
     public enum StreamFlow implements FxEnum {
         TO_SUBJECT,
         FROM_SUBJECT;
@@ -498,7 +502,6 @@ public final class FxActions {
                             (rng.nextDouble() - 0.5D) * 2.0D * jitter, (rng.nextDouble() - 0.5D) * jitter, (rng.nextDouble() - 0.5D) * 2.0D * jitter);
                     pts.add(new FxParticles.Shape.Point(rel, dir, dir));
                 }
-
                 FxParticles.emit(level, emitter, pts, 0, pts.size(), dst, ctx, rng);
                 onTarget.ifPresent(b -> FxParticles.emitBurst(level, b, target.getBoundingBox().getCenter(), target.getYRot(), target.getXRot(),
                         ctx, level.getGameTime(), rng, 1.0D));
@@ -676,18 +679,17 @@ public final class FxActions {
     }
 
     private static void carve(Wave w, LivingEntity owner, double step, RandomSource rng) {
-        if (owner == null && w.spec.respectProtection()) return;
         AABB box = slabBounds(w, step);
         for (int x = (int) Math.floor(box.minX); x <= (int) Math.ceil(box.maxX); x++) {
             for (int y = (int) Math.floor(box.minY); y <= (int) Math.ceil(box.maxY); y++) {
                 for (int z = (int) Math.floor(box.minZ); z <= (int) Math.ceil(box.maxZ); z++) {
                     Vec3 rel = new Vec3(x + 0.5D - w.pos.x, y + 0.5D - w.pos.y, z + 0.5D - w.pos.z);
-
+                    // ragged edge: a stable pseudo-random nudge per block so the ravine wall is not a ruler line
                     double fuzz = (((x * 73856093) ^ (y * 83492791) ^ (z * 19349663)) & 255) / 255.0D - 0.5D;
                     if (!inSlab(w, rel.dot(w.dir), rel.dot(w.right) + fuzz * 0.9D, rel.dot(w.up), step, 0.0D)) continue;
                     BlockPos pos = new BlockPos(x, y, z);
                     if (!w.level.isInWorldBounds(pos)) continue;
-                    FxBlocks.breakOne(w.level, pos, owner, w.pos, w.spec.blockFilter(), w.spec.blockResult(), w.spec.respectProtection(), rng, w.ctx.skill());
+                    FxBlocks.breakOne(w.level, pos, owner, w.pos, w.spec.blockFilter(), w.spec.blockResult(), w.spec.respectProtection(), rng);
                 }
             }
         }
@@ -721,6 +723,249 @@ public final class FxActions {
         @SubscribeEvent
         public static void onServerStopped(ServerStoppedEvent event) {
             WAVES.clear();
+        }
+    }
+
+    //Blink chain
+    public record BlinkChain(FxNum rise, FxNum riseSpeed, FxNum distance, FxNum teleports, int pause, int descendTicks, FxNum markerHeight,
+                             int safeLandingTicks, List<FxParticles.Burst> marker, List<FxParticles.Burst> markerLand,
+                             List<SkillAction> onLaunch, List<SkillAction> onTop, List<SkillAction> onTeleport, List<SkillAction> onArrive,
+                             List<SkillAction> onEnd) implements SkillAction {
+        public static final MapCodec<BlinkChain> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                FxNum.CODEC.optionalFieldOf("rise", FxNum.of(20.0D)).forGetter(BlinkChain::rise),
+                FxNum.CODEC.optionalFieldOf("rise_speed", FxNum.of(2.0D)).forGetter(BlinkChain::riseSpeed),
+                FxNum.CODEC.optionalFieldOf("distance", FxNum.of(10.0D)).forGetter(BlinkChain::distance),
+                FxNum.CODEC.optionalFieldOf("teleports", FxNum.of(3.0D)).forGetter(BlinkChain::teleports),
+                Codec.INT.optionalFieldOf("pause", 12).forGetter(BlinkChain::pause),
+                Codec.INT.optionalFieldOf("descend_ticks", 30).forGetter(BlinkChain::descendTicks),
+                FxNum.CODEC.optionalFieldOf("marker_height", FxNum.of(10.0D)).forGetter(BlinkChain::markerHeight),
+                Codec.INT.optionalFieldOf("safe_landing_ticks", 200).forGetter(BlinkChain::safeLandingTicks),
+                FxParticles.Burst.CODEC.listOf().optionalFieldOf("marker", List.of()).forGetter(BlinkChain::marker),
+                FxParticles.Burst.CODEC.listOf().optionalFieldOf("marker_land", List.of()).forGetter(BlinkChain::markerLand),
+                SkillAction.CODEC.listOf().optionalFieldOf("on_launch", List.of()).forGetter(BlinkChain::onLaunch),
+                SkillAction.CODEC.listOf().optionalFieldOf("on_top", List.of()).forGetter(BlinkChain::onTop),
+                SkillAction.CODEC.listOf().optionalFieldOf("on_teleport", List.of()).forGetter(BlinkChain::onTeleport),
+                SkillAction.CODEC.listOf().optionalFieldOf("on_arrive", List.of()).forGetter(BlinkChain::onArrive),
+                SkillAction.CODEC.listOf().optionalFieldOf("on_end", List.of()).forGetter(BlinkChain::onEnd)
+        ).apply(i, BlinkChain::new));
+
+        public BlinkChain {
+            marker = marker == null ? List.of() : List.copyOf(marker);
+            markerLand = markerLand == null ? List.of() : List.copyOf(markerLand);
+            onLaunch = onLaunch == null ? List.of() : List.copyOf(onLaunch);
+            onTop = onTop == null ? List.of() : List.copyOf(onTop);
+            onTeleport = onTeleport == null ? List.of() : List.copyOf(onTeleport);
+            onArrive = onArrive == null ? List.of() : List.copyOf(onArrive);
+            onEnd = onEnd == null ? List.of() : List.copyOf(onEnd);
+        }
+
+        @Override
+        public ActionSubject subject() {
+            return ActionSubject.CASTER;
+        }
+
+        @Override
+        public CodecType<SkillAction> getType() {
+            return AscensionSkillActionTypes.BLINK_CHAIN.get();
+        }
+
+        @Override
+        public void apply(SkillActionContext context) {
+            if (!(context.caster() instanceof ServerPlayer player)) return;
+            long now = context.level().getGameTime();
+            Blink existing = BLINKS.get(player.getUUID());
+            if (existing != null) {
+                existing.lastBeat = now;
+                return;
+            }
+            Blink b = new Blink();
+            b.level = context.level();
+            b.owner = player.getUUID();
+            b.skill = context.skill();
+            b.spec = this;
+            b.vars.putAll(context.variables());
+            b.hoverY = Math.min(player.getY() + Math.clamp(rise.resolve(context), 1.0D, 200.0D), ((b.level.getMaxSectionY() + 1) << 4) - 2.0D);
+            b.riseSpeed = Math.clamp(riseSpeed.resolve(context), 0.2D, 6.0D);
+            b.distance = Math.clamp(distance.resolve(context), 2.0D, 64.0D);
+            b.markerHeight = Math.clamp(markerHeight.resolve(context), 1.0D, 64.0D);
+            b.remaining = (int) Math.clamp(Math.round(teleports.resolve(context)), 0L, 64L);
+            b.hadNoGravity = player.isNoGravity();
+            b.lastBeat = now;
+            BLINKS.put(player.getUUID(), b);
+            run(b, player, onLaunch, player.position());
+        }
+    }
+
+    //blink chain runtime
+    private static final Map<UUID, Blink> BLINKS = new HashMap<>();
+    private static final Map<UUID, Long> SAFE_LANDING = new HashMap<>();
+
+    private enum BlinkPhase {LAUNCH, WAIT, DESCEND, FINISHED}
+
+    private static final class Blink {
+        ServerLevel level;
+        UUID owner;
+        Identifier skill;
+        BlinkChain spec;
+        final Map<Identifier, Double> vars = new HashMap<>();
+        BlinkPhase phase = BlinkPhase.LAUNCH;
+        double hoverY, riseSpeed, distance, markerHeight;
+        int remaining, timer, descendTick, age;
+        long lastBeat;
+        boolean hadNoGravity, ended;
+        Vec3 destination;
+    }
+
+    private static SkillActionContext blinkContext(Blink b, ServerPlayer player, Vec3 position) {
+        return new SkillActionContext(b.level, player, b.skill, null, position, 0.0D, new HashMap<>(b.vars));
+    }
+
+    private static void run(Blink b, ServerPlayer player, List<SkillAction> actions, Vec3 position) {
+        if (!actions.isEmpty()) SkillActionRuntime.execute(blinkContext(b, player, position), actions);
+    }
+
+    private static void hold(Blink b, ServerPlayer player) {
+        player.setNoGravity(true);
+        player.resetFallDistance();
+        ((ServerGamePacketListenerImplAccessor) player.connection).ascension$setAboveGroundTickCount(0);
+        double dy = b.hoverY - player.getY();
+        Vec3 motion = player.getDeltaMovement();
+        if (Math.abs(dy) > 0.02D || Math.abs(motion.y) > 0.02D) {
+            player.setDeltaMovement(motion.x, Math.clamp(dy * 0.6D, -0.6D, 0.6D), motion.z);
+            player.hurtMarked = true;
+        }
+    }
+
+    private static void tickBlink(Blink b) {
+        if (!(b.level.getEntity(b.owner) instanceof ServerPlayer player) || !player.isAlive() || player.level() != b.level) {
+            BLINKS.remove(b.owner);
+            return;
+        }
+        if (b.level.getGameTime() - b.lastBeat > 3) {
+            endBlink(b, player);
+            BLINKS.remove(b.owner);
+            return;
+        }
+        if (b.phase == BlinkPhase.FINISHED) return;
+        b.age++;
+        hold(b, player);
+        switch (b.phase) {
+            case LAUNCH -> {
+                double left = b.hoverY - player.getY();
+                boolean blocked = !b.level.noCollision(player, player.getBoundingBox().move(0.0D, Math.min(b.riseSpeed, Math.max(left, 0.0D)) + 0.1D, 0.0D));
+                if (left <= 0.15D || blocked) {
+                    if (blocked) b.hoverY = player.getY();
+                    Vec3 motion = player.getDeltaMovement();
+                    player.setDeltaMovement(motion.x, 0.0D, motion.z);
+                    player.hurtMarked = true;
+                    b.phase = BlinkPhase.WAIT;
+                    b.timer = b.spec.pause();
+                    run(b, player, b.spec.onTop(), player.position());
+                } else {
+                    Vec3 motion = player.getDeltaMovement();
+                    player.setDeltaMovement(motion.x * 0.8D, Math.min(b.riseSpeed, left), motion.z * 0.8D);
+                    player.hurtMarked = true;
+                }
+            }
+            case WAIT -> {
+                if (--b.timer > 0) return;
+                if (b.remaining <= 0) {
+                    endBlink(b, player);
+                    b.phase = BlinkPhase.FINISHED;
+                } else {
+                    beginMarker(b, player);
+                }
+            }
+            case DESCEND -> descend(b, player);
+            case FINISHED -> {
+            }
+        }
+    }
+
+    private static void beginMarker(Blink b, ServerPlayer player) {
+        Vec3 look = player.getLookAngle();
+        Vec3 dir = new Vec3(look.x, 0.0D, look.z);
+        if (dir.lengthSqr() < 1.0E-4D) dir = Vec3.directionFromRotation(0.0F, player.getYRot()).multiply(1, 0, 1);
+        dir = dir.normalize();
+        for (double d = b.distance; d >= 2.0D; d -= 1.0D) { // shorten the blink until there is room to arrive
+            Vec3 candidate = new Vec3(player.getX() + dir.x * d, b.hoverY, player.getZ() + dir.z * d);
+            if (!b.level.hasChunkAt(BlockPos.containing(candidate))) continue;
+            AABB box = player.getBoundingBox().move(candidate.x - player.getX(), b.hoverY - player.getY(), candidate.z - player.getZ());
+            if (b.level.noCollision(player, box)) {
+                b.destination = candidate;
+                b.descendTick = 0;
+                b.phase = BlinkPhase.DESCEND;
+                return;
+            }
+        }
+        endBlink(b, player);
+        b.phase = BlinkPhase.FINISHED;
+    }
+
+    private static void descend(Blink b, ServerPlayer player) {
+        b.descendTick++;
+        double progress = Math.min(1.0D, b.descendTick / (double) Math.max(1, b.spec.descendTicks()));
+        double eased = progress * progress * (3.0D - 2.0D * progress);
+        Vec3 marker = new Vec3(b.destination.x, b.hoverY + b.markerHeight * (1.0D - eased), b.destination.z);
+        SkillActionContext context = blinkContext(b, player, marker);
+        for (FxParticles.Burst burst : b.spec.marker()) {
+            FxParticles.emitBurst(b.level, burst, marker, 0.0F, 0.0F, context, b.age, b.level.getRandom(), 1.0D);
+        }
+        if (progress < 1.0D) return;
+
+        for (FxParticles.Burst burst : b.spec.markerLand()) {
+            FxParticles.emitBurst(b.level, burst, b.destination, 0.0F, 0.0F, context, b.age, b.level.getRandom(), 1.0D);
+        }
+        run(b, player, b.spec.onTeleport(), player.position());
+        player.connection.teleport(b.destination.x, b.destination.y, b.destination.z, player.getYRot(), player.getXRot());
+        player.setDeltaMovement(Vec3.ZERO);
+        player.hurtMarked = true;
+        run(b, player, b.spec.onArrive(), player.position());
+        b.remaining--;
+        b.phase = BlinkPhase.WAIT;
+        b.timer = b.spec.pause();
+    }
+
+    private static void endBlink(Blink b, ServerPlayer player) {
+        if (b.ended) return;
+        b.ended = true;
+        player.setNoGravity(b.hadNoGravity);
+        player.resetFallDistance();
+        SAFE_LANDING.put(b.owner, b.level.getGameTime() + Math.max(0, b.spec.safeLandingTicks()));
+        run(b, player, b.spec.onEnd(), player.position());
+    }
+
+    @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
+    public static final class BlinkEvents {
+        @SubscribeEvent
+        public static void onServerTick(ServerTickEvent.Post event) {
+            if (BLINKS.isEmpty()) return;
+            for (Blink b : new ArrayList<>(BLINKS.values())) tickBlink(b);
+        }
+
+        @SubscribeEvent
+        public static void onFall(LivingFallEvent event) {
+            if (!(event.getEntity() instanceof ServerPlayer player)) return;
+            Long until = SAFE_LANDING.get(player.getUUID());
+            if (until == null) return;
+            if (player.level().getGameTime() <= until) {
+                event.setDistance(0.0F);
+            } else {
+                SAFE_LANDING.remove(player.getUUID());
+            }
+        }
+
+        @SubscribeEvent
+        public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+            if (!(event.getEntity() instanceof ServerPlayer player)) return;
+            Blink b = BLINKS.remove(player.getUUID());
+            if (b != null) endBlink(b, player);
+        }
+
+        @SubscribeEvent
+        public static void onServerStopped(ServerStoppedEvent event) {
+            BLINKS.clear();
+            SAFE_LANDING.clear();
         }
     }
 }

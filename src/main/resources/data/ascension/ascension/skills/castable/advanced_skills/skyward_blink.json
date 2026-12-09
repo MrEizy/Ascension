@@ -1,0 +1,200 @@
+{
+  "type": "ascension:active_advanced",
+  "name": "Skyward Blink",
+  "description": "Hold to rise high into the air and hover there. A white wave marks the top, then a light falls slowly ahead of you and you blink to where it lands, again and again, always at the same height and always the way you face. Realm and mastery raise you higher, lengthen each blink and give you more of them. Release to let go.",
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "cast": {
+    "mode": "channel"
+  },
+  "actions": [
+    {
+      "type": "ascension:blink_chain",
+      "rise": {
+        "start": 20.0,
+        "per_major_realm": 2.0,
+        "per_minor_realm": 0.4,
+        "per_mastery": 2.0,
+        "path": "ascension:foundation/soul",
+        "max": 64.0
+      },
+      "rise_speed": 2.0,
+      "distance": {
+        "start": 10.0,
+        "per_major_realm": 1.0,
+        "per_minor_realm": 0.2,
+        "per_mastery": 1.0,
+        "path": "ascension:foundation/soul",
+        "max": 40.0
+      },
+      "teleports": {
+        "start": 3.0,
+        "per_major_realm": 0.5,
+        "per_minor_realm": 0.15,
+        "per_mastery": 1.0,
+        "path": "ascension:foundation/soul",
+        "floor": true,
+        "max": 16.0
+      },
+      "pause": 12,
+      "descend_ticks": 30,
+      "marker_height": 10.0,
+      "safe_landing_ticks": 200,
+      "on_launch": [
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:entity.player.attack.sweep",
+          "volume": 1.0,
+          "pitch": 0.6
+        }
+      ],
+      "on_top": [
+        {
+          "type": "ascension:render",
+          "key": "ascension:skyward_blink/top",
+          "kind": "shock",
+          "follow": false,
+          "duration": 12,
+          "fade_in": 0,
+          "fade_out": 0,
+          "size": {
+            "radius": 4.0,
+            "width": 0.5
+          },
+          "style": {
+            "color": "#FFFFFF",
+            "alpha": 0.9
+          },
+          "audience": {
+            "targets": "tracking"
+          }
+        },
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 1.0,
+          "pitch": 1.6
+        }
+      ],
+      "marker": [
+        {
+          "shape": {
+            "type": "line",
+            "length": 3.0,
+            "points": 8,
+            "rotation": [
+              90,
+              0,
+              0
+            ],
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:end_rod"
+          }
+        },
+        {
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 0.35,
+            "points": 5,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:end_rod",
+            "motion": "random",
+            "speed": 0.02
+          }
+        }
+      ],
+      "marker_land": [
+        {
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 1.2,
+            "points": 20,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:end_rod",
+            "motion": "radial_out",
+            "speed": 0.15
+          }
+        }
+      ],
+      "on_teleport": [
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:entity.enderman.teleport",
+          "volume": 1.0,
+          "pitch": 1.0
+        }
+      ],
+      "on_arrive": [
+        {
+          "type": "ascension:render",
+          "key": "ascension:skyward_blink/arrive",
+          "kind": "shock",
+          "follow": false,
+          "duration": 12,
+          "fade_in": 0,
+          "fade_out": 0,
+          "size": {
+            "radius": 4.0,
+            "width": 0.5
+          },
+          "style": {
+            "color": "#FFFFFF",
+            "alpha": 0.9
+          },
+          "audience": {
+            "targets": "tracking"
+          }
+        },
+        {
+          "type": "ascension:repeat",
+          "times": 4,
+          "interval": 8,
+          "actions": [
+            {
+              "type": "ascension:sound",
+              "sound": "minecraft:entity.warden.heartbeat",
+              "volume": 1.2,
+              "pitch": 1.0
+            }
+          ]
+        }
+      ],
+      "on_end": [
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:entity.enderman.teleport",
+          "volume": 0.6,
+          "pitch": 1.4
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "operation": "ascension:consume",
+    "source": "ascension:skill_casting",
+    "amount": {
+      "base": 1.5
+    }
+  },
+  "cooldown": {
+    "base": 300.0
+  },
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  }
+}
