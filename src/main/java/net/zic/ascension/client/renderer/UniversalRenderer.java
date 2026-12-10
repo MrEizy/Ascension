@@ -51,11 +51,6 @@ import java.util.Set;
 /**
  * The one renderer for spell visuals. Everything that is drawn in the world by a skill (Divine Sense waves, Tremor Sense block
  * outlines, pulsing and expanding ground rings, glowing discs, columns of mist with light flowing up, domes) is a RenderEffect
- * (see its Kind) started by a packet and drawn here (screen effects too: shake, field of view, tint, vignette, post-effect). Divine Sense lives here completely: the wave, the outlines on the entities
- * it reveals (entityOutlineColor, applied through render state modifiers), and the check hidden things use to light up (isWaveReaching). To add a visual, add a Kind and a draw method to this class.
- *
- * Geometry kinds draw in AfterTranslucentFeatures through ModRenderTypes.fxSurface (additive or translucent, with or without
- * depth), block outlines through the no-depth line type, and waves in AfterLevel as a fullscreen depth pass.
  */
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID, value = Dist.CLIENT)
 public final class UniversalRenderer {
@@ -136,7 +131,6 @@ public final class UniversalRenderer {
         }
     }
 
-    /** The only place that touches the post-effect API. */
     private static void setPostEffect(Identifier id) {
         var renderer = Minecraft.getInstance().gameRenderer;
         if (id == null) renderer.clearPostEffect();
@@ -163,12 +157,12 @@ public final class UniversalRenderer {
 
         for (Active a : List.copyOf(ACTIVE.values())) {
             RenderEffect fx = a.fx;
-            if (fx.kind() == RenderEffect.Kind.WAVE || fx.kind() == RenderEffect.Kind.SCREEN) continue; // waves: AfterLevel; screen: gui and camera events
+            if (fx.kind() == RenderEffect.Kind.WAVE || fx.kind() == RenderEffect.Kind.SCREEN) continue;
             float env = a.envelope();
             if (env <= 0.0F) continue;
             Vec3 anchor = anchor(mc, fx, partial);
             if (anchor == null || anchor.distanceToSqr(cam) > MAX_DRAW_DISTANCE * MAX_DRAW_DISTANCE) continue;
-            Vec3 c = anchor.subtract(cam); // camera-relative centre
+            Vec3 c = anchor.subtract(cam);
             float time = a.elapsed();
 
             if (fx.kind() == RenderEffect.Kind.BLOCK_OUTLINES) {
@@ -187,6 +181,7 @@ public final class UniversalRenderer {
                 case DISC -> disc(surface, pose, c, fx, env, time);
                 case COLUMN -> column(surface, pose, c, fx, env, time);
                 case DOME -> dome(surface, pose, c, fx, env, time);
+                case SHOCK -> shock(surface, pose, c, fx, time);
                 default -> {
                 }
             }
@@ -236,7 +231,7 @@ public final class UniversalRenderer {
             Vec3 centre = fx.position().add(fx.offset());
             float reach = wave + Math.max(entity.getBbWidth(), 0.25F) * 0.5F;
             double distanceSqr = entity.position().distanceToSqr(centre);
-            if (distanceSqr > reach * reach) continue; // the wave hasn't reached it yet
+            if (distanceSqr > reach * reach) continue;
             float progress = Math.clamp(a.elapsed() / Math.max(0.05F, fx.radius() / Math.max(fx.waveSpeed(), 0.001F)), 0.0F, 1.0F);
             float behind = wave - (float) Math.sqrt(distanceSqr);
             float flare = progress < 1.0F && behind >= 0.0F ? 1.0F - Math.clamp(behind / 2.5F, 0.0F, 1.0F) : 0.0F;
@@ -351,13 +346,12 @@ public final class UniversalRenderer {
         if (fx.expandPeriod() > 0) {
             float period = fx.expandPeriod() / 20.0F;
             int count = Math.max(1, fx.expandCount());
-            float clock = (System.nanoTime() - CLOCK_START) / 1.0E9F; // shared, so every ring of one skill stays in phase
+            float clock = (System.nanoTime() - CLOCK_START) / 1.0E9F;
             for (int k = 0; k < count; k++) {
                 float t = (clock / period + k / (float) count) % 1.0F;
                 float fadeIn = smooth(0.0F, 0.2F, t), merge = 1.0F - smooth(0.85F, 1.0F, t);
                 ringBand(c, pose, centre, Math.max(0.05F, fx.radius() * t), fx.width(), fx.color(), 0.0F,
                         fx.alpha() * 0.85F * env * fadeIn * merge);
-                // the line brightens as the wave closes in on it, and eases off just after
                 float closing = t > 0.8F ? smooth(0.8F, 1.0F, t) : t < 0.12F ? 1.0F - smooth(0.0F, 0.12F, t) : 0.0F;
                 arrival = Math.max(arrival, closing);
             }
@@ -393,8 +387,7 @@ public final class UniversalRenderer {
         }
     }
 
-    //slash (a single curved blade of light, traveling with the wave)
-
+    //slash
     private static Vec3 rotateAbout(Vec3 v, Vec3 axis, double angle) {
         double cos = Math.cos(angle), sin = Math.sin(angle);
         return v.scale(cos).add(axis.cross(v).scale(sin)).add(axis.scale(axis.dot(v) * (1.0D - cos)));
@@ -419,6 +412,7 @@ public final class UniversalRenderer {
                     double w0 = fx.width() * pass[0] * 0.5D * Math.pow(Math.max(0.0D, 1.0D - t0 * t0), 0.6D);
                     double w1 = fx.width() * pass[0] * 0.5D * Math.pow(Math.max(0.0D, 1.0D - t1 * t1), 0.6D);
                     float tip0 = fx.alpha() * env * pass[1] * (1.0F - 0.6F * Math.abs(t0)), tip1 = fx.alpha() * env * pass[1] * (1.0F - 0.6F * Math.abs(t1));
+
                     int midColor = glow ? outer : inner, edgeColor = outer;
                     float mid0 = tip0 * (glow ? outerA : innerA), mid1 = tip1 * (glow ? outerA : innerA);
                     float edge0 = glow ? 0.0F : tip0 * outerA, edge1 = glow ? 0.0F : tip1 * outerA;
@@ -477,6 +471,29 @@ public final class UniversalRenderer {
         return 0.55F + 0.45F * (float) Math.sin(fx.streaks() * angle + time * 0.8D * Math.signum(fx.flowSpeed() == 0 ? 1 : fx.flowSpeed()));
     }
 
+    //shock
+    private static void shock(VertexConsumer c, PoseStack.Pose pose, Vec3 centre, RenderEffect fx, float elapsed) {
+        float life = Math.max(0.05F, fx.durationTicks() / 20.0F);
+        float t = Math.clamp(elapsed / life, 0.0F, 1.0F);
+        float eased = 1.0F - (1.0F - t) * (1.0F - t); // fast at first, settling at the edge
+        float radius = Math.max(0.05F, fx.radius() * eased);
+        float alpha = fx.alpha() * (float) Math.pow(1.0F - t, 1.3D);
+        if (alpha < 0.01F) return;
+        int stacks = Math.clamp((int) (radius * 5), 8, 24), slices = Math.clamp((int) (radius * 10), 16, 48);
+        for (int j = 0; j < stacks; j++) {
+            double p0 = -Math.PI / 2 + Math.PI * j / stacks, p1 = -Math.PI / 2 + Math.PI * (j + 1) / stacks;
+            for (int i = 0; i < slices; i++) {
+                double t0 = Math.PI * 2 * i / slices, t1 = Math.PI * 2 * (i + 1) / slices;
+                float a = alpha * 0.55F;
+                v(c, pose, centre.x + Math.cos(p0) * Math.cos(t0) * radius, centre.y + Math.sin(p0) * radius, centre.z + Math.cos(p0) * Math.sin(t0) * radius, fx.color(), a);
+                v(c, pose, centre.x + Math.cos(p0) * Math.cos(t1) * radius, centre.y + Math.sin(p0) * radius, centre.z + Math.cos(p0) * Math.sin(t1) * radius, fx.color(), a);
+                v(c, pose, centre.x + Math.cos(p1) * Math.cos(t1) * radius, centre.y + Math.sin(p1) * radius, centre.z + Math.cos(p1) * Math.sin(t1) * radius, fx.color(), a);
+                v(c, pose, centre.x + Math.cos(p1) * Math.cos(t0) * radius, centre.y + Math.sin(p1) * radius, centre.z + Math.cos(p1) * Math.sin(t0) * radius, fx.color(), a);
+            }
+        }
+        ringBand(c, pose, centre, radius, Math.max(0.15F, fx.width()), fx.color(), 0.0F, Math.min(1.0F, alpha * 1.3F));
+    }
+
     //dome
     private static void dome(VertexConsumer c, PoseStack.Pose pose, Vec3 centre, RenderEffect fx, float env, float time) {
         int stacks = Math.clamp((int) (fx.radius() * 4), 8, 32), slices = Math.clamp((int) (fx.radius() * 8), 16, 64);
@@ -496,7 +513,8 @@ public final class UniversalRenderer {
         }
     }
 
-    //block outlines (connected silhouettes, like the tablet preview)
+    //block outlines
+
     private static float waveRadius(RenderEffect fx, float elapsed) {
         float progress = Math.clamp(elapsed / Math.max(0.05F, fx.radius() / Math.max(fx.waveSpeed(), 0.001F)), 0.0F, 1.0F);
         return fx.radius() * Math.min(1.0F, progress + (float) Math.sin(Math.PI * progress) * PROPAGATION_SWELL);
@@ -587,7 +605,6 @@ public final class UniversalRenderer {
     }
 
     //wave (the Divine Sense)
-
     private static void wave(Active a, Matrix4f viewMatrix, Matrix4f projectionMatrix) {
         RenderEffect fx = a.fx;
         Minecraft mc = Minecraft.getInstance();

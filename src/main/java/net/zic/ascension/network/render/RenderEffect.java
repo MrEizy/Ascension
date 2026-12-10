@@ -8,7 +8,6 @@ import java.util.UUID;
 
 /**
  * One client-side visual drawn by the UniversalRenderer.
- * The same record covers every kind each kind reads the fields it needs and ignores the rest.
  */
 public record RenderEffect(
         Identifier key, Kind kind,
@@ -29,7 +28,7 @@ public record RenderEffect(
 ) {
 
     public enum Kind {
-        WAVE, BLOCK_OUTLINES, RING, DISC, COLUMN, DOME, SLASH, SCREEN
+        WAVE, BLOCK_OUTLINES, RING, DISC, COLUMN, DOME, SLASH, SCREEN, SHOCK
     }
 
     public RenderEffect {

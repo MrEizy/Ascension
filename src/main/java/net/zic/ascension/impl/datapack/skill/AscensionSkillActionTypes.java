@@ -67,6 +67,7 @@ public final class AscensionSkillActionTypes {
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> PARTICLE_STREAM = TYPES.add("particle_stream", FxActions.ParticleStream.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> SLASH_WAVE = TYPES.add("slash_wave", FxActions.SlashWave.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> RENDER = TYPES.add("render", FxActions.Render.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> BLINK_CHAIN = TYPES.add("blink_chain", FxActions.BlinkChain.CODEC);
 
 
     private AscensionSkillActionTypes() {
