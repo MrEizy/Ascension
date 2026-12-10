@@ -271,7 +271,7 @@ How it behaves:
 
 #### Authority bonuses
 
-Combat authority (`CultivationAuthority`, used by `AuthorityCombat` and `/authority`) starts from the realm curve in `config/realm_effectiveness/default.json` for each base path (body, essence, soul). Bonus **stages** then move it up or down. One stage is worth exactly one minor realm of the current major realm, so a bonus is as strong at Qi Formation as at Immortal Ascension.
+Combat authority (`CultivationAuthority`, used by `AuthorityCombat` and `/authority`) starts from the realm curve in `config/realm_effectiveness/default.json` for each base path (body, essence, soul). Bonus **stages** then move it up or down. One stage is worth one minor realm of the current major realm, times that realm's `authority_efficiency` (below).
 
 Stages per channel come from:
 
@@ -281,7 +281,11 @@ Stages per channel come from:
 | Techniques, physiques, skills | Path bonus category `ascension:authority` on the base path (`give_path_bonuses`, a physique's `path_bonus`) | Summed |
 | Bloodlines | Path bonus category `ascension:bloodline_authority` (`give_path_bonuses_using_purity`, so it is already scaled by purity) | The strongest counts fully, each next one half as much (100/50/25/12.5%). Negative entries count fully |
 
-The total then passes the soft cap from the curve JSON: it counts fully up to `authority_soft_cap` (default `3.0`) and eases toward `authority_ceiling` (default `3.75`) without reaching it. The ceiling is the knob for how often a lower realm can win. Negative totals are not capped. `/authority <entity>` prints each channel's stages after the cap.
+The total then passes the soft cap from the curve JSON: it counts fully up to `authority_soft_cap` (default `3.0`) and eases toward `authority_ceiling` (default `3.75`) without reaching it. The ceiling is the knob for how often a lower realm can win. Negative totals are not capped. A positive total is then multiplied by `authority_efficiency`, one number per major realm (one number or a list, the last entry reused, default `1`). It makes the higher realms harder to bridge: better items arrive there, and one realm up is a far bigger multiplier (×500 at realm 10 against ×2 at realm 0). `/authority <entity>` prints each channel's stages after the cap and the efficiency.
+
+The last major realm has no next anchor, so it grows by `terminal_growth`. Keep it at least the previous realm's growth (realm 10's ×500), or a stage is suddenly worth less after the breakthrough and authority drops.
+
+In combat, builds close realm gaps but don't widen them. `AuthorityCombat` splits each channel's attacker/defender ratio into the realm part (the curve alone) and the build part (the stages). A build part that pushes against the realm part (a lower realm bridging up, or the defender's build doing so) counts fully until both sides are even. Whatever is left over, a build part that points the same way as the realm part, and any build gap between two fighters of the same realm, count only at `authority_surplus` (0 to 1, default `1` = always fully; the default JSON uses `0.25`). At realm 10, a full build against an unbuilt player of the same realm goes from about ×38 per hit to ×2.5, while bridging up a realm is unchanged. Mobs have no stages, so they count as unbuilt. The damage trace shows both the full and the realm-only authority of each side.
 
 Values by rank. Every findable Profound-and-up bloodline, physique and technique carries them, on the base path(s) it names (a bloodline or physique with only elemental paths uses essence). Ordinary is 0, so Ordinary items carry nothing. A bloodline's entry is written **per purity point** (`give_path_bonuses_using_purity` multiplies by the raw purity, 1 to 100), so a Heaven bloodline's 0.25 is written `0.0025`:
 

@@ -26,8 +26,9 @@ import java.util.List;
  * path's realm, moved up or down by bonus stages, where one stage is worth one minor realm of that major realm. The stages
  * come from the Dao Foundation tier held in the current major realm, the {@code ascension:authority} path bonus
  * (techniques, physiques, skills: summed) and the {@code ascension:bloodline_authority} path bonus (bloodlines, already
- * scaled by purity: the strongest counts fully and each next one half as much), then pass the curve's soft cap. Read by
- * AuthorityCombat on every hit and by {@code /authority}.
+ * scaled by purity: the strongest counts fully and each next one half as much), then pass the curve's soft cap and the
+ * major realm's {@code authority_efficiency}. The snapshot keeps the realm-only value too, for the curve's
+ * {@code authority_surplus} in combat. Read by AuthorityCombat on every hit and by {@code /authority}.
  */
 public final class CultivationAuthority {
     public static final Identifier BODY = AscensionCraft.prefix("foundation/body");
@@ -41,9 +42,21 @@ public final class CultivationAuthority {
 
     private CultivationAuthority() {}
 
-    public record Snapshot(double body, double essence, double soul, double existentialProtection) {
+    /**
+     * One entity's authority per channel. {@code body}/{@code essence}/{@code soul} include the bonus stages; the
+     * {@code realm*} values are the realm curve alone, so combat can tell how much of a gap comes from realm and how much
+     * from builds. {@code surplus} is the curve's {@code authority_surplus}.
+     */
+    public record Snapshot(double body, double essence, double soul, double existentialProtection,
+                           double realmBody, double realmEssence, double realmSoul, double surplus) {
         public Snapshot(double body, double essence, double soul) {
             this(body, essence, soul, RealmEffectivenessDefinition.DEFAULT_EXISTENTIAL_PROTECTION);
+        }
+
+        //no stage split known: the realm values are the totals
+        public Snapshot(double body, double essence, double soul, double existentialProtection) {
+            this(body, essence, soul, existentialProtection, body, essence, soul,
+                    RealmEffectivenessDefinition.DEFAULT_AUTHORITY_SURPLUS);
         }
 
         public double[] offensiveAuthorities() {
@@ -53,6 +66,14 @@ public final class CultivationAuthority {
         public double[] defensiveAuthorities() {
             return CultivationAuthority.defensiveAuthorities(offensiveAuthorities(), existentialProtection);
         }
+
+        public double[] offensiveRealmAuthorities() {
+            return new double[]{realmBody, realmEssence, realmSoul};
+        }
+
+        public double[] defensiveRealmAuthorities() {
+            return CultivationAuthority.defensiveAuthorities(offensiveRealmAuthorities(), existentialProtection);
+        }
     }
 
     public static Snapshot read(LivingEntity entity) {
@@ -60,12 +81,17 @@ public final class CultivationAuthority {
         OriginSource source = AscensionOriginSourceHelper.getEntitySource(entity);
         PathHolder holder = source.getDataSource(CoreDataSources.PATH_DATA_SOURCE.get());
         EntityPathBonusHolder bonuses = bonuses(entity);
-        return new Snapshot(read(source, holder, bonuses, BODY, curve), read(source, holder, bonuses, ESSENCE, curve),
-                read(source, holder, bonuses, SOUL, curve), curve.existentialProtection());
+        double[] totals = new double[3];
+        double[] realms = new double[3];
+        read(source, holder, bonuses, BODY, curve, totals, realms, 0);
+        read(source, holder, bonuses, ESSENCE, curve, totals, realms, 1);
+        read(source, holder, bonuses, SOUL, curve, totals, realms, 2);
+        return new Snapshot(totals[0], totals[1], totals[2], curve.existentialProtection(),
+                realms[0], realms[1], realms[2], curve.authoritySurplus());
     }
 
     /**
-     * The bonus stages of each channel (body, essence, soul) after the soft cap, for {@code /authority}.
+     * The bonus stages of each channel (body, essence, soul) after the soft cap and the realm's efficiency, for {@code /authority}.
      */
     public static double[] stages(LivingEntity entity) {
         RealmEffectivenessDefinition curve = curve(entity);
@@ -73,9 +99,9 @@ public final class CultivationAuthority {
         PathHolder holder = source.getDataSource(CoreDataSources.PATH_DATA_SOURCE.get());
         EntityPathBonusHolder bonuses = bonuses(entity);
         return new double[]{
-                curve.capStages(stages(source, bonuses, BODY, currentMajor(holder, BODY))),
-                curve.capStages(stages(source, bonuses, ESSENCE, currentMajor(holder, ESSENCE))),
-                curve.capStages(stages(source, bonuses, SOUL, currentMajor(holder, SOUL)))
+                effectiveStages(source, bonuses, BODY, currentMajor(holder, BODY), curve),
+                effectiveStages(source, bonuses, ESSENCE, currentMajor(holder, ESSENCE), curve),
+                effectiveStages(source, bonuses, SOUL, currentMajor(holder, SOUL), curve)
         };
     }
 
@@ -99,14 +125,21 @@ public final class CultivationAuthority {
         return path == null ? -1 : path.getCurrentMajorRealm();
     }
 
-    private static double read(OriginSource source, @Nullable PathHolder holder, @Nullable EntityPathBonusHolder bonuses,
-                               Identifier id, RealmEffectivenessDefinition curve) {
+    //writes the channel's authority with stages to totals[index] and without them to realms[index]
+    private static void read(OriginSource source, @Nullable PathHolder holder, @Nullable EntityPathBonusHolder bonuses,
+                             Identifier id, RealmEffectivenessDefinition curve, double[] totals, double[] realms, int index) {
         PathInstance<?> path = holder == null ? null : holder.getPath(id);
         int major = path == null ? -1 : path.getCurrentMajorRealm();
         int maxMinor = major == -1 ? MORTAL_MAX_MINOR : path.getMaxMinorRealm(major);
         double base = major == -1 ? curve.mortalAuthority() : curve.at(major, path.getCurrentMinorRealm(), maxMinor);
-        double stages = curve.capStages(stages(source, bonuses, id, major));
-        return stages == 0.0D ? base : base * Math.exp(stages * curve.stageLog(major, maxMinor));
+        double stages = effectiveStages(source, bonuses, id, major, curve);
+        realms[index] = base;
+        totals[index] = stages == 0.0D ? base : base * Math.exp(stages * curve.stageLog(major, maxMinor));
+    }
+
+    private static double effectiveStages(OriginSource source, @Nullable EntityPathBonusHolder bonuses, Identifier id,
+                                          int major, RealmEffectivenessDefinition curve) {
+        return curve.effectiveStages(stages(source, bonuses, id, major), major);
     }
 
     //before the soft cap

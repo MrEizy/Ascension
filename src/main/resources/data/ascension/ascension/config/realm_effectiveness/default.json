@@ -1,9 +1,11 @@
 {
   "mortal_authority": 0.1,
-  "terminal_growth": 2.0,
+  "terminal_growth": 1000.0,
   "existential_protection": 0.25,
   "authority_soft_cap": 3.0,
   "authority_ceiling": 3.75,
+  "authority_efficiency": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.95, 0.95, 0.95, 0.83, 0.73, 0.73],
+  "authority_surplus": 0.25,
   "multipliers": [
     1.0,
     2.0,
@@ -16,6 +18,6 @@
     500000.0,
     25000000.0,
     5000000000.0,
-    5000000000000.0
+    2500000000000.0
   ]
 }
