@@ -121,6 +121,7 @@ public final class UniversalRenderer {
             long now = System.nanoTime();
             ACTIVE.values().removeIf(a -> now >= a.endNanos);
         }
+
         Identifier wanted = null;
         for (Active a : ACTIVE.values()) {
             if (a.fx.kind() == RenderEffect.Kind.SCREEN && !a.fx.postEffect().isEmpty()) wanted = Identifier.tryParse(a.fx.postEffect());
@@ -181,7 +182,6 @@ public final class UniversalRenderer {
                 case DISC -> disc(surface, pose, c, fx, env, time);
                 case COLUMN -> column(surface, pose, c, fx, env, time);
                 case DOME -> dome(surface, pose, c, fx, env, time);
-                case SHOCK -> shock(surface, pose, c, fx, time);
                 default -> {
                 }
             }
@@ -346,12 +346,13 @@ public final class UniversalRenderer {
         if (fx.expandPeriod() > 0) {
             float period = fx.expandPeriod() / 20.0F;
             int count = Math.max(1, fx.expandCount());
-            float clock = (System.nanoTime() - CLOCK_START) / 1.0E9F;
+            float clock = (System.nanoTime() - CLOCK_START) / 1.0E9F; // shared, so every ring of one skill stays in phase
             for (int k = 0; k < count; k++) {
                 float t = (clock / period + k / (float) count) % 1.0F;
                 float fadeIn = smooth(0.0F, 0.2F, t), merge = 1.0F - smooth(0.85F, 1.0F, t);
                 ringBand(c, pose, centre, Math.max(0.05F, fx.radius() * t), fx.width(), fx.color(), 0.0F,
                         fx.alpha() * 0.85F * env * fadeIn * merge);
+
                 float closing = t > 0.8F ? smooth(0.8F, 1.0F, t) : t < 0.12F ? 1.0F - smooth(0.0F, 0.12F, t) : 0.0F;
                 arrival = Math.max(arrival, closing);
             }
@@ -471,29 +472,6 @@ public final class UniversalRenderer {
         return 0.55F + 0.45F * (float) Math.sin(fx.streaks() * angle + time * 0.8D * Math.signum(fx.flowSpeed() == 0 ? 1 : fx.flowSpeed()));
     }
 
-    //shock
-    private static void shock(VertexConsumer c, PoseStack.Pose pose, Vec3 centre, RenderEffect fx, float elapsed) {
-        float life = Math.max(0.05F, fx.durationTicks() / 20.0F);
-        float t = Math.clamp(elapsed / life, 0.0F, 1.0F);
-        float eased = 1.0F - (1.0F - t) * (1.0F - t); // fast at first, settling at the edge
-        float radius = Math.max(0.05F, fx.radius() * eased);
-        float alpha = fx.alpha() * (float) Math.pow(1.0F - t, 1.3D);
-        if (alpha < 0.01F) return;
-        int stacks = Math.clamp((int) (radius * 5), 8, 24), slices = Math.clamp((int) (radius * 10), 16, 48);
-        for (int j = 0; j < stacks; j++) {
-            double p0 = -Math.PI / 2 + Math.PI * j / stacks, p1 = -Math.PI / 2 + Math.PI * (j + 1) / stacks;
-            for (int i = 0; i < slices; i++) {
-                double t0 = Math.PI * 2 * i / slices, t1 = Math.PI * 2 * (i + 1) / slices;
-                float a = alpha * 0.55F;
-                v(c, pose, centre.x + Math.cos(p0) * Math.cos(t0) * radius, centre.y + Math.sin(p0) * radius, centre.z + Math.cos(p0) * Math.sin(t0) * radius, fx.color(), a);
-                v(c, pose, centre.x + Math.cos(p0) * Math.cos(t1) * radius, centre.y + Math.sin(p0) * radius, centre.z + Math.cos(p0) * Math.sin(t1) * radius, fx.color(), a);
-                v(c, pose, centre.x + Math.cos(p1) * Math.cos(t1) * radius, centre.y + Math.sin(p1) * radius, centre.z + Math.cos(p1) * Math.sin(t1) * radius, fx.color(), a);
-                v(c, pose, centre.x + Math.cos(p1) * Math.cos(t0) * radius, centre.y + Math.sin(p1) * radius, centre.z + Math.cos(p1) * Math.sin(t0) * radius, fx.color(), a);
-            }
-        }
-        ringBand(c, pose, centre, radius, Math.max(0.15F, fx.width()), fx.color(), 0.0F, Math.min(1.0F, alpha * 1.3F));
-    }
-
     //dome
     private static void dome(VertexConsumer c, PoseStack.Pose pose, Vec3 centre, RenderEffect fx, float env, float time) {
         int stacks = Math.clamp((int) (fx.radius() * 4), 8, 32), slices = Math.clamp((int) (fx.radius() * 8), 16, 64);
@@ -514,7 +492,6 @@ public final class UniversalRenderer {
     }
 
     //block outlines
-
     private static float waveRadius(RenderEffect fx, float elapsed) {
         float progress = Math.clamp(elapsed / Math.max(0.05F, fx.radius() / Math.max(fx.waveSpeed(), 0.001F)), 0.0F, 1.0F);
         return fx.radius() * Math.min(1.0F, progress + (float) Math.sin(Math.PI * progress) * PROPAGATION_SWELL);
@@ -604,7 +581,7 @@ public final class UniversalRenderer {
         lines.addVertex(pose, (float) x1, (float) y1, (float) z1).setColor(r, g, b, a).setNormal(pose, nx, ny, nz).setLineWidth(2.0F);
     }
 
-    //wave (the Divine Sense)
+    //wave (the Divine Sense )
     private static void wave(Active a, Matrix4f viewMatrix, Matrix4f projectionMatrix) {
         RenderEffect fx = a.fx;
         Minecraft mc = Minecraft.getInstance();

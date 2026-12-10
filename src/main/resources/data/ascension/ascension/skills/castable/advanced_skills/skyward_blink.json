@@ -54,19 +54,18 @@
         {
           "type": "ascension:render",
           "key": "ascension:skyward_blink/top",
-          "kind": "shock",
+          "kind": "wave",
           "follow": false,
           "duration": 12,
           "fade_in": 0,
           "fade_out": 0,
           "size": {
-            "radius": 4.0,
-            "width": 0.5
+            "radius": 4.0
           },
           "style": {
-            "color": "#FFFFFF",
-            "alpha": 0.9
+            "color": "#FFFFFF"
           },
+          "wave_speed": 8.0,
           "audience": {
             "targets": "tracking"
           }
@@ -138,19 +137,18 @@
         {
           "type": "ascension:render",
           "key": "ascension:skyward_blink/arrive",
-          "kind": "shock",
+          "kind": "wave",
           "follow": false,
           "duration": 12,
           "fade_in": 0,
           "fade_out": 0,
           "size": {
-            "radius": 4.0,
-            "width": 0.5
+            "radius": 4.0
           },
           "style": {
-            "color": "#FFFFFF",
-            "alpha": 0.9
+            "color": "#FFFFFF"
           },
+          "wave_speed": 8.0,
           "audience": {
             "targets": "tracking"
           }
