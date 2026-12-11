@@ -16,7 +16,6 @@ Most normal content should require no Java. Active skills are assembled from tar
 - [Runtime conditions](#runtime-conditions)
 - [Scheduled actions and variables](#scheduled-actions-and-variables)
 - [State and form passives](#state-and-form-passives)
-- [Cultivation manuals and modes](#cultivation-manuals-and-modes)
 - [Golden core forming skills](#golden-core-forming-skills)
 - [Absorption cultivation skills](#absorption-cultivation-skills)
 - [Techniques](#techniques)
@@ -195,13 +194,7 @@ seated pose); without them the player snaps back. Endings can be made from the i
 `seated_only: true` plays the animation only on a cushion. Off a cushion, a cast animation (or its `end`) is cut off as
 soon as the player moves or is hit, and stays off until that cast ends. All cultivation skills use `ascension:meditate`
 with `seated_only` and `seated_end` (people often walk around while cultivating, which looked odd mid-meditation). Every client plays it from the cast state it already has, so nothing extra is
-synced. A player on a cushion who isn't casting shows `ascension:sit_crosslegged`. The Meditation mode uses
-`ascension:sit_crosslegged` (it doesn't float) off a cushion as well, since its `passive` stops the player moving.
-
-`passive` (optional, held casts only) names a toggleable passive that is switched on for exactly as long as the cast
-runs: on when the cast starts, off however it ends (released, hit, logout, death). The skill grants it to its owner, so
-the passive needs no other source; put it in `ascension:hidden`. Use it for anything that should last only while the
-cast is held, such as Meditation's regen and stillness (`skills/mode/meditation_state.json`).
+synced. A player on a cushion who isn't casting shows `ascension:sit_crosslegged`.
 
 ## Mastery
 | Rank | JSON | Default XP |
@@ -246,6 +239,8 @@ Use a mastery gate for new behaviour:
 |---|---|---|
 | `on_remove` | Empty | Actions run on every entity holding the skill when the skill is removed from them |
 | `end_auras_on_remove` | `true` | Auras this skill started end quietly when the skill is removed or detached from the entity |
+| `block_list` | Empty | Blocks the skill may highlight, with outline colours, unlocked by mastery. Read by [`ascension:tremor_sense`](#tremor_sense) |
+| `cast_requirements` | Empty | Conditions that must hold for the skill to start, each with the message shown when it fails |
 
 ```json
 {
@@ -258,6 +253,44 @@ Use a mastery gate for new behaviour:
   "on_remove": [ { "type": "ascension:message", "message": "The foxfire fades." } ]
 }
 ```
+
+### Cast requirements
+`cast_requirements` is a list of [runtime conditions](#runtime-conditions), each with the message the player sees when it fails. They are checked every time the skill is cast, before cooldown and cost, so the player is told what is missing.
+
+```json
+"cast_requirements": [
+  {
+    "condition": { "type": "ascension:holding_item", "hand": "main_hand", "tag": "minecraft:swords" },
+    "message": "You need a sword in your hand."
+  }
+]
+```
+
+`condition` is any runtime condition (`all_of`, `any_of`, `not`, `health`, `resource`, `entity_state`...). `message` is text and defaults to "Requirements not met". `ascension:holding_item` is new:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `subject` | `caster` | Whose hands are checked |
+| `hand` | `main_hand` | `main_hand`, `off_hand`, or `either` |
+| `tag` | None | Any item in this item tag |
+| `items` | Empty | Or any of these item IDs. With both a tag and a list, either match counts |
+
+### Block list
+`block_list` names the blocks a sensing skill can reveal and the outline colour of each. It can be a plain list (every entry is available from the start), or an object keyed by mastery rank where **each rank adds** its entries to the ones below it.
+
+```json
+"block_list": {
+  "initiate": [ "#minecraft:coal_ores, #D0D0D0", "minecraft:red_mushroom, #E04848" ],
+  "minor_mastery": [ "#minecraft:gold_ores, #FFD83A" ],
+  "major_mastery": [ { "tag": "minecraft:diamond_ores", "color": "#4AEDD9" } ],
+  "perfection": [ { "block": "minecraft:ancient_debris", "color": "#A86A55" } ]
+}
+```
+```json
+"block_list": [ "minecraft:coal_ore, #D0D0D0", "minecraft:diamond_ore, #4AEDD9" ]
+```
+
+An entry is either a string `"block_or_#tag, #RRGGBB"` or an object with `block` or `tag` and an optional `color`. A leading `#` on the name makes it a block tag. The colour is optional and defaults to white. Ranks are the usual mastery ranks (`initiate`, `minor_mastery`, `major_mastery`, `perfection`, `transcendence`). A block ID that does not exist is ignored, so you can list blocks from mods that may not be installed. When an entry for a block appears twice, the first one wins, and a direct block entry wins over a tag.
 
 Use it for any skill that leaves something running after the cast: [auras](#auras), followers, effects that follow the caster, timed destruction. The [Fx actions](#fx-actions) are registered globally, so a plain `ascension:active` skill can use them too; the difference is that only `active_advanced` cleans up the auras it started when the skill goes away.
 
@@ -307,7 +340,6 @@ Built-in modifiers:
 | `ascension:projectiles` | Normal projectile profiles |
 | `ascension:weapon_damage` | Weapon, empty-hand/tag, arrow, or trident damage |
 | `ascension:movement` | Flight, flying-speed, and fall-damage state |
-| `ascension:attributes` | Plain attribute modifiers (`attribute`, `operation`, `amount`) for attributes nothing else covers |
 
 Movement example:
 ```json
@@ -320,19 +352,6 @@ Movement example:
 ```
 
 Movement modifiers are applied while the passive is active. They are especially useful on toggleable states/forms.
-
-Attributes example (Meditation: double qi and health regen, no walking or jumping):
-```json
-{
-  "type": "ascension:attributes",
-  "modifiers": [
-    { "attribute": "ascension:qi_regen_rate", "operation": "add_multiplied_total", "amount": 1.0 },
-    { "attribute": "minecraft:movement_speed", "operation": "add_multiplied_total", "amount": -1.0 }
-  ]
-}
-```
-`operation` is `add_value` (default), `add_multiplied_base` or `add_multiplied_total`; with `add_multiplied_total`, `1.0`
-doubles the value and `-1.0` brings it to zero.
 
 Example defense:
 ```json
@@ -470,6 +489,7 @@ Built-in conditions:
 | `ascension:distance` | `comparison`, `value` |
 | `ascension:variable` | `variable`, `comparison`, `value` |
 | `ascension:random` | `chance` |
+| `ascension:holding_item` | `subject`, `hand`, `tag`, `items` |
 
 Comparisons:
 
@@ -629,68 +649,6 @@ Persistent form visuals use `ascension:persistent_visual`:
 ```
 
 `key` identifies the owned visual instance. Persistent visuals are restored when an enabled passive is attached to the player again, without replaying unrelated enable actions.
-
-# Cultivation manuals and modes
-A cultivation manual is one hotbar slot that holds everything a manual teaches: an always-on effect, its cultivation, and a mode wheel. Two skill types are manuals:
-- an `ascension:active` skill with a `cultivate` action (the qi and soul manuals in `skills/castable/cultivation/`), whose own cast is the Cultivation mode. A manual with `use_default_modes: false` whose modes all name their own skill has no Cultivation mode: the Soul Absorption Manual's `cultivate` action has `rate: 0` only to mark it as the soul path's manual, and Soul Reaping fills the bar;
-- every `ascension:body_cultivation` skill. It can be put in a hotbar slot, and pressing it with the Cultivation mode picked switches tempering on or off. Tempering keeps running while the manual isn't on the hotbar.
-
-Press **Shift + the skill wheel key** while a manual is the selected slot to open its mode wheel. The mode under the mouse when the wheel closes is picked, and is remembered for that manual through death and relogging. Pressing the slot then casts the picked mode's skill.
-
-Both types take three optional fields, so a manual without them gets no effect and the default modes:
-
-```json
-"effect": [ { "type": "ascension:defense", "...": "..." } ],
-"modes": [
-  { "id": "example:empower", "name": { "translate": "example.mode.empower" }, "skill": "example:iron_fist/empower" },
-  { "id": "ascension:meditation", "skill": "example:iron_fist/deep_meditation" }
-],
-"use_default_modes": true
-```
-| Field | Meaning |
-|---|---|
-| `effect` | Passive modifiers (the same as a passive skill's `modifiers`) that are on while the manual is owned, equipped or not, and whether tempering is on or off |
-| `modes` | The manual's own modes. An entry with the id of a default mode changes only the fields it names; a new id adds a mode after the default ones |
-| `use_default_modes` | Optional, default `true`. `false` offers only the manual's own modes |
-| `mode_set` | Optional. The shared set to use, an id under `skill_system/cultivation_modes/`. Defaults to `ascension:body` for body manuals and `ascension:default` for the rest |
-
-A mode entry (also the shape of the default set):
-
-| Field | Meaning |
-|---|---|
-| `id` | The mode's id |
-| `name` | Optional. The name on the wheel, otherwise the mode skill's name |
-| `skill` | Optional. The skill cast when the slot is pressed with this mode picked. Without it, the manual itself is cast |
-| `requires_full_bar` | Optional, default `false`. The mode is greyed out and can't be used until the manual's path has a full bar |
-| `active_while` | Optional. A state that, while it holds, lights the mode up on the wheel (a pale jade segment and "(On)" after the name) to show it is switched on. `cultivation_suppressed` (Dao Foundation building is on), `manual_enabled` (the manual skill itself is toggled on, as a body manual's tempering) or `skill_enabled` (the passive the mode's skill switches with `toggle_passive` is on, as the Soul Absorption Manual's Reaper's Veil). A passive switched this way is left out of the skill list while the manual is owned, since the wheel reaches it |
-
-The manual grants the skills its modes name to whoever has the manual, and they go when the manual goes. Put them in the `ascension:hidden` skill tag so they don't show on the skill screen.
-
-**How a mode runs** comes from its skill, so modes need no new skill types:
-- a `channel` active skill is **held** (Cultivation, Meditation, Breakthrough);
-- an `instant` active skill whose action is `ascension:toggle_passive` is a **toggle**. The passive owns upkeep and `state_group` (modes in the same group never run together);
-- the same, toggling a passive with a `duration`, is **timed**: the passive switches itself off after `duration` ticks. Give the instant skill a `cooldown` for the wait afterwards. The duration count isn't saved, so it starts again after a relog.
-
-**Switching from the wheel.** Left-clicking a mode with `active_while` (Dao Foundation, Tempering) while the wheel is open casts it once (`ServerboundCastManualModePacket`, `ManualModeService.castFromWheel`): it switches on or off right there, the light and "(On)" follow as soon as the server syncs, and the wheel stays open. A wheel used that way leaves the picked mode alone when it closes, so the slot still does what it did. Releasing over a mode without clicking picks it as before. The cast goes through the normal cast path, so cooldowns and costs apply, and it is ignored while another cast is running.
-
-Modes of one manual can run together: switching the picked mode doesn't turn a toggle off. For example, turn Foundation on, switch to Cultivation, and hold.
-
-## The default set
-`data/ascension/ascension/skill_system/cultivation_modes/default.json` lists the modes every qi manual gets, in wheel order. Body manuals (`ascension:body_cultivation`) use `body.json` instead: the same modes, but **Tempering** (`ascension:tempering`) in place of Cultivation, since a body manual tempers rather than cultivates. Tempering casts the manual itself, which toggles tempering on and off exactly like the skill screen's toggle button (both stay), and it has `active_while: manual_enabled`, so it is lit on the wheel while tempering is on. Another datapack can replace either file to change them for every manual of that kind.
-
-| Mode | Skill | What it does |
-|---|---|---|
-| `ascension:cultivation` | the manual | The manual's own cultivation |
-| `ascension:breakthrough` | `ascension:mode/breakthrough` | Hold for 600 ticks (30 seconds) with a full bar to break through one minor realm, or into the next major realm. Letting go or taking damage cancels it and nothing is lost. `requires_full_bar` |
-| `ascension:dao_foundation` | `ascension:mode/dao_foundation` | Press to switch cultivation suppression (foundation building) on or off. The introspection indicator shows the state. `active_while: cultivation_suppressed`, so it is lit on the wheel while on |
-| `ascension:meditation` | `ascension:mode/meditation` | Hold to sit cross-legged: qi and health regen are doubled and the player can't walk or jump, through the cast's `passive` (`ascension:mode/meditation_state`). Health regen is only the mod's own above 20 max health; below that it is vanilla's food regen, which this doesn't double |
-
-## Breakthroughs
-Players never break through from progress alone. Cultivating, body tempering, pills and give-progress actions fill the bar, and progress then waits at full until the player holds Breakthrough. That covers minor and major realms, and stops accidental and AFK breakthroughs. Mobs still break through as soon as the bar fills.
-
-Two actions support this:
-- `ascension:breakthrough`, with optional `path`, breaks the path through a full bar on purpose. Without `path`, it uses the path of the manual in the caster's selected hotbar slot. A realm with a tribulation starts its tribulation instead. `mode/breakthrough.json` runs it on the last tick of its channel through an `ascension:conditional` on the variable `ascension:cast/ticks`.
-- `ascension:set_cultivation_suppressed`, with optional `mode` (`toggle`, `enable` or `disable`, default `toggle`), switches the caster's cultivation suppression.
 
 # Golden core forming skills
 A castable skill that forms a golden core by triggering a path's manual golden core tribulation. It is instant and grants nothing itself, see `ASCENSION_GOLDEN_CORES.md` for the full flow.
@@ -983,6 +941,10 @@ Built-in actions:
 | `ascension:block_break` | Block destruction engine |
 | `ascension:aura` | Timed session with hooks and auto-attacking followers |
 | `ascension:screen_fx` | Tint, vignette, shake, FOV, post-effect on screens |
+| `ascension:tremor_sense` | Outlines the blocks of the skill's `block_list` that mastery has unlocked, with a wave |
+| `ascension:render` | Starts a render effect (ground rings, discs, mist columns, domes, waves) |
+| `ascension:render_clear` | Stops a render effect by key |
+| `ascension:particle_stream` | Particle streams between you and entities in an area |
 
 Common forms:
 ```json
@@ -999,6 +961,8 @@ Common forms:
 ```json
 { "type": "ascension:effect", "definition": "#mark", "duration": 200, "potency": 1 }
 ```
+
+`ascension:cultivate` takes the progress it grants from the atmospheric Qi of the chunk the caster stands in (`"consume_atmospheric_qi": true`, the default). Where the air holds little Qi it grants little or nothing, whatever the `rate`. Set `"consume_atmospheric_qi": false` for a skill that cultivates from something else, such as draining life or absorbing items, so that it grants `rate` directly.
 
 A skill can define:
 ```json
@@ -1066,7 +1030,7 @@ Weapon swings use the same profile:
 ```
 
 # Fx actions
-Five actions add data-driven visuals, area effects, world destruction, persistent sessions, and screen effects. They are ordinary actions: they go in `actions`, in `on_start`/`on_end`, in trigger lists, inside `delay`/`repeat`/`conditional`/`mastery_gate`, or in the hooks of an aura.
+Eleven actions add data-driven visuals, area effects, world destruction, persistent sessions, screen effects, block sensing, client-side render effects, and particle streams. They are ordinary actions: they go in `actions`, in `on_start`/`on_end`, in trigger lists, inside `delay`/`repeat`/`conditional`/`mastery_gate`, or in the hooks of an aura.
 
 | Action | Purpose |
 |---|---|
@@ -1075,6 +1039,12 @@ Five actions add data-driven visuals, area effects, world destruction, persisten
 | `ascension:block_break` | World destruction engine: any volume, instant or rippling, drops, debris, regrowth |
 | `ascension:aura` | Timed session on the caster: hooks, absorbed damage, orbiting followers that auto-attack |
 | `ascension:screen_fx` | Tint, vignette, camera shake, FOV punch, post-effect on players' screens |
+| `ascension:tremor_sense` | Divine Sense for blocks: outlines the ores and herbs in the skill's [`block_list`](#block-list) |
+| `ascension:render` | Starts a [render effect](#render-effects): pulsing and expanding ground rings, glowing discs, mist columns with flowing light, domes, waves |
+| `ascension:render_clear` | Stops a render effect by key |
+| `ascension:particle_stream` | Streams of particles between you and every entity in an area (drain, absorb, mark), plus particles drawn on those entities |
+| `ascension:slash_wave` | A slash that flies forward and cuts a ravine through the world, damaging everything in it |
+| `ascension:blink_chain` | A channelled movement: rise and hover, then blink forward again and again at the same height |
 
 Subjects follow the normal rules: `caster`, `target`, `origin`, `position`. `origin` (the default for most fx actions) is the middle of the caster's body; `target`/`position` actions run once per resolved target.
 
@@ -1155,6 +1125,7 @@ A shape says **where** things go. Particles, orbit trails, and beams all use the
 | `cylinder` | Cylinder surface of `radius` and `height`, in rings |
 | `cone` | Apex at the anchor opening along +Z: base radius `radius` at `length` |
 | `profile` | Surface of revolution: the radius at each height fraction is `radius × scale` |
+| `custom` | Drawn by hand: you place the points, lines and curves yourself (see [Hand-drawn shapes](#hand-drawn-shapes)) |
 
 A `profile` makes bells, vases, domes, and pagodas. `at` runs `0` (bottom) to `1` (top) along `height`:
 ```json
@@ -1169,6 +1140,51 @@ A `profile` makes bells, vases, domes, and pagodas. `at` runs `0` (bottom) to `1
 }
 ```
 With `precise` the rings line up into straight vertical meridians; with `jittered` alternate rings are staggered.
+
+### Hand-drawn shapes
+`custom` lets you draw any shape directly in the JSON instead of using a preset. It is optional: every preset shape still works, and a datapack can mix both in different actions. A custom shape is a list of `parts`. Each part has a list of points in the shape's local frame (`+X` right, `+Y` up, `+Z` forward), and says how they are used:
+
+```json
+{
+  "type": "custom",
+  "radius": 1.5,
+  "frame": "look",
+  "parts": [
+    { "points": [[0, 3, 0], [0.4, 2, 0], [-0.2, 1.5, 0], [0.3, 0.6, 0], [0, 0, 0]], "mode": "lines", "spacing": 0.2 },
+    { "connect": true, "points": [[0.9, -0.5, 0]], "mode": "lines" },
+    { "points": [[0, 3.2, 0]], "mode": "points" }
+  ]
+}
+```
+
+| Part field | Default | Meaning |
+|---|---|---|
+| `points` | Required | Positions, `[x, y, z]` |
+| `mode` | `lines` | `points`: a particle at each point, nothing in between. `lines`: straight lines joining the points in order. `smooth`: a smooth curve passing through every point |
+| `closed` | `false` | Join the last point back to the first (outlines, rings, stars) |
+| `spacing` | `0.3` | Blocks between particles along lines and curves |
+| `connect` | `false` | Start this part from the last point of the previous part, so parts chain into one continuous drawing. Ignored by `points` |
+
+- All coordinates are multiplied by the shape's `radius` (default `1`), so a drawing can scale with realm and mastery like any other shape, using any [number form](#numbers).
+- `frame`, `offset`, `rotation`, `spin` and `jitter` apply to the whole drawing, like any shape. `points`, `placement` and `arc` are ignored.
+- Particles are placed in order along the drawing, so `reveal` in [`particle_shape`](#particle_shape) animates it being drawn.
+- With the emitter motion `tangent`, particles move along the line in the direction it was drawn, and `radial_out` moves them away from the shape's origin.
+
+A five-pointed star outline, standing upright in front of the caster:
+```json
+{
+  "type": "ascension:particle_shape",
+  "shape": {
+    "type": "custom", "radius": 2, "frame": "look", "offset": [0, 0, 4],
+    "parts": [
+      { "mode": "lines", "closed": true, "spacing": 0.2,
+        "points": [[0, 1, 0], [0.588, -0.809, 0], [-0.951, 0.309, 0], [0.951, 0.309, 0], [-0.588, -0.809, 0]] }
+    ]
+  },
+  "emitter": { "particle": "minecraft:end_rod" },
+  "anim": { "duration": 12, "reveal": true }
+}
+```
 
 ## Particle emitters
 An emitter says **what** is drawn at each point and how it moves.
@@ -1299,6 +1315,7 @@ Hits everything inside a volume.
 | `damage` | None | Damage profile below |
 | `on_hit` | Empty | Actions run once per hit entity (`target` is that entity) |
 | `hit_burst` | None | `{ "shape": ..., "emitter": ... }` drawn on each hit entity |
+| `on_complete` | Empty | Actions run **once**, as the caster, after every entity has been hit, and only if at least one was. `ascension:area/targets` holds how many were hit, so a reward can scale with it (for example cultivation per entity drained) |
 
 Area volumes (also used by `block_break`):
 
@@ -1339,7 +1356,9 @@ Damage:
 
 Knockback is `strength × falloff + damage dealt × damage_scale`. This damage goes through the shared damage path, but it is a flat amount; when you need stats, weapon, and attributes, put a normal `ascension:damage` in `on_hit` instead.
 
-Runtime variables available in `on_hit`: `ascension:area/fraction` (`0` centre to `1` edge) and `ascension:area/targets` (number of hit entities).
+Runtime variables available in `on_hit`: `ascension:area/fraction` (`0` centre to `1` edge) and `ascension:area/targets` (number of hit entities). `on_complete` sees `ascension:area/targets` too.
+
+Read a variable in a ScaledValue with `ascension:context`, for example `{ "base": 0, "terms": [ { "source": { "type": "ascension:context", "key": "ascension:area/targets" }, "scale": 0.8 } ] }` is `0.8` per entity hit.
 
 ## block_break
 Destroys blocks inside an area.
@@ -1379,7 +1398,8 @@ Filter:
 | `blacklist_tag` | None | Never blocks in this block tag |
 | `destroy_unbreakable` | `false` | Allow bedrock and similar |
 | `skip_block_entities` | `true` | Leave chests, furnaces, spawners alone |
-| `break_fluids` | `false` | Also remove fluids |
+| `allow_fluid_breaking` | `false` | Also break fluids: source and flowing fluid blocks, and the water inside waterlogged blocks. When `false`, fluid blocks are left alone, and waterlogged blocks break but leave their water behind. `break_fluids` is the old name and still works |
+| `fluid_update` | `true` | After a block is cut, wake the fluids next to it so water and lava flow into the gap. When `false`, a block next to a fluid is changed without the neighbour updates that make fluid flow, so the cut never nudges the fluid into the gap and an ocean can stay parted. Fluid that was already flowing when the cut happened keeps running its scheduled flow, and later block changes next to the fluid can set it off again. Blocks that are not next to any fluid still update normally (sand still falls) |
 
 Result:
 
@@ -1518,6 +1538,196 @@ Screen-space effects sent to players.
 | `intensity` | `1` | Scales every effect. Any [number form](#numbers) |
 
 `post_effect` loads a vanilla post-effect definition, so it lives in `assets/<namespace>/post_effect/` with its shaders alongside. Its uniforms are the static ones in that file, they are not animated per frame. For shaders that live in the world rather than on the screen, use `ascension:visual` with a [runtime visual](#visuals-and-particle-fields) in the same hooks.
+
+## tremor_sense
+A wave spreads from the caster and outlines, through walls, the blocks in the skill's [`block_list`](#block-list) that the caster's mastery has unlocked. It is Divine Sense for blocks: it reuses the Divine Sense wave visual (in the colour you choose) and adds outlines around the blocks it reaches. It needs an `ascension:active_advanced` skill, because that is where `block_list` lives.
+
+```json
+{
+  "type": "ascension:tremor_sense",
+  "radius": { "base": 14, "per_mastery": 6, "maximum": 64 },
+  "speed": { "base": 12, "per_mastery": 3 },
+  "duration": { "base": 100, "per_mastery": 40 },
+  "color": "#8B5A2B"
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `radius` | `16` | Blocks from the caster that are scanned (max `64`). Any [number form](#numbers) |
+| `speed` | `12` | Blocks per second the wave travels. Any [number form](#numbers) |
+| `duration` | `100` | Ticks the outlines stay (max `12000`). Any [number form](#numbers) |
+| `color` | `#8B5A2B` | Colour of the wave |
+| `wave` | `true` | Show the wave. `false` draws only the outlines |
+| `max_blocks` | `1500` | Nearest blocks kept when more match (max `4096`) |
+
+- Radius, duration and speed take mastery through the usual `per_mastery`, so a high-mastery caster senses further and for longer, and the `block_list` ranks add rarer blocks as mastery grows.
+- Outlines appear as the wave reaches each block, flare white, then settle into a slow pulse of the entry's colour and fade out at the end. A block mined in the meantime loses its outline.
+- Touching blocks of the same colour share one connected outline, drawn like the Tablet of Destruction preview: only the silhouette edges, never the edges between two touching faces, so an ore vein reads as one shape.
+- Only loaded chunks are scanned, and chunk sections that cannot contain a listed block are skipped, so a large radius stays cheap.
+- Only the casting player sees anything. If nothing matches, the caster gets a message.
+
+## Render effects
+`ascension:render` starts a visual that is drawn on the client by **one renderer class** (the `UniversalRenderer`). Divine Sense waves, Tremor Sense outlines, ground rings, mist columns and domes are all render effects, so every skill shares the same drawing code, the same fading, and the same options. Render effects are shapes drawn with light, not particles; for particles use [`particle_shape`](#particle_shape) and [`particle_stream`](#particle_stream).
+
+```json
+{
+  "type": "ascension:render",
+  "key": "example:field/ring",
+  "kind": "ring",
+  "duration": 8,
+  "size": { "radius": 8, "width": 0.55 },
+  "style": { "color": "#BF050A", "alpha": 0.88 },
+  "pulse": { "speed": 1.2, "amplitude": 0.12 },
+  "audience": { "targets": "tracking", "interval": 4 }
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `key` | Unique each time | Effect ID. Sending the same key again **refreshes** the running effect (extends it without restarting its animation), so a channelled skill keeps one effect alive by sending it every few ticks. A new unique effect is made when omitted |
+| `kind` | `ring` | `ring`, `disc`, `column`, `dome`, `wave` (see below) |
+| `subject` | `caster` | Whose feet the effect is anchored at |
+| `follow` | `true` | Follow the subject while it moves. `false` fixes it where it started |
+| `offset` | `[0,0,0]` | Shift from the subject's feet |
+| `duration` | `40` | Ticks, counted from the last send. Any [number form](#numbers) |
+| `fade_in`, `fade_out` | `4`, `8` | Ticks to ease in and out |
+| `size` | See below | `radius` (`3`), `height` (`2`), `width` (`0.55`). Any [number form](#numbers) |
+| `style` | See below | `color` (`#FFFFFF`), `alpha` (`0.8`), `additive` (`true` glows, `false` is plain translucent), `through_walls` (`false`), `hemisphere` (`false`, for `dome`) |
+| `pulse` | None | `speed` (cycles per second), `amplitude`: the alpha breathes by this fraction |
+| `flow` | None | Light travelling along the shape: `speed` (blocks per second, positive up), `strength` (`0..1`), `bands` (bright bands along the length), `streaks` (vertical rays around a column) |
+| `expand` | None | `period` ticks and `count`: waves that are born at the centre, travel out to `radius`, and merge into the circle line (which flares as they arrive), over and over |
+| `wave_speed` | `12` | Blocks per second for `wave` |
+| `audience` | Caster | `targets` (`caster`, `target`, `tracking`, `radius`), `radius`, and `interval`: only send every this many game ticks. Use `interval` with a short `duration` for per-tick channels |
+
+| Kind | Draws |
+|---|---|
+| `ring` | A circle line on the ground at `radius`: only its outer edge glows and the middle stays empty. It pulses with `pulse`. With `expand`, waves are also born at the centre, travel out and merge into the line, which flares as each one arrives |
+| `disc` | A filled glow on the ground, brightest in the middle |
+| `column` | A cylinder wall of mist of `radius` and `height`, solid at the bottom and fading to the top. `flow` sends bands of light up (or down) it and `streaks` adds rays |
+| `dome` | A sphere shell (`hemisphere: true` for half): shields, domains. `flow` runs light up it |
+| `wave` | The Divine Sense wave: an expanding shell that lights up the scene out to `radius`. `expand.period` repeats it every that many ticks, and `follow` makes it start from the subject as it moves. It outlines no entities; only Divine Sense itself does that |
+
+The renderer draws rings, discs, columns and domes with depth, so the ground and walls hide them, unless `through_walls` is `true`. Under an Iris shader pack they are drawn with the pack's lightning type, so `additive` has no effect there.
+
+Stop an effect early with `render_clear`:
+```json
+{ "type": "ascension:render_clear", "key": "example:field/ring", "audience": { "targets": "tracking" } }
+```
+
+## particle_stream
+Streams of particles between the subject and every entity in an area: a drain, an absorb, a mark. Each entity gets its own line of particles flowing toward you (or away from you).
+
+```json
+{
+  "type": "ascension:particle_stream",
+  "area": { "type": "sphere", "radius": 8 },
+  "filter": { "players": true, "monsters": true, "other": true },
+  "flow": "to_subject",
+  "points": 5,
+  "jitter": 0.15,
+  "emitter": { "particle": "minecraft:crimson_spore", "motion": "toward_center", "speed": 0.06 },
+  "on_target": {
+    "shape": { "type": "sphere_volume", "radius": 0.5, "points": 4, "placement": "random", "frame": "world" },
+    "emitter": { "particle": "minecraft:dust", "color": "#BF050A", "motion": "up", "speed": 0.04 }
+  }
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `subject` | `origin` | The centre of the area and the end the particles flow to (or from) |
+| `area`, `filter`, `select`, `max_targets` | As [area_effect](#area_effect) | Which entities get a stream |
+| `flow` | `to_subject` | `to_subject`: from each entity to you. `from_subject`: from you out to each entity |
+| `points` | `5` | Particles along each line, spaced evenly |
+| `jitter` | `0.15` | Random scatter around the line |
+| `from_height` | `0.5` | Where on each entity's height the stream leaves or arrives (`0` feet, `1` head) |
+| `to_height` | `0.75` | The same for the subject |
+| `emitter` | `end_rod` | See [Particle emitters](#particle-emitters). Use `motion: toward_center` to aim every particle at the destination, or `tangent` to run them along the line |
+| `on_target` | None | `{ "shape": ..., "emitter": ... }` drawn on each entity in the area |
+
+Run it every tick from a channelled skill's `actions` for a continuous stream.
+
+## slash_wave
+A slash that flies the way you look, so it can go up and down as well as forward, and cuts the world open as it goes: a crevasse (a crack that is widest at the top of its cut and narrows with depth) carved through whatever it meets, damaging everything that stands in it. A crescent of particles flies at its front.
+
+```json
+{
+  "type": "ascension:slash_wave",
+  "range": { "start": 20, "per_major_realm": 3, "per_mastery": 3, "path": "ascension:weapon/sword", "max": 90 },
+  "width": 3,
+  "height": 4,
+  "depth": 8,
+  "taper": 0.65,
+  "tilt": 20,
+  "damage": { "amount": 20, "falloff": "linear" },
+  "block_filter": { "max_hardness": 50 },
+  "blade": { "inner_color": "#5A0000", "outer_color": "#200000", "additive": false, "length": 12, "thickness": 0.45 }
+}
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `subject` | `caster` | Who it flies from. It starts one block ahead, flying along their full look direction, pitch included |
+| `speed` | `1.4` | Blocks per tick (max `4`) |
+| `range` | `24` | Blocks it flies before it ends (max `96`) |
+| `width` | `4` | Full width of the cut at its widest (max `48`) |
+| `height` | `3` | Blocks cut above the path, along the blade's up direction (max `32`) |
+| `depth` | `6` | Blocks cut below the path, the depth of the crevasse (max `48`) |
+| `taper` | `0.6` | `0` keeps the walls straight, `1` narrows the cut to a point at the bottom (a V-shaped crevasse) |
+| `tilt` | `20` | Each cast the whole slash rolls a random angle up to this many degrees to either side, so it stays upright but can run diagonally. The cut and the crescent tilt together |
+| `damage` | None | [Damage profile](#area_effect). It hits each entity once, as it passes; `falloff` weakens it with the distance flown |
+| `filter` | Monsters and other | Who it may hit, same as the area filter |
+| `on_hit` | Empty | Actions run once on each entity hit |
+| `block_filter` | Defaults | Which blocks it may cut: `max_hardness`, `whitelist_tag`, `blacklist_tag`, `destroy_unbreakable`, `skip_block_entities`, `allow_fluid_breaking`, `fluid_update` (see [block_break](#block_break)) |
+| `block_result` | Defaults | What happens to cut blocks: `drops`, `drop_chance`, `replace_with`, `regen_after`, `debris`, `debris_speed`, `effect_chance` |
+| `respect_protection` | `true` | Ask protection and claim mods before each block of a player's skill |
+| `blade` | None | The visible slash: one curved blade of light that flies with the wave (see below) |
+| `trail` | None | Optional particles, `{ "shape": ..., "emitter": ... }`, drawn a little behind the front, **starting at the bottom of the cut** and building upward. Particles stay where they spawn, so a trail lingers behind the slash; leave it out if only the blade should show |
+
+**The blade.** One upright line of light whose middle curves out forward, with pointed ends, drawn by the Universal Renderer. It is drawn only where the wave is right now, so it moves smoothly with the cut and nothing is left behind it; there is only ever one. `length` is the blade's height: make it about `height + depth` so it spans the cut. It is centred on the middle of the cut and rolled by the cast's `tilt`, together with the cut itself. `bulge` is how far the middle curves forward as a fraction of the length (`0.14`; `0` is a straight line), `thickness` the width of the light, `alpha` how strong it is. Everyone tracking the caster sees it.
+
+**Blade colours.** `inner_color` is the colour along the middle of the blade and `outer_color` the colour at its edges; the light blends smoothly from one to the other, so the example above is dark red in the middle going to an even darker red at the edges. Colours take `#RRGGBB` or `#AARRGGBB`, the same as the wave: in the 8-digit form the first two digits are transparency, so a transparent `outer_color` softens the edge. Leave `outer_color` out for a single colour. `color` still works and means `inner_color`. `additive` (default `true`) draws the blade by adding light, which looks like a glow but can never be darker than the world behind it, so for dark colours set `additive` to `false`.
+
+**Direction.** Looking up, down, or sideways sends the slash that way; the cut stays perpendicular to the flight, with `width` sideways and `height` and `depth` along the blade. The cut edges are slightly ragged, so the crevasse does not look machined.
+
+Every size takes any [number form](#numbers), so realm and mastery can lengthen the cut and widen and deepen the crevasse. The wave keeps cutting until it runs out of `range`, and blocks that are too hard are left in place. Set `regen_after` in `block_result` if the crevasse should heal. Play a sound with a normal `ascension:sound` action next to it.
+
+## blink_chain
+A channelled movement. The caster rises into the air and hovers, then blinks forward again and again along the way they face, always at the same height. Put it in the `actions` of a skill whose cast mode is `channel`: the action runs every tick while the key is held, the first call starts the movement and the later calls only say the key is still held. It ends when the key is released, when the blinks run out, or when there is no room ahead. Only players can use it.
+
+```json
+{
+  "type": "ascension:blink_chain",
+  "rise": { "start": 20, "per_major_realm": 2, "per_minor_realm": 0.4, "per_mastery": 2, "path": "ascension:foundation/soul", "max": 64 },
+  "distance": 10,
+  "teleports": { "start": 3, "per_major_realm": 0.5, "per_mastery": 1, "path": "ascension:foundation/soul", "floor": true },
+  "on_top": [ { "type": "ascension:render", "kind": "wave", "follow": false, "duration": 12, "size": { "radius": 4 }, "wave_speed": 8, "audience": { "targets": "tracking" } } ]
+}
+```
+
+**The sequence**
+1. **Launch:** the caster is pushed up `rise` blocks at `rise_speed` blocks per tick. If a ceiling is in the way they hover where they stopped. `on_launch` runs at the start.
+2. **Top:** they hover at that height and `on_top` runs (the white wave). The skill waits `pause` ticks so the wave can finish.
+3. **Marker:** a marker starts `marker_height` blocks above the landing point, `distance` blocks ahead along the way the caster is facing right now (horizontally; looking up or down changes nothing), and falls slowly over `descend_ticks` ticks, drawing the `marker` particles at each step.
+4. **Blink:** when the marker lands, `marker_land` is drawn, `on_teleport` runs where the caster is leaving, the caster is moved to the landing point at the same height, and `on_arrive` runs where they arrive. If there is no room for the full distance it is shortened block by block; if there is none, the skill ends.
+5. After `pause` ticks, the next marker is sent ahead of them, until `teleports` blinks are done. Then `on_end` runs.
+
+Throughout, the caster has no gravity, is held at the hover height, and is kept from being kicked for floating. At the end gravity returns, and they take no fall damage for `safe_landing_ticks` ticks.
+
+| Field | Default | Meaning |
+|---|---|---|
+| `rise` | `20` | Blocks to rise (max `200`). Any [number form](#numbers) |
+| `rise_speed` | `2` | Blocks per tick while rising |
+| `distance` | `10` | Blocks per blink (`2` to `64`) |
+| `teleports` | `3` | Number of blinks (`0` to `64`) |
+| `pause` | `12` | Ticks to wait at the top and after each arrival |
+| `descend_ticks` | `30` | Ticks the marker takes to fall. Longer is slower and gentler |
+| `marker_height` | `10` | How high above the landing point the marker starts |
+| `safe_landing_ticks` | `200` | Ticks without fall damage after the skill ends |
+| `marker` | Empty | List of `{ "shape": ..., "emitter": ... }` drawn at the marker every tick |
+| `marker_land` | Empty | The same, drawn once where the marker lands |
+| `on_launch`, `on_top`, `on_teleport`, `on_arrive`, `on_end` | Empty | Actions run on the caster at that moment: sounds, [render effects](#render-effects) (everyone tracking the caster sees `audience.targets: "tracking"`), screen effects, anything |
 
 ## Limits
 - Shapes are capped at 4096 points; shape dimensions are clamped to 128 blocks.
@@ -2100,49 +2310,71 @@ A golden bell wraps the caster, absorbs every hit, and on ending releases half o
         "store_variable": "ascension:vajra/stored",
         "actions": [
           {
+            "type": "ascension:sound",
+            "sound": "minecraft:block.bell.use",
+            "volume": 1.4,
+            "pitch": 0.7
+          },
+          {
+            "type": "ascension:particle_shape",
+            "shape": {
+              "type": "ring",
+              "radius": 2.8,
+              "points": 40,
+              "offset": [
+                0,
+                0.1,
+                0
+              ],
+              "frame": "world"
+            },
+            "emitter": {
+              "particle": "minecraft:dust",
+              "color": "#FFE9A0",
+              "size": 1.6,
+              "motion": "radial_out",
+              "speed": 0.12
+            },
+            "anim": {
+              "duration": 8,
+              "grow_from": 0.4
+            }
+          },
+          {
+            "comment": "absorbed force pulled into the bell",
             "type": "ascension:particle_shape",
             "shape": {
               "type": "sphere_volume",
-              "radius": 1.8,
-              "points": 12,
+              "radius": 1.4,
+              "points": 10,
               "placement": "random",
               "frame": "world"
             },
             "emitter": {
               "particle": "minecraft:dust",
               "color": "#FFCC00",
+              "size": 1.2,
               "motion": "radial_in",
               "speed": 0.15
             }
           },
           {
+            "comment": "the striking log swings in",
             "type": "ascension:particle_shape",
             "shape": {
-              "type": "profile",
-              "radius": 2.0,
-              "height": 1.3,
-              "points": 4,
-              "spacing": 0.3,
+              "type": "line",
+              "length": 1.5,
+              "points": 8,
               "offset": [
                 0,
-                -0.4,
-                0
-              ],
-              "profile": [
-                {
-                  "at": 0.0,
-                  "scale": 0.8
-                },
-                {
-                  "at": 1.0,
-                  "scale": 1.0
-                }
+                0.2,
+                -2.1
               ]
             },
             "emitter": {
-              "particle": "minecraft:flame",
-              "motion": "up",
-              "speed": 0.02
+              "particle": "minecraft:end_rod",
+              "motion": "tangent",
+              "speed": 0.4
             }
           },
           {
@@ -2158,14 +2390,26 @@ A golden bell wraps the caster, absorbs every hit, and on ending releases half o
       },
       "on_start": [
         {
-          "comment": "bell rings (aligned), follows the caster until the aura ends",
+          "type": "ascension:sound",
+          "sound": "minecraft:block.bell.use",
+          "volume": 2.0,
+          "pitch": 0.5
+        },
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 1.0,
+          "pitch": 0.5
+        },
+        {
+          "comment": "the bell forms from the mouth upward",
           "type": "ascension:particle_shape",
           "shape": {
             "type": "profile",
-            "radius": 2.0,
-            "height": 2.2,
+            "radius": 1.6,
+            "height": 2.5,
             "points": 18,
-            "spacing": 0.3,
+            "spacing": 0.15,
             "offset": [
               0,
               -0.9,
@@ -2174,42 +2418,57 @@ A golden bell wraps the caster, absorbs every hit, and on ending releases half o
             "profile": [
               {
                 "at": 0.0,
-                "scale": 0.75
-              },
-              {
-                "at": 0.3,
                 "scale": 1.0
               },
               {
-                "at": 0.7,
-                "scale": 1.0
+                "at": 0.05,
+                "scale": 0.9
+              },
+              {
+                "at": 0.14,
+                "scale": 0.78
+              },
+              {
+                "at": 0.45,
+                "scale": 0.76
+              },
+              {
+                "at": 0.75,
+                "scale": 0.7
+              },
+              {
+                "at": 0.88,
+                "scale": 0.52
+              },
+              {
+                "at": 0.95,
+                "scale": 0.3
               },
               {
                 "at": 1.0,
-                "scale": 0.6
+                "scale": 0.12
               }
             ]
           },
           "emitter": {
             "particle": "minecraft:dust",
-            "color": "#FFCC00"
+            "color": "#FFE9A0",
+            "size": 1.2
           },
           "anim": {
-            "duration": -1,
-            "interval": 4,
-            "follow": true,
-            "bind": "ascension:indestructible_vajra"
+            "duration": 12,
+            "reveal": true
           }
         },
         {
-          "comment": "12 vertical meridians",
+          "comment": "bell body: flared mouth, straight waist, rounded shoulders, crown",
           "type": "ascension:particle_shape",
           "shape": {
             "type": "profile",
-            "radius": 2.0,
-            "height": 2.2,
+            "radius": 1.6,
+            "height": 2.5,
             "points": 12,
-            "spacing": 0.2,
+            "spacing": 0.25,
             "offset": [
               0,
               -0.9,
@@ -2218,76 +2477,393 @@ A golden bell wraps the caster, absorbs every hit, and on ending releases half o
             "profile": [
               {
                 "at": 0.0,
-                "scale": 0.75
-              },
-              {
-                "at": 0.3,
                 "scale": 1.0
               },
               {
-                "at": 0.7,
-                "scale": 1.0
+                "at": 0.05,
+                "scale": 0.9
+              },
+              {
+                "at": 0.14,
+                "scale": 0.78
+              },
+              {
+                "at": 0.45,
+                "scale": 0.76
+              },
+              {
+                "at": 0.75,
+                "scale": 0.7
+              },
+              {
+                "at": 0.88,
+                "scale": 0.52
+              },
+              {
+                "at": 0.95,
+                "scale": 0.3
               },
               {
                 "at": 1.0,
-                "scale": 0.6
+                "scale": 0.12
               }
             ]
           },
           "emitter": {
             "particle": "minecraft:dust",
-            "color": "#FFD633"
+            "color": "#C9A227",
+            "size": 1.0
           },
           "anim": {
             "duration": -1,
-            "interval": 4,
+            "interval": 5,
             "follow": true,
             "bind": "ascension:indestructible_vajra"
           }
         },
         {
-          "comment": "flame dome on top",
+          "comment": "eight vertical ribs (casting seams)",
           "type": "ascension:particle_shape",
           "shape": {
-            "type": "sphere",
-            "radius": 0.8,
+            "type": "profile",
+            "radius": 1.6,
+            "height": 2.5,
+            "points": 8,
+            "spacing": 0.25,
+            "offset": [
+              0,
+              -0.9,
+              0
+            ],
+            "profile": [
+              {
+                "at": 0.0,
+                "scale": 1.0
+              },
+              {
+                "at": 0.05,
+                "scale": 0.9
+              },
+              {
+                "at": 0.14,
+                "scale": 0.78
+              },
+              {
+                "at": 0.45,
+                "scale": 0.76
+              },
+              {
+                "at": 0.75,
+                "scale": 0.7
+              },
+              {
+                "at": 0.88,
+                "scale": 0.52
+              },
+              {
+                "at": 0.95,
+                "scale": 0.3
+              },
+              {
+                "at": 1.0,
+                "scale": 0.12
+              }
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#8C6A1E",
+            "size": 0.8
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.25,
             "points": 24,
+            "offset": [
+              0,
+              -0.55,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFE9A0",
+            "size": 1.4
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.22,
+            "points": 24,
+            "offset": [
+              0,
+              0.22,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFE9A0",
+            "size": 1.4
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.12,
+            "points": 24,
+            "offset": [
+              0,
+              0.97,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFE9A0",
+            "size": 1.4
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "heavy rim at the mouth",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.62,
+            "points": 36,
+            "offset": [
+              0,
+              -0.87,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#8C6A1E",
+            "size": 1.8
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "eight lotus-petal flames around the mouth",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.78,
+            "points": 8,
+            "offset": [
+              0,
+              -0.84,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:flame"
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "studs, first row",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.18,
+            "points": 12,
+            "offset": [
+              0,
+              0.5,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFF1B8",
+            "size": 2.0
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "studs, second row, offset half a step",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 1.16,
+            "points": 12,
+            "rotation": [
+              0,
+              15,
+              0
+            ],
+            "offset": [
+              0,
+              0.7,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#FFF1B8",
+            "size": 2.0
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "hanging loop on top",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "ring",
+            "radius": 0.3,
+            "points": 14,
+            "rotation": [
+              90,
+              0,
+              0
+            ],
+            "offset": [
+              0,
+              1.92,
+              0
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#8C6A1E",
+            "size": 1.4
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "neck between crown and loop",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "line",
+            "length": 0.32,
+            "points": 4,
+            "rotation": [
+              90,
+              0,
+              0
+            ],
             "offset": [
               0,
               1.6,
               0
-            ],
-            "frame": "world"
+            ]
           },
           "emitter": {
-            "particle": "minecraft:flame"
+            "particle": "minecraft:dust",
+            "color": "#8C6A1E",
+            "size": 1.4
           },
           "anim": {
             "duration": -1,
-            "interval": 4,
+            "interval": 5,
             "follow": true,
             "bind": "ascension:indestructible_vajra"
           }
         },
         {
-          "comment": "flame ring at the base",
+          "comment": "striking log hanging behind the bell",
           "type": "ascension:particle_shape",
           "shape": {
-            "type": "ring",
-            "radius": 2.2,
-            "points": 24,
+            "type": "line",
+            "length": 1.5,
+            "points": 8,
             "offset": [
               0,
-              -1.0,
+              0.2,
+              -2.1
+            ]
+          },
+          "emitter": {
+            "particle": "minecraft:dust",
+            "color": "#6B4423",
+            "size": 1.8
+          },
+          "anim": {
+            "duration": -1,
+            "interval": 5,
+            "follow": true,
+            "bind": "ascension:indestructible_vajra"
+          }
+        },
+        {
+          "comment": "light on the ground inside the bell",
+          "type": "ascension:particle_shape",
+          "shape": {
+            "type": "disc",
+            "radius": 1.5,
+            "points": 10,
+            "placement": "random",
+            "offset": [
+              0,
+              -0.85,
               0
             ]
           },
           "emitter": {
-            "particle": "minecraft:flame"
+            "particle": "minecraft:end_rod",
+            "motion": "up",
+            "speed": 0.02
           },
           "anim": {
             "duration": -1,
-            "interval": 4,
+            "interval": 8,
             "follow": true,
             "bind": "ascension:indestructible_vajra"
           }
@@ -2304,6 +2880,50 @@ A golden bell wraps the caster, absorbs every hit, and on ending releases half o
         }
       ],
       "on_end": [
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 2.0,
+          "pitch": 0.5
+        },
+        {
+          "type": "ascension:repeat",
+          "times": 3,
+          "interval": 6,
+          "actions": [
+            {
+              "type": "ascension:sound",
+              "sound": "minecraft:block.bell.use",
+              "volume": 2.0,
+              "pitch": 0.5
+            },
+            {
+              "type": "ascension:particle_shape",
+              "shape": {
+                "type": "ring",
+                "radius": 2.8,
+                "points": 40,
+                "offset": [
+                  0,
+                  0.1,
+                  0
+                ],
+                "frame": "world"
+              },
+              "emitter": {
+                "particle": "minecraft:dust",
+                "color": "#FFE9A0",
+                "size": 1.6,
+                "motion": "radial_out",
+                "speed": 0.12
+              },
+              "anim": {
+                "duration": 8,
+                "grow_from": 0.4
+              }
+            }
+          ]
+        },
         {
           "comment": "bell shatters",
           "type": "ascension:particle_shape",
@@ -2485,11 +3105,807 @@ A golden bell wraps the caster, absorbs every hit, and on ending releases half o
 | Part | What it does |
 |---|---|
 | `duration` | `100` ticks plus `20` per major realm of the body path plus `25` per rank (the original `20 × (5 + major)`) |
-| `hurt` | Negates all damage and stores it in `ascension:vajra/stored` |
-| `on_start` | A bell of rings, 12 vertical meridians, a flame dome and base ring that follow the caster until the aura ends (`follow` + `bind`), plus a golden screen tint |
+| `hurt` | Negates all damage and stores it in `ascension:vajra/stored`. Every absorbed hit tolls the bell: a bell sound, a ripple ring expanding from the bell, force pulled into it, the log swinging in, and a small camera shake |
+| `on_start` | A temple bell that forms from the mouth upward and then follows the caster until the aura ends (`follow` + `bind`): a flared mouth with a heavy rim and eight flame petals, a straight waist with eight casting seams and three decorated bands, two rows of studs on the shoulder, a rounded crown with a neck and hanging loop, and the striking log hung behind it. A bell tone rings as it forms, plus a golden screen tint |
 | `on_end` area_effect | Everything within `5 + major + 0.5 × ranks` takes half the stored damage (at least `2`) with linear falloff and knockback scaled by the damage |
+| `on_end` tolling | The bell tolls three times (`repeat`), each with a ripple, before it shatters |
 | `on_end` shockwave | An expanding ring that matches the damage radius, then a camera shake for players within 24 blocks |
 | `mastery_gate` | From Perfection the shockwave also ignites everything it hits |
+
+## `example:tremor_sense`
+A sensing skill built on Divine Sense: it feels the ores and herbs buried around the caster. Mastery widens the reach (`14` to `38` blocks), lengthens the sense (5 to 13 seconds), speeds the wave, and unlocks rarer blocks rank by rank.
+
+```json
+{
+  "type": "ascension:active_advanced",
+  "name": "Tremor Sense",
+  "description": "Send a tremor through the earth to feel the ores and herbs buried around you. Mastery widens the reach, lengthens the sense, and attunes it to rarer finds.",
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "block_list": {
+    "initiate": [
+      "#minecraft:coal_ores, #D0D0D0",
+      "#minecraft:copper_ores, #E07B39",
+      "#minecraft:iron_ores, #E8C3A8",
+      "minecraft:red_mushroom, #E04848",
+      "minecraft:brown_mushroom, #B0803F"
+    ],
+    "minor_mastery": [
+      "#minecraft:gold_ores, #FFD83A",
+      "#minecraft:redstone_ores, #FF2A2A",
+      "#minecraft:lapis_ores, #3F6BFF",
+      "minecraft:sweet_berry_bush, #C23B5A"
+    ],
+    "major_mastery": [
+      "#minecraft:diamond_ores, #4AEDD9",
+      "#minecraft:emerald_ores, #17DD62",
+      "minecraft:nether_quartz_ore, #F2EBDD",
+      "minecraft:nether_gold_ore, #FFB347"
+    ],
+    "perfection": [
+      "minecraft:ancient_debris, #A86A55",
+      "minecraft:amethyst_cluster, #B77DFF",
+      "minecraft:budding_amethyst, #9A5BE8"
+    ],
+    "transcendence": [
+      "minecraft:spawner, #FF4FD8",
+      "minecraft:sculk_catalyst, #31C7C0"
+    ]
+  },
+  "actions": [
+    {
+      "type": "ascension:tremor_sense",
+      "radius": {
+        "base": 14.0,
+        "per_mastery": 6.0,
+        "maximum": 64.0
+      },
+      "speed": {
+        "base": 12.0,
+        "per_mastery": 3.0,
+        "maximum": 40.0
+      },
+      "duration": {
+        "base": 100.0,
+        "per_mastery": 40.0,
+        "maximum": 400.0
+      },
+      "color": "#8B5A2B",
+      "max_blocks": 1500
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:block.deepslate.break",
+      "volume": 1.6,
+      "pitch": 0.5
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:entity.iron_golem.step",
+      "volume": 1.4,
+      "pitch": 0.6
+    },
+    {
+      "type": "ascension:particle_shape",
+      "shape": {
+        "type": "ring",
+        "radius": {
+          "base": 14.0,
+          "per_mastery": 6.0,
+          "maximum": 64.0
+        },
+        "points": 64,
+        "offset": [
+          0,
+          -0.85,
+          0
+        ],
+        "frame": "world",
+        "thickness": 0.4
+      },
+      "emitter": {
+        "particle": "minecraft:dust",
+        "color": "#8B5A2B",
+        "size": 1.6,
+        "per_point": 2,
+        "motion": "radial_out",
+        "speed": 0.05
+      },
+      "anim": {
+        "duration": 14,
+        "grow_from": 0.05
+      }
+    },
+    {
+      "type": "ascension:particle_shape",
+      "shape": {
+        "type": "disc",
+        "radius": 2.5,
+        "points": 24,
+        "placement": "random",
+        "offset": [
+          0,
+          -0.8,
+          0
+        ],
+        "frame": "world"
+      },
+      "emitter": {
+        "particle": "minecraft:smoke",
+        "motion": "up",
+        "speed": 0.03
+      }
+    },
+    {
+      "type": "ascension:screen_fx",
+      "targets": "caster",
+      "duration": 20,
+      "fade_in": 1,
+      "fade_out": 16,
+      "shake": 0.4,
+      "shake_speed": 2.0,
+      "tint": "#8B5A2B"
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "operation": "ascension:consume",
+    "source": "ascension:skill_casting",
+    "amount": {
+      "base": 25.0
+    }
+  },
+  "cooldown": {
+    "base": 240.0
+  },
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  }
+}
+```
+
+| Part | What it does |
+|---|---|
+| `block_list` | Initiate: coal, copper, iron, mushrooms. Minor: gold, redstone, lapis, berry bushes. Major: diamond, emerald, nether ores. Perfection: ancient debris, amethyst. Transcendence: spawners, sculk catalysts. Swap in your own herb blocks |
+| `ascension:tremor_sense` | Scans, sends the wave in brown, and outlines each block in its own colour |
+| `sound` and `particle_shape` | A rumble, a brown dust ring that grows to the sensing radius, and dust rising from the ground |
+| `screen_fx` | A soft brown tint and a small shake for the caster |
+
+## `example:sword_slash`
+Needs any item in the `minecraft:swords` tag in the main hand to cast. Sends an upright crescent of sword qi flying the way you look, up or down as well as forward, that tears a deep crevasse through everything it meets and hurts what stands in it. Realm of the sword path and mastery lengthen, widen and deepen the cut and raise the damage.
+
+```json
+{
+  "type": "ascension:active_advanced",
+  "name": "Sword Slash",
+  "description": "Cut the air with your sword and send an upright crescent of sword qi flying the way you look, up or down as well as forward. It tears a deep crevasse through everything it meets. Realm and mastery lengthen the cut, widen and deepen the crevasse, and make it hit harder.",
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "cast_requirements": [
+    {
+      "condition": {
+        "type": "ascension:holding_item",
+        "hand": "main_hand",
+        "tag": "minecraft:swords"
+      },
+      "message": "You need a sword in your hand."
+    }
+  ],
+  "actions": [
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:entity.player.attack.sweep",
+      "volume": 1.2,
+      "pitch": 1.0
+    },
+    {
+      "type": "ascension:slash_wave",
+      "speed": {
+        "start": 1.4,
+        "per_mastery": 0.15,
+        "max": 3.0
+      },
+      "range": {
+        "start": 20.0,
+        "per_major_realm": 3.0,
+        "per_mastery": 3.0,
+        "path": "ascension:weapon/sword",
+        "max": 90.0
+      },
+      "width": {
+        "start": 3.0,
+        "per_major_realm": 0.5,
+        "per_mastery": 0.5,
+        "path": "ascension:weapon/sword",
+        "max": 30.0
+      },
+      "height": {
+        "start": 4.0,
+        "per_major_realm": 0.4,
+        "per_mastery": 0.5,
+        "path": "ascension:weapon/sword",
+        "max": 14.0
+      },
+      "depth": {
+        "start": 6.0,
+        "per_major_realm": 1.2,
+        "per_mastery": 1.2,
+        "path": "ascension:weapon/sword",
+        "max": 40.0
+      },
+      "taper": 0.65,
+      "damage": {
+        "amount": {
+          "start": 6.0,
+          "per_major_realm": 2.5,
+          "per_mastery": 2.0,
+          "path": "ascension:weapon/sword",
+          "max": 200.0
+        },
+        "falloff": "linear",
+        "damage_type": "minecraft:player_attack",
+        "classifications": [
+          "ascension:skill",
+          "ascension:weapon",
+          "ascension:sword"
+        ],
+        "path": "ascension:weapon/sword",
+        "knockback": {
+          "strength": 0.5,
+          "upward": 0.35,
+          "mode": "away"
+        }
+      },
+      "filter": {
+        "players": true,
+        "monsters": true,
+        "other": true
+      },
+      "block_filter": {
+        "max_hardness": 50.0,
+        "blacklist_tag": "minecraft:wither_immune",
+        "allow_fluid_breaking": false,
+        "fluid_update": true
+      },
+      "block_result": {
+        "debris": 2,
+        "debris_speed": 0.35,
+        "effect_chance": 0.1
+      },
+      "respect_protection": true,
+      "tilt": 20,
+      "blade": {
+        "alpha": 0.9,
+        "length": {
+          "start": 10.0,
+          "per_major_realm": 1.6,
+          "per_mastery": 1.7,
+          "path": "ascension:weapon/sword",
+          "max": 54.0
+        },
+        "bulge": 0.14,
+        "thickness": 0.45,
+        "inner_color": "#D6F1FF",
+        "outer_color": "#6FAEDB",
+        "additive": true
+      }
+    },
+    {
+      "type": "ascension:screen_fx",
+      "targets": "caster",
+      "duration": 8,
+      "fade_in": 1,
+      "fade_out": 6,
+      "shake": 0.5,
+      "shake_speed": 3.0,
+      "fov_delta": 2.0
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "operation": "ascension:consume",
+    "source": "ascension:skill_casting",
+    "amount": {
+      "base": 25.0
+    }
+  },
+  "cooldown": {
+    "base": 120.0
+  },
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  }
+}
+```
+
+| Part | What it does |
+|---|---|
+| `cast_requirements` | Fails with "You need a sword in your hand." unless the main hand holds a sword |
+| `slash_wave` direction | The full look direction, so it can fly up or down. Each cast it tips up to `20` degrees to a side at random, so it can run diagonally |
+| `range` | `20` blocks plus `3` per major realm plus `3` per mastery rank, up to `90` |
+| `width`, `height`, `depth` | `3` wide, `4` high and `6` deep at the start, growing with realm and mastery. `taper` `0.65` narrows the cut as it deepens |
+| `damage` | `6` plus `2.5` per major realm plus `2` per rank, weakening with distance, with knockback away from the cut and the sword path and weapon classifications |
+| `block_filter` | Cuts anything up to obsidian hardness and leaves wither-immune blocks alone. Cut blocks leave debris particles |
+| `blade` | One upright line of pale blue light whose middle curves forward, flying with the wave and leaving nothing behind, blending from `inner_color` at the middle to a deeper blue `outer_color` at the edges. Its `length` is `height + depth`, so it spans the cut. For a dark blade, set darker colours and `additive: false` |
+| `block_filter` fluids | `allow_fluid_breaking: false` leaves water and lava alone (waterlogged blocks keep their water); `fluid_update: true` lets fluids flow into the cut |
+| `sound` and `screen_fx` | The sweep sound is its own `ascension:sound` action, then a short shake and field-of-view punch for the caster |
+
+## `example:skyward_blink`
+A channelled movement skill. Hold it to rise 20 blocks and hover, then blink forward again and again at that height, in the way you face. Realm and mastery raise you higher, lengthen each blink, and give you more of them.
+
+```json
+{
+  "type": "ascension:active_advanced",
+  "name": "Skyward Blink",
+  "description": "Hold to rise high into the air and hover there. A white wave marks the top, then a light falls slowly ahead of you and you blink to where it lands, again and again, always at the same height and always the way you face. Realm and mastery raise you higher, lengthen each blink and give you more of them. Release to let go.",
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "cast": {
+    "mode": "channel"
+  },
+  "actions": [
+    {
+      "type": "ascension:blink_chain",
+      "rise": {
+        "start": 20.0,
+        "per_major_realm": 2.0,
+        "per_minor_realm": 0.4,
+        "per_mastery": 2.0,
+        "path": "ascension:foundation/soul",
+        "max": 64.0
+      },
+      "rise_speed": 2.0,
+      "distance": {
+        "start": 10.0,
+        "per_major_realm": 1.0,
+        "per_minor_realm": 0.2,
+        "per_mastery": 1.0,
+        "path": "ascension:foundation/soul",
+        "max": 40.0
+      },
+      "teleports": {
+        "start": 3.0,
+        "per_major_realm": 0.5,
+        "per_minor_realm": 0.15,
+        "per_mastery": 1.0,
+        "path": "ascension:foundation/soul",
+        "floor": true,
+        "max": 16.0
+      },
+      "pause": 12,
+      "descend_ticks": 30,
+      "marker_height": 10.0,
+      "safe_landing_ticks": 200,
+      "on_launch": [
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:entity.player.attack.sweep",
+          "volume": 1.0,
+          "pitch": 0.6
+        }
+      ],
+      "on_top": [
+        {
+          "type": "ascension:render",
+          "key": "ascension:skyward_blink/top",
+          "kind": "wave",
+          "follow": false,
+          "duration": 12,
+          "fade_in": 0,
+          "fade_out": 0,
+          "size": {
+            "radius": 4.0
+          },
+          "style": {
+            "color": "#FFFFFF"
+          },
+          "wave_speed": 8.0,
+          "audience": {
+            "targets": "tracking"
+          }
+        },
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 1.0,
+          "pitch": 1.6
+        }
+      ],
+      "marker": [
+        {
+          "shape": {
+            "type": "line",
+            "length": 3.0,
+            "points": 8,
+            "rotation": [
+              90,
+              0,
+              0
+            ],
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:end_rod"
+          }
+        },
+        {
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 0.35,
+            "points": 5,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:end_rod",
+            "motion": "random",
+            "speed": 0.02
+          }
+        }
+      ],
+      "marker_land": [
+        {
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 1.2,
+            "points": 20,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:end_rod",
+            "motion": "radial_out",
+            "speed": 0.15
+          }
+        }
+      ],
+      "on_teleport": [
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:entity.enderman.teleport",
+          "volume": 1.0,
+          "pitch": 1.0
+        }
+      ],
+      "on_arrive": [
+        {
+          "type": "ascension:render",
+          "key": "ascension:skyward_blink/arrive",
+          "kind": "wave",
+          "follow": false,
+          "duration": 12,
+          "fade_in": 0,
+          "fade_out": 0,
+          "size": {
+            "radius": 4.0
+          },
+          "style": {
+            "color": "#FFFFFF"
+          },
+          "wave_speed": 8.0,
+          "audience": {
+            "targets": "tracking"
+          }
+        },
+        {
+          "type": "ascension:repeat",
+          "times": 4,
+          "interval": 8,
+          "actions": [
+            {
+              "type": "ascension:sound",
+              "sound": "minecraft:entity.warden.heartbeat",
+              "volume": 1.2,
+              "pitch": 1.0
+            }
+          ]
+        }
+      ],
+      "on_end": [
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:entity.enderman.teleport",
+          "volume": 0.6,
+          "pitch": 1.4
+        }
+      ]
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "operation": "ascension:consume",
+    "source": "ascension:skill_casting",
+    "amount": {
+      "base": 1.5
+    }
+  },
+  "cooldown": {
+    "base": 300.0
+  },
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  }
+}
+```
+
+| Part | What it does |
+|---|---|
+| `cast` | `channel`: the `blink_chain` action runs every tick while the key is held, and the `cost` is paid every tick. Releasing the key ends it |
+| `rise` | `20` blocks plus `2` per major realm, `0.4` per minor realm and `2` per mastery rank, up to `64` |
+| `distance` | `10` blocks plus `1` per major realm, `0.2` per minor realm and `1` per mastery rank, up to `40` |
+| `teleports` | `3` plus `0.5` per major realm, `0.15` per minor realm and `1` per mastery rank, rounded down, up to `16` |
+| `on_top` | The Divine Sense wave effect in white from the caster's feet, range `4` (just the wave: no entities are outlined), visible to everyone tracking them, and a soft chime |
+| `marker` | A line of light above a glowing point, falling slowly (30 ticks) from 10 blocks above the landing point to the hover height |
+| `on_teleport` | The enderman teleport sound where the caster leaves |
+| `on_arrive` | The same wave again from the caster's feet where they arrive, and the warden heartbeat four times (`repeat`) |
+| `safe_landing_ticks` | `200` ticks without fall damage once it ends |
+
+## `example:bloodfeast_banquet`
+A channelled skill: hold the key to drain everything around you and turn it into cultivation. It shows the field with render effects, drains with an area effect, and pulls the life to you with a particle stream.
+
+```json
+{
+  "type": "ascension:active_advanced",
+  "name": "Bloodfeast Banquet",
+  "description": "Hold to drain the life of everything around you and feed it into your cultivation. The red field marks how far your hunger reaches.",
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "cast": {
+    "mode": "channel",
+    "movement": {
+      "horizontal_drag": 0.35,
+      "disable_sprinting": true
+    }
+  },
+  "actions": [
+    {
+      "type": "ascension:render",
+      "key": "ascension:bloodfeast_banquet/ring",
+      "kind": "ring",
+      "follow": true,
+      "duration": 8,
+      "fade_in": 4,
+      "fade_out": 6,
+      "size": {
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        },
+        "width": 0.55
+      },
+      "style": {
+        "color": "#BF050A",
+        "alpha": 0.88
+      },
+      "audience": {
+        "targets": "tracking",
+        "interval": 4
+      },
+      "pulse": {
+        "speed": 0.19,
+        "amplitude": 0.12
+      }
+    },
+    {
+      "type": "ascension:render",
+      "key": "ascension:bloodfeast_banquet/wave",
+      "kind": "wave",
+      "follow": true,
+      "duration": 8,
+      "fade_in": 0,
+      "fade_out": 0,
+      "size": {
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        }
+      },
+      "style": {
+        "color": "#BF050A"
+      },
+      "wave_speed": {
+        "start": 2.4,
+        "per_major_realm": 0.6,
+        "per_mastery": 0.4,
+        "path": "ascension:foundation/soul",
+        "max": 16.0
+      },
+      "expand": {
+        "period": 60,
+        "count": 1
+      },
+      "audience": {
+        "targets": "tracking",
+        "interval": 4
+      }
+    },
+    {
+      "type": "ascension:render",
+      "key": "ascension:bloodfeast_banquet/mist",
+      "kind": "column",
+      "follow": true,
+      "duration": 8,
+      "fade_in": 4,
+      "fade_out": 6,
+      "size": {
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        },
+        "height": 2.0
+      },
+      "style": {
+        "color": "#BF050A",
+        "alpha": 0.45
+      },
+      "audience": {
+        "targets": "tracking",
+        "interval": 4
+      },
+      "pulse": {
+        "speed": 0.19,
+        "amplitude": 0.18
+      },
+      "comment": "a wall of mist with bands of light flowing upward"
+    },
+    {
+      "type": "ascension:area_effect",
+      "area": {
+        "type": "sphere",
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        }
+      },
+      "filter": {
+        "players": true,
+        "monsters": true,
+        "other": true
+      },
+      "damage": {
+        "amount": {
+          "start": 0.5,
+          "per_major_realm": 0.1,
+          "path": "ascension:foundation/soul"
+        },
+        "damage_type": "minecraft:magic"
+      },
+      "on_complete": [
+        {
+          "type": "ascension:cultivate",
+          "path": "ascension:foundation/soul",
+          "consume_atmospheric_qi": false,
+          "rate": {
+            "base": 0.0,
+            "terms": [
+              {
+                "source": {
+                  "type": "ascension:context",
+                  "key": "ascension:area/targets"
+                },
+                "scale": 0.8
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "ascension:particle_stream",
+      "area": {
+        "type": "sphere",
+        "radius": {
+          "start": 6.0,
+          "per_major_realm": 1.5,
+          "per_mastery": 1.0,
+          "path": "ascension:foundation/soul",
+          "max": 40.0
+        }
+      },
+      "filter": {
+        "players": true,
+        "monsters": true,
+        "other": true
+      },
+      "flow": "to_subject",
+      "points": 5,
+      "jitter": 0.15,
+      "from_height": 0.5,
+      "to_height": 0.75,
+      "emitter": {
+        "particle": "minecraft:crimson_spore",
+        "motion": "toward_center",
+        "speed": 0.06
+      },
+      "on_target": {
+        "shape": {
+          "type": "sphere_volume",
+          "radius": 0.5,
+          "points": 4,
+          "placement": "random",
+          "frame": "world"
+        },
+        "emitter": {
+          "particle": "minecraft:dust",
+          "color": "#BF050A",
+          "size": 1.0,
+          "motion": "up",
+          "speed": 0.04
+        }
+      }
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "operation": "ascension:consume",
+    "source": "ascension:skill_casting",
+    "amount": {
+      "base": 2.0,
+      "terms": [
+        {
+          "source": {
+            "type": "ascension:path_realm_multiplier",
+            "path": "ascension:foundation/soul",
+            "bonus_per_major_realm": 0.5
+          },
+          "operation": "multiply"
+        }
+      ]
+    }
+  },
+  "mastery_cap": "transcendence",
+  "mastery_xp": {
+    "minor_mastery": 100,
+    "major_mastery": 300,
+    "perfection": 900,
+    "transcendence": 2500
+  }
+}
+```
+
+| Part | What it does |
+|---|---|
+| `cast` | A channel: the actions below run every tick while held, and the `cost` is paid every tick |
+| `ascension:render` ring | The red circle line on the ground, middle left empty, breathing slowly (about once every 5 seconds). Sent every 4 ticks with a short `duration`, so it keeps refreshing while you hold and fades out when you let go |
+| `ascension:render` mist | The same circle rising as a wall of mist two blocks high. It is brightest at the bottom, starts fading right away, and keeps a faint tail so the top is still noticeable |
+| `ascension:render` wave | The Divine Sense wave, repeating every 3 seconds (`expand.period`) from the caster as they move (`follow`), with no entity outlines, so it is only the wave. `wave_speed` is the radius divided by 2.5, so the wave crosses the field in 2.5 seconds and reaches the circle line |
+| `area_effect` | Each tick every living thing in the field takes `0.5 + 0.1 per major realm` magic damage. Its `on_complete` then runs `ascension:cultivate` once with a rate of `0.8` per entity hit (`ascension:area/targets`) |
+| `consume_atmospheric_qi: false` | The cultivation comes from the life drained, not from the air. See the note under [Actions and definitions](#actions-and-definitions) |
+| `particle_stream` | A line of crimson spores from every entity in the field into your chest, plus a rising red mist drawn on each of them |
+| `cost` | `2 × (1 + 0.5 per major realm)` qi per tick, the old `2 + 1 per realm` |
+| radius | `6` blocks plus `1.5` per major realm plus `1` per mastery rank, capped at `40`. Replace with your realm range formula |
 
 ## Grant them from a technique
 ```json
@@ -2536,6 +3952,10 @@ A slash that cuts the ground open, with a crater that ripples outward, throws de
 **Anchor** — The point an fx shape is built around: the middle of the subject's body, or the position of a `position` subject.
 
 **Aura** — A timed session started by `ascension:aura` that owns variables, hooks, and orbiting followers, and outlives the cast.
+
+**Render effect** — A client-side visual (ring, disc, column, dome, wave, block outlines) started by `ascension:render` and drawn by the single UniversalRenderer.
+
+**Block list** — The blocks an `ascension:active_advanced` skill can highlight, each with an outline colour, unlocked rank by rank by mastery.
 
 **Cap** — The highest mastery rank or passive level currently accessible.
 
@@ -2585,7 +4005,10 @@ A slash that cuts the ground open, with a crater that ripples outward, throws de
 ```text
 Mastery: initiate, minor_mastery, major_mastery, perfection, transcendence
 Skill types: ascension:active, ascension:active_advanced, ascension:passive, ascension:absorption_cultivation
-Fx actions: ascension:particle_shape, ascension:area_effect, ascension:block_break, ascension:aura, ascension:screen_fx
+Fx actions: ascension:particle_shape, ascension:area_effect, ascension:block_break, ascension:aura, ascension:screen_fx, ascension:tremor_sense, ascension:render, ascension:render_clear, ascension:particle_stream, ascension:slash_wave, ascension:blink_chain
+Conditions added: ascension:holding_item (hand: main_hand, off_hand, either)
+Render kinds: ring, disc, column, dome, wave
+Stream flow: to_subject, from_subject
 Shapes: point, ring, disc, arc, line, helix, spiral, sphere, sphere_volume, cylinder, cone, profile, box
 Placement: precise, jittered, random
 Frames: world, yaw, look
