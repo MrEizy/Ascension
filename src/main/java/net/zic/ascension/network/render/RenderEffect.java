@@ -24,11 +24,12 @@ public record RenderEffect(
         int[] entityIds, boolean reveal,
         Vec3 direction, float roll,
         float vignette, float shake, float fovDelta, String postEffect,
-        int outerColor
+        int outerColor,
+        boolean air
 ) {
 
     public enum Kind {
-        WAVE, BLOCK_OUTLINES, RING, DISC, COLUMN, DOME, SLASH, SCREEN, SHOCK
+        WAVE, BLOCK_OUTLINES, RING, DISC, COLUMN, DOME, SLASH, SCREEN
     }
 
     public RenderEffect {
@@ -47,33 +48,33 @@ public record RenderEffect(
 
     public static RenderEffect wave(Identifier key, Vec3 center, float radius, float speed, int durationTicks, int color) {
         return new RenderEffect(key, Kind.WAVE, -1, center, Vec3.ZERO, durationTicks, 0, 0, color, 1.0F, radius, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 1, speed, false, true, false, null, null, null, false, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0);
+                0, 0, 0, 0, 0, 0, 0, 1, speed, false, true, false, null, null, null, false, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0, false);
     }
 
     public static RenderEffect divineSense(Identifier key, Vec3 center, float radius, float speed, int durationTicks, int color,
                                            int[] entityIds) {
         return new RenderEffect(key, Kind.WAVE, -1, center, Vec3.ZERO, durationTicks, 0, 0, color, 1.0F, radius, 0, 0,
-                0, 0, 0, 0, 0, 0, 0, 1, speed, false, true, false, null, null, entityIds, true, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0);
+                0, 0, 0, 0, 0, 0, 0, 1, speed, false, true, false, null, null, entityIds, true, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0, false);
     }
 
     public static RenderEffect slash(Identifier key, Vec3 start, Vec3 direction, Vec3 shift, float roll, float blocksPerSecond,
                                      int durationTicks, float length, float bulge, float thickness, int color, int outerColor,
                                      boolean additive, float alpha) {
         return new RenderEffect(key, Kind.SLASH, -1, start, shift, durationTicks, 0, 3, color, alpha, length, bulge, thickness,
-                0, 0, 0, 0, 0, 0, 0, 1, blocksPerSecond, true, additive, false, null, null, null, false, direction, roll, 0.0F, 0.0F, 0.0F, "", outerColor);
+                0, 0, 0, 0, 0, 0, 0, 1, blocksPerSecond, true, additive, false, null, null, null, false, direction, roll, 0.0F, 0.0F, 0.0F, "", outerColor, false);
     }
 
     public static RenderEffect screen(Identifier key, int durationTicks, int fadeIn, int fadeOut, int tint, float vignette, float shake,
                                       float shakeSpeed, float fovDelta, String postEffect, float intensity) {
         return new RenderEffect(key, Kind.SCREEN, -1, Vec3.ZERO, Vec3.ZERO, durationTicks, fadeIn, fadeOut, tint, intensity,
                 0, 0, 0, shakeSpeed, 0, 0, 0, 0, 0, 0, 1, 0, false, true, false, null, null, null, false, Vec3.ZERO, 0.0F,
-                vignette, shake, fovDelta, postEffect, 0);
+                vignette, shake, fovDelta, postEffect, 0, false);
     }
 
     public static RenderEffect blockOutlines(Identifier key, Vec3 center, float radius, float waveSpeed, int durationTicks, int fadeOut,
                                              long[] blocks, int[] colors) {
         return new RenderEffect(key, Kind.BLOCK_OUTLINES, -1, center, Vec3.ZERO, durationTicks, 0, fadeOut, 0xFFFFFF, 1.0F, radius,
-                0, 0, 0, 0, 0, 0, 0, 0, 0, 1, waveSpeed, true, false, false, blocks, colors, null, false, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0);
+                0, 0, 0, 0, 0, 0, 0, 0, 0, 1, waveSpeed, true, false, false, blocks, colors, null, false, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0, false);
     }
 
     public void write(FriendlyByteBuf buf) {
@@ -115,6 +116,7 @@ public record RenderEffect(
         buf.writeFloat(fovDelta);
         buf.writeUtf(postEffect);
         buf.writeInt(outerColor);
+        buf.writeBoolean(air);
     }
 
     public static RenderEffect read(FriendlyByteBuf buf) {
@@ -142,9 +144,10 @@ public record RenderEffect(
         float vignette = buf.readFloat(), shake = buf.readFloat(), fovDelta = buf.readFloat();
         String postEffect = buf.readUtf();
         int outerColor = buf.readInt();
+        boolean air = buf.readBoolean();
         return new RenderEffect(key, kind, entityId, position, offset, duration, fadeIn, fadeOut, color, alpha, radius, height, width,
                 pulseSpeed, pulseAmplitude, flowSpeed, flowStrength, bands, streaks, expandPeriod, expandCount, waveSpeed,
-                throughWalls, additive, hemisphere, blocks, colors, entityIds, reveal, direction, roll, vignette, shake, fovDelta, postEffect, outerColor);
+                throughWalls, additive, hemisphere, blocks, colors, entityIds, reveal, direction, roll, vignette, shake, fovDelta, postEffect, outerColor, air);
     }
 
     private static void writeVec(FriendlyByteBuf buf, Vec3 v) {

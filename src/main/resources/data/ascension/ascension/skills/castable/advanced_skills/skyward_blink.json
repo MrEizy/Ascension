@@ -1,7 +1,11 @@
 {
   "type": "ascension:active_advanced",
-  "name": "Skyward Blink",
-  "description": "Hold to rise high into the air and hover there. A white wave marks the top, then a light falls slowly ahead of you and you blink to where it lands, again and again, always at the same height and always the way you face. Realm and mastery raise you higher, lengthen each blink and give you more of them. Release to let go.",
+  "name": {
+    "translate": "ascension.skill.skyward_blink.name"
+  },
+  "description": {
+    "translate": "ascension.skill.skyward_blink.desc"
+  },
   "target": {
     "type": "ascension:self"
   },
@@ -54,19 +58,19 @@
         {
           "type": "ascension:render",
           "key": "ascension:skyward_blink/top",
-          "kind": "shock",
+          "kind": "wave",
           "follow": false,
           "duration": 12,
           "fade_in": 0,
           "fade_out": 0,
           "size": {
-            "radius": 4.0,
-            "width": 0.5
+            "radius": 4.0
           },
           "style": {
             "color": "#FFFFFF",
-            "alpha": 0.9
+            "air": true
           },
+          "wave_speed": 8.0,
           "audience": {
             "targets": "tracking"
           }
@@ -138,19 +142,19 @@
         {
           "type": "ascension:render",
           "key": "ascension:skyward_blink/arrive",
-          "kind": "shock",
+          "kind": "wave",
           "follow": false,
           "duration": 12,
           "fade_in": 0,
           "fade_out": 0,
           "size": {
-            "radius": 4.0,
-            "width": 0.5
+            "radius": 4.0
           },
           "style": {
             "color": "#FFFFFF",
-            "alpha": 0.9
+            "air": true
           },
+          "wave_speed": 8.0,
           "audience": {
             "targets": "tracking"
           }

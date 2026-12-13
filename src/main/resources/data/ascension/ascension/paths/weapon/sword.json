@@ -146,6 +146,7 @@
             "ascension:passive/qi_coating/qi_coating",
             "ascension:castable/qi_coating/external_qi_coating",
             "ascension:passive/qi_coating/external_qi_coating",
+            "ascension:castable/advanced_skills/sword_slash",
             "ascension:castable/inner_world"
           ]
         }

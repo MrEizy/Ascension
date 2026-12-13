@@ -1,7 +1,11 @@
 {
   "type": "ascension:active_advanced",
-  "name": "Tremor Sense",
-  "description": "Send a tremor through the earth to feel the ores and herbs buried around you. Mastery widens the reach, lengthens the sense, and attunes it to rarer finds.",
+  "name": {
+    "translate": "ascension.skill.tremor_sense.name"
+  },
+  "description": {
+    "translate": "ascension.skill.tremor_sense.desc"
+  },
   "target": {
     "type": "ascension:self"
   },

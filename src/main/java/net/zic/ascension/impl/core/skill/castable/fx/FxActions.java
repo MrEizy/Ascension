@@ -65,7 +65,7 @@ public final class FxActions {
         return e != null ? e.getBoundingBox().getCenter() : ctx.position();
     }
 
-    //particle shape
+    //particle_shape
     public record ParticleShape(ActionSubject subject, FxParticles.Shape shape, FxParticles.Emitter emitter, FxParticles.Anim anim) implements SkillAction {
         public static final MapCodec<ParticleShape> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 ActionSubject.CODEC.optionalFieldOf("subject", ActionSubject.ORIGIN).forGetter(ParticleShape::subject),
@@ -87,7 +87,7 @@ public final class FxActions {
         }
     }
 
-    //area effect
+    //area_effect
     public record AreaEffect(ActionSubject subject, FxCombat.Area area, FxCombat.TargetFilter filter,
                              FxCombat.Selection select, int maxTargets, Optional<FxCombat.Damage> damage, List<SkillAction> onHit,
                              Optional<FxParticles.Burst> hitBurst, List<SkillAction> onComplete) implements SkillAction {
@@ -147,7 +147,7 @@ public final class FxActions {
         }
     }
 
-    //block break
+    //block_break
     public record BlockBreak(ActionSubject subject, FxBlocks.Spec spec) implements SkillAction {
         public static final MapCodec<BlockBreak> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 ActionSubject.CODEC.optionalFieldOf("subject", ActionSubject.ORIGIN).forGetter(BlockBreak::subject),
@@ -188,7 +188,7 @@ public final class FxActions {
         }
     }
 
-    //screen fx
+    //screen_fx
     public enum Targets implements FxEnum {
         CASTER, TARGET, TRACKING, RADIUS;
         public static final Codec<Targets> CODEC = FxEnum.codec(Targets.class);
@@ -227,7 +227,7 @@ public final class FxActions {
         }
     }
 
-    //tremor sense
+    //tremor_sense
     public record TremorSense(FxNum radius, FxNum speed, FxNum duration, int color, boolean wave, int maxBlocks) implements SkillAction {
         public static final MapCodec<TremorSense> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 FxNum.CODEC.optionalFieldOf("radius", FxNum.of(16.0D)).forGetter(TremorSense::radius),
@@ -302,14 +302,15 @@ public final class FxActions {
         ).apply(i, Size::new));
     }
 
-    public record Style(int color, float alpha, boolean additive, boolean throughWalls, boolean hemisphere) {
-        public static final Style DEFAULT = new Style(0xFFFFFF, 0.8F, true, false, false);
+    public record Style(int color, float alpha, boolean additive, boolean throughWalls, boolean hemisphere, boolean air) {
+        public static final Style DEFAULT = new Style(0xFFFFFF, 0.8F, true, false, false, false);
         public static final Codec<Style> CODEC = RecordCodecBuilder.create(i -> i.group(
                 HexColorCodec.CODEC.optionalFieldOf("color", 0xFFFFFF).forGetter(Style::color),
                 Codec.FLOAT.optionalFieldOf("alpha", 0.8F).forGetter(Style::alpha),
                 Codec.BOOL.optionalFieldOf("additive", true).forGetter(Style::additive),
                 Codec.BOOL.optionalFieldOf("through_walls", false).forGetter(Style::throughWalls),
-                Codec.BOOL.optionalFieldOf("hemisphere", false).forGetter(Style::hemisphere)
+                Codec.BOOL.optionalFieldOf("hemisphere", false).forGetter(Style::hemisphere),
+                Codec.BOOL.optionalFieldOf("air", false).forGetter(Style::air)
         ).apply(i, Style::new));
     }
 
@@ -416,7 +417,7 @@ public final class FxActions {
                     (float) Math.clamp(size.width().resolve(ctx), 0.0D, 128.0D),
                     pulse.speed(), pulse.amplitude(), flow.speed(), flow.strength(), flow.bands(), flow.streaks(),
                     expand.period(), expand.count(), (float) Math.clamp(waveSpeed.resolve(ctx), 0.1D, 512.0D),
-                    style.throughWalls(), style.additive(), style.hemisphere(), null, null, null, false, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0);
+                    style.throughWalls(), style.additive(), style.hemisphere(), null, null, null, false, Vec3.ZERO, 0.0F, 0.0F, 0.0F, 0.0F, "", 0, style.air());
             audience.send(ctx, position, ClientboundRenderEffectPacket.of(fx));
         }
     }
@@ -441,7 +442,7 @@ public final class FxActions {
         }
     }
 
-    //particle stream
+    //particle_stream
     public enum StreamFlow implements FxEnum {
         TO_SUBJECT,
         FROM_SUBJECT;
@@ -684,7 +685,7 @@ public final class FxActions {
             for (int y = (int) Math.floor(box.minY); y <= (int) Math.ceil(box.maxY); y++) {
                 for (int z = (int) Math.floor(box.minZ); z <= (int) Math.ceil(box.maxZ); z++) {
                     Vec3 rel = new Vec3(x + 0.5D - w.pos.x, y + 0.5D - w.pos.y, z + 0.5D - w.pos.z);
-                    // ragged edge: a stable pseudo-random nudge per block so the ravine wall is not a ruler line
+
                     double fuzz = (((x * 73856093) ^ (y * 83492791) ^ (z * 19349663)) & 255) / 255.0D - 0.5D;
                     if (!inSlab(w, rel.dot(w.dir), rel.dot(w.right) + fuzz * 0.9D, rel.dot(w.up), step, 0.0D)) continue;
                     BlockPos pos = new BlockPos(x, y, z);
@@ -726,7 +727,7 @@ public final class FxActions {
         }
     }
 
-    //Blink chain
+    //blink_chain
     public record BlinkChain(FxNum rise, FxNum riseSpeed, FxNum distance, FxNum teleports, int pause, int descendTicks, FxNum markerHeight,
                              int safeLandingTicks, List<FxParticles.Burst> marker, List<FxParticles.Burst> markerLand,
                              List<SkillAction> onLaunch, List<SkillAction> onTop, List<SkillAction> onTeleport, List<SkillAction> onArrive,
@@ -796,7 +797,7 @@ public final class FxActions {
         }
     }
 
-    //blink chain runtime
+    //blink_chain runtime
     private static final Map<UUID, Blink> BLINKS = new HashMap<>();
     private static final Map<UUID, Long> SAFE_LANDING = new HashMap<>();
 
@@ -887,7 +888,7 @@ public final class FxActions {
         Vec3 dir = new Vec3(look.x, 0.0D, look.z);
         if (dir.lengthSqr() < 1.0E-4D) dir = Vec3.directionFromRotation(0.0F, player.getYRot()).multiply(1, 0, 1);
         dir = dir.normalize();
-        for (double d = b.distance; d >= 2.0D; d -= 1.0D) { // shorten the blink until there is room to arrive
+        for (double d = b.distance; d >= 2.0D; d -= 1.0D) {
             Vec3 candidate = new Vec3(player.getX() + dir.x * d, b.hoverY, player.getZ() + dir.z * d);
             if (!b.level.hasChunkAt(BlockPos.containing(candidate))) continue;
             AABB box = player.getBoundingBox().move(candidate.x - player.getX(), b.hoverY - player.getY(), candidate.z - player.getZ());

@@ -1,7 +1,11 @@
 {
   "type": "ascension:active_advanced",
-  "name": "Indestructible Vajra",
-  "description": "Wrap yourself in a golden bell that absorbs all damage, then shatters and returns it as a shockwave.",
+  "name": {
+    "translate": "ascension.skill.indestructible_vajra.name"
+  },
+  "description": {
+    "translate": "ascension.skill.indestructible_vajra.desc"
+  },
   "cooldown": 2400,
   "actions": [
     {
