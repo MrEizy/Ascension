@@ -38,6 +38,14 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.TABLET_OF_DESTRUCTION_HEAVEN);
                         output.accept(ModItems.TABLET_OF_DESTRUCTION_ASCENDANT);
 
+                        output.accept(ModItems.SPATIAL_RUPTURE_TALISMAN_T1);
+                        output.accept(ModItems.SPATIAL_RUPTURE_TALISMAN_T2);
+                        output.accept(ModItems.SPATIAL_RUPTURE_TALISMAN_T3);
+                        output.accept(ModItems.WORLD_AXIS_TALISMAN);
+                        output.accept(ModItems.SOULSTEAD_RETURN_TALISMAN);
+                        output.accept(ModItems.VOID_MARKING_TALISMAN);
+                        output.accept(ModItems.SOULBOUND_PACT_TALISMAN);
+
                         output.accept(ModItems.JADE_BOTTLE);
                         output.accept(ModItems.QI_COMPASS);
                         output.accept(ModItems.ADVANCED_QI_COMPASS);

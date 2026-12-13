@@ -19,6 +19,7 @@ import net.zic.ascension.common.item.artifacts.consumable.TabletOfDestructionHea
 import net.zic.ascension.common.blocks.ModBlocks;
 import net.zic.ascension.common.herbs.ModHerbs;
 import net.zic.ascension.common.item.artifacts.consumable.TabletOfDestructionHuman;
+import net.zic.ascension.common.item.artifacts.permanent.talisman.*;
 import net.zic.ascension.common.item.artifacts.pills.JadeBottleItem;
 import net.zic.ascension.common.item.artifacts.pills.PillResidueItem;
 import net.zic.ascension.common.item.artifacts.pills.ProceduralPillItem;
@@ -294,6 +295,16 @@ public class ModItems {
                     () -> new TabletOfDestructionAscendant(new Item.Properties()
                             .setId(RegistryHelper.key(Registries.ITEM, AscensionCraft.MOD_ID, "tablet_of_destruction_ascendant"))));
 
+    public static final DeferredItem<Item> SPATIAL_RUPTURE_TALISMAN_T1 = ITEMS.registerItem("spatial_rupture_talisman_t1",
+            properties -> new SpatialRuptureTalisman(properties, SpatialRuptureTalisman.Tier.T1));
+    public static final DeferredItem<Item> SPATIAL_RUPTURE_TALISMAN_T2 = ITEMS.registerItem("spatial_rupture_talisman_t2",
+            properties -> new SpatialRuptureTalisman(properties, SpatialRuptureTalisman.Tier.T2));
+    public static final DeferredItem<Item> SPATIAL_RUPTURE_TALISMAN_T3 = ITEMS.registerItem("spatial_rupture_talisman_t3",
+            properties -> new SpatialRuptureTalisman(properties, SpatialRuptureTalisman.Tier.T3));
+    public static final DeferredItem<Item> WORLD_AXIS_TALISMAN = ITEMS.registerItem("world_axis_talisman", WorldAxisTalisman::new);
+    public static final DeferredItem<Item> SOULSTEAD_RETURN_TALISMAN = ITEMS.registerItem("soulstead_return_talisman", SoulsteadReturnTalisman::new);
+    public static final DeferredItem<Item> VOID_MARKING_TALISMAN = ITEMS.registerItem("void_marking_talisman", VoidMarkingTalisman::new);
+    public static final DeferredItem<Item> SOULBOUND_PACT_TALISMAN = ITEMS.registerItem("soulbound_pact_talisman", SoulboundPactTalisman::new);
 
 
 

@@ -174,6 +174,67 @@ public class AscLangProvider extends LanguageProvider {
         add("item.ascension.qi_compass", "Qi Compass");
         add("item.ascension.advanced_qi_compass", "Advanced Qi Compass");
 
+        add("item.ascension.spatial_rupture_talisman_t1", "Spatial Rupture Talisman I");
+        add("item.ascension.spatial_rupture_talisman_t2", "Spatial Rupture Talisman II");
+        add("item.ascension.spatial_rupture_talisman_t3", "Spatial Rupture Talisman III");
+        add("item.ascension.world_axis_talisman", "World Axis Talisman");
+        add("item.ascension.soulstead_return_talisman", "Soulstead Return Talisman");
+        add("item.ascension.void_marking_talisman", "Void Marking Talisman");
+        add("item.ascension.soul_anchor_talisman", "Soul Anchor Talisman");
+        add("item.ascension.soulbound_pact_talisman", "Soulbound Pact Talisman");
+
+        add("ascension.talisman.tooltip.qi_cost", "Qi Cost: %s");
+        add("ascension.talisman.tooltip.cooldown", "Cooldown: %s");
+        add("ascension.talisman.not_enough_qi", "§cNot enough Qi (%s required).");
+        add("ascension.talisman.rift_already_open", "§cA rift is already open.");
+        add("ascension.talisman.rift_expired", "§eThe rift collapsed. Your Qi returns to you.");
+        add("ascension.talisman.rift_lost", "§eThe rift was lost. Your Qi returns to you.");
+        add("ascension.talisman.teleport_failed", "§cThe rift failed to hold. Your Qi returns to you.");
+        add("ascension.talisman.teleported", "§aYou step through the rift.");
+        add("ascension.talisman.returned", "§aYou step back through the rift.");
+        add("ascension.teleport.success.random", "§aYou step through the rift into the unknown.");
+        add("ascension.worldaxis.teleported", "§aYou return to the world's axis.");
+        add("ascension.soulsteadreturn.teleported", "§aYou return to your soulstead.");
+
+        add("ascension.voidmarking.location_saved", "§aLocation marked.");
+        add("ascension.voidmarking.no_location", "§cNo location marked. Shift + Right-click to mark one.");
+        add("ascension.voidmarking.dimension_invalid", "§cThe marked dimension no longer exists.");
+        add("ascension.voidmarking.teleported", "§aYou return to your mark.");
+        add("ascension.voidmarking.tooltip.saved", "§aMarked location:");
+        add("ascension.voidmarking.tooltip.coords", "§7X: %s, Y: %s, Z: %s");
+        add("ascension.voidmarking.tooltip.dimension", "§7Dimension: %s");
+
+        add("ascension.soulboundpact.no_linked_players", "§cNo linked players. Shift + Right-click near a player to link them.");
+        add("ascension.soulboundpact.target_offline", "§c%s is not online.");
+        add("ascension.soulboundpact.request_pending", "§eYou already have a request waiting.");
+        add("ascension.soulboundpact.target_no_talisman", "§c%s needs a Soulbound Pact talisman to accept.");
+        add("ascension.soulboundpact.target_busy", "§e%s is already answering another request.");
+        add("ascension.soulboundpact.request_sent", "§bRequest sent to %s. They have %s seconds to accept.");
+        add("ascension.soulboundpact.request_received", "§6%s wants to step through to you. Right-click your Soulbound Pact within %s seconds to accept.");
+        add("ascension.soulboundpact.request_accepted", "§a%s accepted. A rift opens - step through it.");
+        add("ascension.soulboundpact.accepted", "§aYou accepted %s's request.");
+        add("ascension.soulboundpact.request_timed_out", "§cYour request timed out.");
+        add("ascension.soulboundpact.request_expired", "§cThat request has expired.");
+        add("ascension.soulboundpact.no_request", "§cYou have no pending request.");
+        add("ascension.soulboundpact.requester_left", "§cThe requester is no longer online.");
+        add("ascension.soulboundpact.requester_no_item", "§cThe requester no longer carries a Soulbound Pact.");
+        add("ascension.soulboundpact.requester_on_cooldown", "§c%s's talisman is still recharging.");
+        add("ascension.soulboundpact.requester_busy", "§c%s already has a rift open.");
+        add("ascension.soulboundpact.requester_no_qi", "§c%s doesn't have enough Qi.");
+        add("ascension.soulboundpact.target_offline_during_tp", "§cYour partner left. The rift collapses.");
+        add("ascension.soulboundpact.teleported", "§aYou arrive at your partner's side.");
+        add("ascension.soulboundpact.arrival_notice", "§e%s steps out of a rift beside you.");
+        add("ascension.soulboundpact.link_full", "§cYou can only link %s players. Shift + Right-click a linked player to unlink them.");
+        add("ascension.soulboundpact.no_player_nearby", "§cNo player within %s blocks.");
+        add("ascension.soulboundpact.linked", "§aLinked with %s.");
+        add("ascension.soulboundpact.unlinked", "§eUnlinked %s.");
+        add("ascension.soulboundpact.selected", "§bTarget: %s");
+        add("ascension.soulboundpact.tooltip.empty", "No linked players");
+        add("ascension.soulboundpact.tooltip.linked_header", "Linked players:");
+        add("ascension.soulboundpact.tooltip.hint_link", "Shift + Right-click a player to link or unlink them.");
+        add("ascension.soulboundpact.tooltip.hint_cycle", "Shift + Right-click with nobody near to switch target.");
+
+
         add("item.ascension.storm_wind_scripture", "Storm God’s Dance: Wind Scripture");
         add("item.ascension.storm_lightning_scripture", "Storm God’s Dance: Lightning Scripture");
 
