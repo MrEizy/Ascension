@@ -9,6 +9,7 @@
 ### Added
 * Command to remove Bloodline, Technique and Total Reset for admins
 * Command to remove Bloodline, Technique and Total Rest for players selves
+* Talismans are brought back
 * Atmospheric Qi to Nether, End, and Floating Realm
 * Atmospheric Qi affinities to various biomes
 * Cultivation (Weapon excluded) skills drain atmopsheric Qi

@@ -237,6 +237,86 @@ public class AscRecipeProvider extends RecipeProvider {
 
 
 
+        shaped(RecipeCategory.MISC, ModItems.SOULBOUND_PACT_TALISMAN.get())
+                .pattern("EHE")
+                .pattern("WTW")
+                .pattern("EHE")
+                .define('T', Items.PAPER)
+                .define('E', Items.ENDER_EYE)
+                .define('H', Items.ENDER_PEARL)
+                .define('W', ItemTags.WOOL)
+                .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
+                .group("talisman")
+                .save(output, "ascension:shaped/soul_pact_talisman");
+
+        shaped(RecipeCategory.MISC, ModItems.SOULSTEAD_RETURN_TALISMAN.get())
+                .pattern("DED")
+                .pattern("ETE")
+                .pattern("DED")
+                .define('T', Items.PAPER)
+                .define('E', Items.ENDER_PEARL)
+                .define('D', ItemTags.WOOL) // keep tag; or swap to ItemTags.WOOL if preferred
+                .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
+                .group("talisman")
+                .save(output, "ascension:shaped/soulstead_return_talisman");
+
+        shaped(RecipeCategory.MISC, ModItems.WORLD_AXIS_TALISMAN.get())
+                .pattern("DED")
+                .pattern("ETE")
+                .pattern("DED")
+                .define('T', Items.PAPER)
+                .define('E', Items.ENDER_PEARL)
+                .define('D', Items.FEATHER)
+                .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
+                .group("talisman")
+                .save(output, "ascension:shaped/world_axis_talisman");
+
+        shaped(RecipeCategory.MISC, ModItems.VOID_MARKING_TALISMAN.get())
+                .pattern("DED")
+                .pattern("ETE")
+                .pattern("DED")
+                .define('T', ModItems.SPATIAL_RUPTURE_TALISMAN_T3.get())
+                .define('E', Items.REDSTONE_TORCH)
+                .define('D', Items.FEATHER)
+                .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
+                .group("talisman")
+                .save(output, "ascension:shaped/void_marking_talisman");
+
+        shaped(RecipeCategory.MISC, ModItems.SPATIAL_RUPTURE_TALISMAN_T1.get())
+                .pattern("DED")
+                .pattern("ETE")
+                .pattern("DED")
+                .define('T', Items.PAPER)
+                .define('D', Items.ENDER_PEARL)
+                .define('E', Items.ENDER_EYE)
+                .unlockedBy(getHasName(Items.PAPER), has(Items.PAPER))
+                .group("talisman")
+                .save(output, "ascension:shaped/spatial_rupture_talisman_t1");
+
+        shaped(RecipeCategory.MISC, ModItems.SPATIAL_RUPTURE_TALISMAN_T2.get())
+                .pattern("DED")
+                .pattern("ETE")
+                .pattern("DED")
+                .define('T', ModItems.SPATIAL_RUPTURE_TALISMAN_T1.get())
+                .define('D', Items.ENDER_PEARL)
+                .define('E', Items.ENDER_EYE)
+                .unlockedBy(getHasName(ModItems.SPATIAL_RUPTURE_TALISMAN_T1.get()), has(ModItems.SPATIAL_RUPTURE_TALISMAN_T1))
+                .group("talisman")
+                .save(output, "ascension:shaped/spatial_rupture_talisman_t2");
+
+        shaped(RecipeCategory.MISC, ModItems.SPATIAL_RUPTURE_TALISMAN_T3.get())
+                .pattern("DED")
+                .pattern("ETE")
+                .pattern("DED")
+                .define('T', ModItems.SPATIAL_RUPTURE_TALISMAN_T2.get())
+                .define('D', Items.ENDER_PEARL)
+                .define('E', Items.ENDER_EYE)
+                .unlockedBy(getHasName(ModItems.SPATIAL_RUPTURE_TALISMAN_T2.get()), has(ModItems.SPATIAL_RUPTURE_TALISMAN_T2))
+                .group("talisman")
+                .save(output, "ascension:shaped/spatial_rupture_talisman_t3");
+
+
+
         //Auction
         shaped(RecipeCategory.MISC, ModBlocks.AUCTION_HOUSE_CORE.get())
                 .pattern("B B")

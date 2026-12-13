@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "talisman",
+  "key": {
+    "E": "minecraft:ender_eye",
+    "H": "minecraft:ender_pearl",
+    "T": "minecraft:paper",
+    "W": "#minecraft:wool"
+  },
+  "pattern": [
+    "EHE",
+    "WTW",
+    "EHE"
+  ],
+  "result": {
+    "id": "ascension:soulbound_pact_talisman"
+  }
+}

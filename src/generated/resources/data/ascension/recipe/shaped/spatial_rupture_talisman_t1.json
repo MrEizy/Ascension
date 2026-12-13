@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "talisman",
+  "key": {
+    "D": "minecraft:ender_pearl",
+    "E": "minecraft:ender_eye",
+    "T": "minecraft:paper"
+  },
+  "pattern": [
+    "DED",
+    "ETE",
+    "DED"
+  ],
+  "result": {
+    "id": "ascension:spatial_rupture_talisman_t1"
+  }
+}
