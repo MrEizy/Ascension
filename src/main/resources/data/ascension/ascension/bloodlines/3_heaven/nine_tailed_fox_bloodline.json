@@ -121,7 +121,8 @@
         {
           "type": "ascension:grant_skills",
           "skills": [
-            "ascension:passive/bloodline/nine_tailed_fox/ninefold_glamour"
+            "ascension:passive/bloodline/nine_tailed_fox/ninefold_glamour",
+            "ascension:castable/advanced_skills/foxfire_manipulation"
           ]
         }
       ]

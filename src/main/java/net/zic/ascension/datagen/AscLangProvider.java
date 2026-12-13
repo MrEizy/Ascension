@@ -1250,6 +1250,22 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.divine_sense.name", "Divine Sense");
         add("ascension.skill.divine_sense.desc", "Release a pulse of spiritual perception that reveals nearby beings and items through obstacles.");
 
+        add("ascension.skill.skyward_blink.name", "Skyward Blink");
+        add("ascension.skill.skyward_blink.desc", "Hold to rise high into the air and hover there. A white wave marks the top, then a light falls slowly ahead of you and you blink to where it lands, again and again, always at the same height and always the way you face. Realm and mastery raise you higher, lengthen each blink and give you more of them. Release to let go.");
+        add("ascension.skill.bloodfeast_banquet.name", "Bloodfeast Banquet");
+        add("ascension.skill.bloodfeast_banquet.desc", "Hold to drain the life of everything around you and feed it into your cultivation. The red field marks how far your hunger reaches.");
+        add("ascension.skill.foxfire_manipulation.name", "Foxfire Manipulation");
+        add("ascension.skill.foxfire_manipulation.desc", "Summon foxfire orbs that circle you and burn nearby enemies.");
+        add("ascension.skill.indestructible_vajra.name", "Indestructible Vajra");
+        add("ascension.skill.indestructible_vajra.desc", "Wrap yourself in a golden bell that absorbs all damage, then shatters and returns it as a shockwave.");
+        add("ascension.skill.sword_slash.name", "Heaven and Earth Slash");
+        add("ascension.skill.sword_slash.desc", "Cut the air with your sword and send an upright crescent of sword qi flying the way you look, up or down as well as forward. It tears a deep crevasse through everything it meets. Realm and mastery lengthen the cut, widen and deepen the crevasse, and make it hit harder.");
+
+        add("ascension.skill.tremor_sense.name", "Tremor Sense");
+        add("ascension.skill.tremor_sense.desc", "Send a tremor through the earth to feel the ores and herbs buried around you. Mastery widens the reach, lengthens the sense, and attunes it to rarer finds.");
+
+
+
         add("ascension.skill.boundless_cultivation.name", "Boundless Cultivation");
         add("ascension.skill.boundless_cultivation.desc", "A breathing skill with no upper limit nor does it have a ceiling.");
 
@@ -2155,8 +2171,6 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.blade_mastery.name", "Blade Mastery");
         add("ascension.skill.blade_projection.desc", "Sends a swift red blade crescent forward.");
         add("ascension.skill.blade_projection.name", "Blade Projection");
-        add("ascension.skill.bloodfeast_banquet.desc", "Tear at the vitality of nearby enemies and refine what's stolen into qi and flesh.");
-        add("ascension.skill.bloodfeast_banquet.name", "Bloodfeast Banquet");
         add("ascension.skill.body_flash_step.desc", "Explode forward using nothing but tempered flesh, qi, and unreasonable amounts of confidence.");
         add("ascension.skill.body_flash_step.name", "Body Flash Step");
         add("ascension.skill.body_reinforcement.desc", "Briefly braces the body against incoming attacks.");

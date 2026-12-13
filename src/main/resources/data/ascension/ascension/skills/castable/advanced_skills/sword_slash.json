@@ -1,7 +1,11 @@
 {
   "type": "ascension:active_advanced",
-  "name": "Sword Slash",
-  "description": "Cut the air with your sword and send an upright crescent of sword qi flying the way you look, up or down as well as forward. It tears a deep crevasse through everything it meets. Realm and mastery lengthen the cut, widen and deepen the crevasse, and make it hit harder.",
+  "name": {
+    "translate": "ascension.skill.sword_slash.name"
+  },
+  "description": {
+    "translate": "ascension.skill.sword_slash.desc"
+  },
   "target": {
     "type": "ascension:self"
   },
