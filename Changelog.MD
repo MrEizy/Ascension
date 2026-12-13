@@ -2,6 +2,27 @@
 
 # Ascension Changelog
 
+
+---
+
+## Ascension Version 0.2.4 Snapshot 26.1.2
+
+### Added
+*
+
+### Removed
+*
+
+### Changes
+*
+
+
+### Fixes
+*
+
+### Technical Changes
+*
+
 ---
 
 ## Ascension Version 0.2.3 Snapshot 26.1.2
