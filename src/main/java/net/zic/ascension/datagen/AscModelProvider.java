@@ -64,6 +64,19 @@ public class AscModelProvider extends ModelProvider {
         itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_HEAVEN.get(), tabletTexture, ModelTemplates.FLAT_ITEM);
         itemModels.generateFlatItem(ModItems.TABLET_OF_DESTRUCTION_ASCENDANT.get(), tabletTexture, ModelTemplates.FLAT_ITEM);
 
+        Item talismanTexture = ModItems.SPATIAL_RUPTURE_TALISMAN_T1.get();
+        itemModels.generateFlatItem(ModItems.SPATIAL_RUPTURE_TALISMAN_T1.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.SPATIAL_RUPTURE_TALISMAN_T2.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.SPATIAL_RUPTURE_TALISMAN_T3.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.WORLD_AXIS_TALISMAN.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.SOULSTEAD_RETURN_TALISMAN.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.VOID_MARKING_TALISMAN.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
+        itemModels.generateFlatItem(ModItems.SOULBOUND_PACT_TALISMAN.get(), talismanTexture, ModelTemplates.FLAT_ITEM);
+
+
+
+
+
         itemModels.generateFlatItem(ModItems.DESOLATE_BONES.get(), ModelTemplates.FLAT_ITEM);
 
         itemModels.generateFlatItem(ModItems.JADE_BOTTLE.get(), ModelTemplates.FLAT_ITEM);
