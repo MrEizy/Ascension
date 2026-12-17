@@ -424,6 +424,11 @@ public class AscensionCraft {
                     QiStepPlatePacket.STREAM_CODEC,
                     QiStepPlatePacket::handle
             );
+            registrar.playToClient(
+                    PlayerOneShotAnimationPacket.TYPE,
+                    PlayerOneShotAnimationPacket.STREAM_CODEC,
+                    PlayerOneShotAnimationPacket::handle
+            );
             registrar.playToServer(
                     SwordControlDistancePacket.TYPE,
                     SwordControlDistancePacket.STREAM_CODEC,

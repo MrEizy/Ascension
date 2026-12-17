@@ -12,18 +12,55 @@
   "require_targets": false,
   "actions": [
     {
-      "type": "ascension:move",
-      "mode": "directional",
-      "direction": "look",
-      "distance": {
-        "base": 3.5,
-        "per_mastery": 0.55,
-        "maximum": 7.0
+      "type": "ascension:launch",
+      "subject": "caster",
+      "horizontal_speed": {
+        "base": 2.0,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:mastery"
+            },
+            "operation": "add",
+            "scale": 0.85,
+            "offset": -0.85
+          },
+          {
+            "source": {
+              "type": "ascension:path_realm_multiplier",
+              "path": "ascension:foundation/body",
+              "bonus_per_major_realm": 0.18,
+              "bonus_per_minor_realm": 0.04
+            },
+            "operation": "multiply"
+          }
+        ],
+        "maximum": 12.0
       },
-      "include_vertical": true,
-      "collision": "stop_before_collision",
-      "preserve_velocity": false,
-      "subject": "caster"
+      "upward_speed": {
+        "base": 0.95,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:mastery"
+            },
+            "operation": "add",
+            "scale": 0.1,
+            "offset": -0.1
+          },
+          {
+            "source": {
+              "type": "ascension:path_realm_multiplier",
+              "path": "ascension:foundation/body",
+              "bonus_per_major_realm": 0.025,
+              "bonus_per_minor_realm": 0.015
+            },
+            "operation": "multiply"
+          }
+        ],
+        "maximum": 1.8
+      },
+      "animation": "ascension:somersault"
     },
     {
       "type": "ascension:particles",
@@ -34,10 +71,18 @@
       "subject": "caster"
     },
     {
+      "type": "ascension:particles",
+      "particle": "minecraft:cloud",
+      "count": 35,
+      "spread": 0.65,
+      "speed": 0.12,
+      "subject": "caster"
+    },
+    {
       "type": "ascension:sound",
       "sound": "minecraft:entity.breeze.jump",
-      "volume": 0.45,
-      "pitch": 0.9,
+      "volume": 0.85,
+      "pitch": 0.7,
       "subject": "caster"
     }
   ],

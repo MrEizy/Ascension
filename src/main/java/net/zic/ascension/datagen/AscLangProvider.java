@@ -1731,8 +1731,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.echoes_of_the_world.name", "Echoes of the World");
         add("ascension.skill.mountain_breaking_palm.desc", "Strike a target with concentrated bodily force and disturb its stance.");
         add("ascension.skill.mountain_breaking_palm.name", "Mountain-Breaking Palm");
-        add("ascension.skill.stonebound_leap.desc", "Spring forward with the agility of a stone-born monkey, stopping before solid obstacles.");
-        add("ascension.skill.stonebound_leap.name", "Stonebound Leap");
+        add("ascension.skill.stonebound_leap.desc", "Spring into a forward somersault, travelling farther as your mastery improves.");
+        add("ascension.skill.stonebound_leap.name", "Stonebound Somersault");
         add("ascension.skill.stone_skin.desc", "The stone-born body slightly reduces damage and resists stagger.");
         add("ascension.skill.stone_skin.name", "Stone Skin");
         add("ascension.skill.living_canopy.name", "Living Canopy");
