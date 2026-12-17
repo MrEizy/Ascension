@@ -32,7 +32,7 @@ public class EvolutionPhysiqueType extends PhysiqueType {
                 PathBonusHolder.MODIFIER_CODEC.optionalFieldOf("path_bonus", Map.of()).forGetter(EvolutionPhysique::pathBonusModifiers),
                 AscensionItemTooltipDefinition.CODEC.optionalFieldOf("item_tooltip").forGetter(EvolutionPhysique::itemTooltip),
                 RequirementHolder.CODEC.optionalFieldOf("requirements", RequirementHolder.EMPTY).forGetter(EvolutionPhysique::requirements),
-                EvolutionRequirements.PHYSIQUE_CODEC.fieldOf("evolution").forGetter(EvolutionPhysique::evolution)
+                EvolutionRequirements.PHYSIQUE_ROUTES_CODEC.fieldOf("evolution").forGetter(EvolutionPhysique::evolutions)
         ).apply(instance, EvolutionPhysique::new));
     }
 }

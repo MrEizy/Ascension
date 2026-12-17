@@ -1,13 +1,20 @@
 {
-  "type": "ascension:simple",
-  "name": {"translate": "ascension.physique.stone_monkey.name"},
-  "description": {"translate": "ascension.physique.stone_monkey.desc"},
+  "type": "ascension:evolution_physique",
+  "name": {
+    "translate": "ascension.physique.stone_monkey.name"
+  },
+  "description": {
+    "translate": "ascension.physique.stone_monkey.desc"
+  },
   "paths": [
     "ascension:foundation/body",
     "ascension:elemental/earth",
     "ascension:weapon/fist"
   ],
-  "skills": [],
+  "skills": [
+    "ascension:passive/stone_monkey/stone_skin",
+    "ascension:castable/stone_monkey/stonebound_leap"
+  ],
   "stats": {
     "ascension:strength": {
       "flat": [
@@ -78,5 +85,28 @@
     "theme": "ascension:physique_essence",
     "template": "ascension:default_physique_essence",
     "rank": "ascension:ordinary"
-  }
+  },
+  "evolution": [
+    {
+      "into": "ascension:2_profound/spirit_sage_monkey",
+      "catalyst": "ascension:1_ordinary/iron_blossom_physique",
+      "realm": {
+        "path": "ascension:foundation/body",
+        "major_realm": 2,
+        "minor_realm": 2
+      }
+    },
+    {
+      "into": "ascension:2_profound/many_eared_macaque",
+      "catalyst": [
+        "ascension:2_profound/firefly_spirit_eyes_physique",
+        "ascension:1_ordinary/starlit_meridians_physique"
+      ],
+      "realm": {
+        "path": "ascension:foundation/soul",
+        "major_realm": 2,
+        "minor_realm": 2
+      }
+    }
+  ]
 }

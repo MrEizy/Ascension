@@ -1,0 +1,83 @@
+{
+  "type": "ascension:active",
+  "name": {
+    "translate": "ascension.skill.mountain_breaking_palm.name"
+  },
+  "description": {
+    "translate": "ascension.skill.mountain_breaking_palm.desc"
+  },
+  "target": {
+    "type": "ascension:ray",
+    "range": {
+      "base": 4.5,
+      "per_mastery": 0.4
+    },
+    "width": 0.85,
+    "filter": {
+      "relations": [
+        "neutral",
+        "hostile"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "ascension:damage",
+      "base": {
+        "base": 5,
+        "per_mastery": 1.0
+      },
+      "stats": {
+        "ascension:strength": 0.18,
+        "ascension:vitality": 0.05
+      },
+      "minimum": 1.0,
+      "classifications": [
+        "ascension:skill",
+        "ascension:melee",
+        "ascension:body"
+      ],
+      "path": "ascension:foundation/body"
+    },
+    {
+      "type": "ascension:stagger",
+      "action": "apply",
+      "amount": {
+        "base": 7,
+        "per_mastery": 1
+      },
+      "definition": "ascension:stone_monkey",
+      "subject": "target"
+    },
+    {
+      "type": "ascension:particles",
+      "particle": "minecraft:crit",
+      "count": 16,
+      "spread": 0.45,
+      "speed": 0.08,
+      "subject": "target"
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:entity.iron_golem.attack",
+      "volume": 0.7,
+      "pitch": 0.8,
+      "subject": "target"
+    }
+  ],
+  "cost": {
+    "resource": "ascension:stamina",
+    "amount": 6
+  },
+  "cooldown": {
+    "base": 65,
+    "per_mastery": -4,
+    "minimum": 45
+  },
+  "mastery_xp": {
+    "minor_mastery": 40,
+    "major_mastery": 150,
+    "perfection": 500,
+    "transcendence": 1400
+  }
+}

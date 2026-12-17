@@ -36,11 +36,12 @@ public record EvolutionPhysique(Component name, Component description, List<Iden
                                 Map<PathBonus, ModifierHolder<Double>> pathBonusModifiers,
                                 Optional<AscensionItemTooltipDefinition> itemTooltip,
                                 RequirementHolder requirements,
-                                EvolutionRequirements evolution) implements Physique<EmptyPhysiqueData>, Evolving {
+                                List<EvolutionRequirements> evolutions) implements Physique<EmptyPhysiqueData>, Evolving {
 
     public EvolutionPhysique {
         itemTooltip = itemTooltip == null ? Optional.empty() : itemTooltip;
         requirements = requirements == null ? RequirementHolder.EMPTY : requirements;
+        evolutions = List.copyOf(evolutions);
     }
 
     @Override

@@ -1,0 +1,160 @@
+{
+  "type": "ascension:evolution_physique",
+  "name": {
+    "translate": "ascension.physique.many_eared_macaque.name"
+  },
+  "description": {
+    "translate": "ascension.physique.many_eared_macaque.desc"
+  },
+  "paths": [
+    "ascension:foundation/body",
+    "ascension:elemental/earth",
+    "ascension:foundation/soul",
+    "ascension:elemental/sound"
+  ],
+  "skills": [
+    "ascension:passive/stone_monkey/stone_skin",
+    "ascension:castable/stone_monkey/stonebound_leap",
+    "ascension:castable/stone_monkey/echoes_of_the_world"
+  ],
+  "stats": {
+    "ascension:strength": {
+      "flat": [
+        {
+          "id": "ascension:2_profound_many_eared_macaque_strength_base",
+          "value": 1.5
+        }
+      ],
+      "multiplier": []
+    },
+    "ascension:vitality": {
+      "flat": [
+        {
+          "id": "ascension:2_profound_many_eared_macaque_vitality_base",
+          "value": 1.0
+        }
+      ],
+      "multiplier": []
+    },
+    "ascension:agility": {
+      "flat": [
+        {
+          "id": "ascension:2_profound_many_eared_macaque_agility_base",
+          "value": 2.0
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:2_profound_many_eared_macaque_agility_modifier",
+          "operation_group": 0,
+          "value": 0.1
+        }
+      ]
+    },
+    "ascension:spirit": {
+      "flat": [
+        {
+          "id": "ascension:2_profound_many_eared_macaque_spirit_base",
+          "value": 3.0
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:2_profound_many_eared_macaque_spirit_modifier",
+          "operation_group": 0,
+          "value": 0.08
+        }
+      ]
+    }
+  },
+  "path_bonus": {
+    "ascension:affinity": {
+      "ascension:foundation/body": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_many_eared_macaque_affinity_foundation_body_base",
+            "value": 1.0
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/earth": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_many_eared_macaque_affinity_elemental_earth_base",
+            "value": 1.5
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:weapon/fist": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_many_eared_macaque_affinity_weapon_fist_base",
+            "value": 1.0
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:foundation/soul": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_many_eared_macaque_affinity_foundation_soul_base",
+            "value": 1.8
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/sound": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_many_eared_macaque_affinity_elemental_sound_base",
+            "value": 2.0
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/illusion": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_many_eared_macaque_affinity_elemental_illusion_base",
+            "value": 1.5
+          }
+        ],
+        "multiplier": []
+      }
+    },
+    "ascension:authority": {
+      "ascension:foundation/soul": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_many_eared_macaque_authority_foundation_soul_base",
+            "value": 0.1
+          }
+        ],
+        "multiplier": []
+      }
+    }
+  },
+  "item_tooltip": {
+    "theme": "ascension:physique_essence",
+    "template": "ascension:default_physique_essence",
+    "rank": "ascension:profound"
+  },
+  "evolution": {
+    "into": "ascension:3_heaven/four_eared_spirit_macaque",
+    "catalyst": "ascension:2_profound/lion_roar_chest_physique",
+    "realm": {
+      "path": "ascension:foundation/soul",
+      "major_realm": 5,
+      "minor_realm": 2
+    },
+    "requirements": [
+      {
+        "type": "ascension:skill_mastery",
+        "skill": "ascension:castable/stone_monkey/echoes_of_the_world",
+        "mastery": "minor_mastery"
+      }
+    ]
+  }
+}

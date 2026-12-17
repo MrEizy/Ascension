@@ -1,0 +1,91 @@
+{
+  "type": "ascension:active",
+  "name": {
+    "translate": "ascension.skill.echoes_of_the_world.name"
+  },
+  "description": {
+    "translate": "ascension.skill.echoes_of_the_world.desc"
+  },
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "actions": [
+    {
+      "type": "ascension:divine_sense",
+      "radius": {
+        "base": 18,
+        "per_mastery": 4,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:stat",
+              "stat": "ascension:spirit"
+            },
+            "scale": 0.012
+          }
+        ],
+        "maximum": 52
+      },
+      "speed": {
+        "base": 12,
+        "per_mastery": 1.5,
+        "maximum": 26
+      },
+      "duration": {
+        "base": 100,
+        "per_mastery": 20
+      },
+      "include_items": false,
+      "color": "#B6A0F5"
+    },
+    {
+      "type": "ascension:particle_shape",
+      "subject": "caster",
+      "shape": {
+        "type": "ring",
+        "radius": 5,
+        "points": 48,
+        "offset": [
+          0,
+          0.15,
+          0
+        ],
+        "frame": "world"
+      },
+      "emitter": {
+        "particle": "minecraft:dust",
+        "color": "#B6A0F5",
+        "size": 1.2,
+        "motion": "radial_out",
+        "speed": 0.07
+      },
+      "anim": {
+        "duration": 10,
+        "grow_from": 0.15
+      }
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.8,
+      "pitch": 0.75,
+      "subject": "caster"
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "amount": 18
+  },
+  "cooldown": {
+    "base": 150,
+    "per_mastery": -8,
+    "minimum": 100
+  },
+  "mastery_xp": {
+    "minor_mastery": 40,
+    "major_mastery": 150,
+    "perfection": 500,
+    "transcendence": 1400
+  }
+}

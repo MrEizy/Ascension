@@ -1,0 +1,142 @@
+{
+  "type": "ascension:simple",
+  "name": {
+    "translate": "ascension.physique.golden_sage_monkey.name"
+  },
+  "description": {
+    "translate": "ascension.physique.golden_sage_monkey.desc"
+  },
+  "paths": [
+    "ascension:foundation/body",
+    "ascension:elemental/earth",
+    "ascension:weapon/staff",
+    "ascension:elemental/yang"
+  ],
+  "skills": [
+    "ascension:passive/stone_monkey/stone_skin",
+    "ascension:castable/stone_monkey/stonebound_leap",
+    "ascension:castable/stone_monkey/mountain_breaking_palm",
+    "ascension:castable/stone_monkey/golden_stone_mantle"
+  ],
+  "stats": {
+    "ascension:strength": {
+      "flat": [
+        {
+          "id": "ascension:3_heaven_golden_sage_monkey_strength_base",
+          "value": 4.0
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:3_heaven_golden_sage_monkey_strength_modifier",
+          "operation_group": 0,
+          "value": 0.12
+        }
+      ]
+    },
+    "ascension:vitality": {
+      "flat": [
+        {
+          "id": "ascension:3_heaven_golden_sage_monkey_vitality_base",
+          "value": 3.0
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:3_heaven_golden_sage_monkey_vitality_modifier",
+          "operation_group": 0,
+          "value": 0.1
+        }
+      ]
+    },
+    "ascension:agility": {
+      "flat": [
+        {
+          "id": "ascension:3_heaven_golden_sage_monkey_agility_base",
+          "value": 2.5
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:3_heaven_golden_sage_monkey_agility_modifier",
+          "operation_group": 0,
+          "value": 0.12
+        }
+      ]
+    }
+  },
+  "path_bonus": {
+    "ascension:affinity": {
+      "ascension:foundation/body": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_golden_sage_monkey_affinity_foundation_body_base",
+            "value": 2.7
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/earth": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_golden_sage_monkey_affinity_elemental_earth_base",
+            "value": 3.0
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:weapon/fist": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_golden_sage_monkey_affinity_weapon_fist_base",
+            "value": 2.5
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:weapon/staff": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_golden_sage_monkey_affinity_weapon_staff_base",
+            "value": 2.5
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/yang": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_golden_sage_monkey_affinity_elemental_yang_base",
+            "value": 1.5
+          }
+        ],
+        "multiplier": []
+      }
+    },
+    "ascension:authority": {
+      "ascension:foundation/body": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_golden_sage_monkey_authority_foundation_body_base",
+            "value": 0.24
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/earth": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_golden_sage_monkey_authority_elemental_earth_base",
+            "value": 0.08
+          }
+        ],
+        "multiplier": []
+      }
+    }
+  },
+  "item_tooltip": {
+    "theme": "ascension:physique_essence",
+    "template": "ascension:default_physique_essence",
+    "rank": "ascension:heaven"
+  }
+}
