@@ -5,8 +5,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 
+import net.neoforged.bus.api.Event;
 import net.zic.ascension.api.ascension.core.requirement.RequirementHolder;
 import net.zic.ascension.api.ascension.datapack.bloodline.BloodlineType;
+import net.zic.ascension.api.rpg_engine.event_dispatch.Dispatchable;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
 import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
@@ -23,7 +25,6 @@ import java.util.Optional;
  * @param <D> the data this bloodline creates and runs on
  */
 public interface Bloodline<D extends BloodlineData> {
-
 
     BloodlineType getType();
 

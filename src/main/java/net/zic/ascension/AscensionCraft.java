@@ -16,6 +16,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zic.ascension.api.ascension.core.CoreAttachments;
 import net.zic.ascension.api.ascension.core.CoreDataSources;
+import net.zic.ascension.api.rpg_engine.RPGEngineAttachments;
 import net.zic.ascension.common.ModCreativeModeTabs;
 import net.zic.ascension.common.blocks.ModBlocks;
 import net.zic.ascension.common.blocks.entity.AscBlockEntities;
@@ -115,6 +116,9 @@ public class AscensionCraft {
     public void register(IEventBus modEventBus){
         COMPONENTS.register(modEventBus);
         RECIPES.register(modEventBus);
+
+        RPGEngineAttachments.register(modEventBus);
+
         CoreDataSources.register(modEventBus);
         CoreAttachments.register(modEventBus);
         WorldProtectionStorage.register(modEventBus);
