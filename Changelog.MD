@@ -8,20 +8,26 @@
 ## Ascension Version 0.2.4 Snapshot 26.1.2
 
 ### Added
-*
+* One new Technique
+* Four new physiques
+* Added Stone Monkey Physique to Jungle Temple chest loot [TEMP]
+* Added the ascension:evolution_technique technique type, supporting technique replacement, configurable evolution requirements and mapped skill mastery inheritance
+* Added the reusable ascension:launch skill action with configurable horizontal and vertical velocity scaling and optional player animations
+* Added synchronised one-shot player animation capability
 
 ### Removed
 *
 
 ### Changes
-*
-
+* Reworked Martial Transcendence Volumes I–III and made them evolvable
+* Reworked the Stone Monkey Physique with intrinsic skills and two different evolutionary paths
 
 ### Fixes
 *
 
 ### Technical Changes
-*
+* Technique evolution can replace an existing technique even when all technique slots are occupied, preserving cultivation progress and transferring applicable skill mastery and tempering
+* Bloodline and physique evolution definitions now support multiple evolutionary destinations, alternative catalysts and general requirement types
 
 ---
 
