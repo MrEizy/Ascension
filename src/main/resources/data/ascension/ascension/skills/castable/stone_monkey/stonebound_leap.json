@@ -1,0 +1,53 @@
+{
+  "type": "ascension:active",
+  "name": {
+    "translate": "ascension.skill.stonebound_leap.name"
+  },
+  "description": {
+    "translate": "ascension.skill.stonebound_leap.desc"
+  },
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "actions": [
+    {
+      "type": "ascension:move",
+      "mode": "directional",
+      "direction": "look",
+      "distance": {
+        "base": 3.5,
+        "per_mastery": 0.55,
+        "maximum": 7.0
+      },
+      "include_vertical": true,
+      "collision": "stop_before_collision",
+      "preserve_velocity": false,
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:particles",
+      "particle": "minecraft:poof",
+      "count": 10,
+      "spread": 0.4,
+      "speed": 0.05,
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:entity.breeze.jump",
+      "volume": 0.45,
+      "pitch": 0.9,
+      "subject": "caster"
+    }
+  ],
+  "cost": {
+    "resource": "ascension:stamina",
+    "amount": 3
+  },
+  "cooldown": {
+    "base": 55,
+    "per_mastery": -4,
+    "minimum": 35
+  }
+}

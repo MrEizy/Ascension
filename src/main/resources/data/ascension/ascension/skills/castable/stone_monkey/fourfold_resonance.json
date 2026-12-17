@@ -1,0 +1,133 @@
+{
+  "type": "ascension:active_advanced",
+  "name": {
+    "translate": "ascension.skill.fourfold_resonance.name"
+  },
+  "description": {
+    "translate": "ascension.skill.fourfold_resonance.desc"
+  },
+  "target": {
+    "type": "ascension:radial",
+    "radius": {
+      "base": 6,
+      "per_mastery": 0.65,
+      "maximum": 10
+    },
+    "maximum_targets": 16,
+    "sort": "nearest",
+    "filter": {
+      "relations": [
+        "hostile",
+        "neutral"
+      ]
+    }
+  },
+  "require_targets": false,
+  "actions": [
+    {
+      "type": "ascension:render",
+      "kind": "wave",
+      "subject": "caster",
+      "follow": false,
+      "duration": 18,
+      "fade_in": 1,
+      "fade_out": 8,
+      "size": {
+        "radius": {
+          "base": 6,
+          "per_mastery": 0.65,
+          "maximum": 10
+        }
+      },
+      "style": {
+        "color": "#B6A0F5",
+        "air": true
+      },
+      "wave_speed": 9.0,
+      "audience": {
+        "targets": "tracking"
+      }
+    },
+    {
+      "type": "ascension:particle_shape",
+      "subject": "caster",
+      "shape": {
+        "type": "ring",
+        "radius": {
+          "base": 6,
+          "per_mastery": 0.65,
+          "maximum": 10
+        },
+        "points": 48,
+        "offset": [
+          0,
+          0.15,
+          0
+        ],
+        "frame": "world"
+      },
+      "emitter": {
+        "particle": "minecraft:dust",
+        "color": "#B6A0F5",
+        "size": 1.2,
+        "motion": "radial_out",
+        "speed": 0.07
+      },
+      "anim": {
+        "duration": 10,
+        "grow_from": 0.15
+      }
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 1.1,
+      "pitch": 0.5,
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:damage",
+      "base": {
+        "base": 6,
+        "per_mastery": 1.2
+      },
+      "stats": {
+        "ascension:spirit": 0.2
+      },
+      "minimum": 1.0,
+      "classifications": [
+        "ascension:skill",
+        "ascension:soul",
+        "ascension:area"
+      ],
+      "path": "ascension:foundation/soul"
+    },
+    {
+      "type": "ascension:stagger",
+      "action": "apply",
+      "amount": {
+        "base": 8,
+        "per_mastery": 1.5
+      },
+      "definition": "ascension:stone_monkey",
+      "subject": "target"
+    },
+    {
+      "type": "ascension:particles",
+      "particle": "minecraft:end_rod",
+      "count": 12,
+      "spread": 0.5,
+      "speed": 0.07,
+      "subject": "target"
+    }
+  ],
+  "cost": {
+    "resource": "ascension:qi",
+    "amount": 24
+  },
+  "cooldown": {
+    "base": 125,
+    "per_mastery": -7,
+    "minimum": 85
+  }
+}

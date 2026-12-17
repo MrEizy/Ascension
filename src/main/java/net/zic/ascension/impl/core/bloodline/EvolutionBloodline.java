@@ -18,7 +18,7 @@ import java.util.Optional;
  * Assumes SimpleBloodline is not final and has the public constructor SimpleBloodlineType uses.
  */
 public class EvolutionBloodline extends SimpleBloodline implements Evolving {
-    private final EvolutionRequirements evolution;
+    private final List<EvolutionRequirements> evolutions;
 
     public EvolutionBloodline(
             Component name,
@@ -27,15 +27,15 @@ public class EvolutionBloodline extends SimpleBloodline implements Evolving {
             ProgressActionHolder purityHandler,
             Optional<AscensionItemTooltipDefinition> itemTooltip,
             RequirementHolder requirements,
-            EvolutionRequirements evolution
+            List<EvolutionRequirements> evolutions
     ) {
         super(name, description, paths, purityHandler, itemTooltip, requirements);
-        this.evolution = evolution;
+        this.evolutions = List.copyOf(evolutions);
     }
 
     @Override
-    public EvolutionRequirements evolution() {
-        return evolution;
+    public List<EvolutionRequirements> evolutions() {
+        return evolutions;
     }
 
     @Override

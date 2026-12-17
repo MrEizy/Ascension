@@ -751,6 +751,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.evolution.success", "Ascended into %s");
         add("ascension.evolution.fail.unknown_target", "The ascension target does not exist");
         add("ascension.evolution.fail.cannot_add", "The ascension could not be applied");
+        add("ascension.evolution.requires.additional", "The inheritance has not met its additional evolution requirements");
         add("ascension.evolution.requires.path", "Requires the path: %s");
 
 
@@ -1722,6 +1723,18 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.thunder_skip.desc", "Accelerate along the direction of sight in a sudden flash of lightning.");
         add("ascension.skill.stoneward_guard.name", "Stoneward Guard");
         add("ascension.skill.stoneward_guard.desc", "Condense body qi into a temporary barrier that absorbs incoming blows.");
+        add("ascension.skill.fourfold_resonance.desc", "Release a spiritual shockwave that damages nearby enemies and disturbs their stance.");
+        add("ascension.skill.fourfold_resonance.name", "Fourfold Resonance");
+        add("ascension.skill.golden_stone_mantle.desc", "Gather golden martial essence into a temporary mantle that absorbs a portion of incoming damage.");
+        add("ascension.skill.golden_stone_mantle.name", "Golden Stone Mantle");
+        add("ascension.skill.echoes_of_the_world.desc", "Send out a spiritual echo that reveals nearby living entities, even those concealed by terrain.");
+        add("ascension.skill.echoes_of_the_world.name", "Echoes of the World");
+        add("ascension.skill.mountain_breaking_palm.desc", "Strike a target with concentrated bodily force and disturb its stance.");
+        add("ascension.skill.mountain_breaking_palm.name", "Mountain-Breaking Palm");
+        add("ascension.skill.stonebound_leap.desc", "Spring forward with the agility of a stone-born monkey, stopping before solid obstacles.");
+        add("ascension.skill.stonebound_leap.name", "Stonebound Leap");
+        add("ascension.skill.stone_skin.desc", "The stone-born body slightly reduces damage and resists stagger.");
+        add("ascension.skill.stone_skin.name", "Stone Skin");
         add("ascension.skill.living_canopy.name", "Living Canopy");
         add("ascension.skill.living_canopy.desc", "Raise a veil of wood qi that cushions incoming damage while it remains intact.");
 
@@ -2219,8 +2232,16 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.physique.myriad_poison_vessel.name", "Myriad Poison Vessel");
         add("ascension.physique.special_essence_bone.desc", "You possess a Special Essence Bone, granting extraordinary sensitivity to Essence and a natural talent for drawing it inward.");
         add("ascension.physique.special_essence_bone.name", "Special Essence Bone");
-        add("ascension.physique.stone_monkey.desc", "Born from stone and wild heaven, this physique is grounded in earth yet unnervingly quick and limber.");
+        add("ascension.physique.stone_monkey.desc", "Born from stone and wild heaven, this physique grants a nimble body and stone-like resilience. Its dormant potential may awaken through martial tempering or spiritual perception.");
         add("ascension.physique.stone_monkey.name", "Stone Monkey");
+        add("ascension.physique.four_eared_spirit_macaque.desc", "Four spiritual ears discern the trembling voices of the world. The macaque turns those echoes into a disruptive resonance, a distant reflection of a far greater inheritance.");
+        add("ascension.physique.four_eared_spirit_macaque.name", "Four-Eared Spirit Macaque");
+        add("ascension.physique.many_eared_macaque.desc", "The stone-born spirit awakens to the echoes of living things. Its senses extend beyond ordinary sight, while its agile frame remains a relic of its origin.");
+        add("ascension.physique.many_eared_macaque.name", "Many-Eared Macaque");
+        add("ascension.physique.golden_sage_monkey.desc", "Golden essence runs through a body tempered beyond common stone. It can gather its martial will into a protective mantle, but has yet to grasp the inheritance of the Great Sage.");
+        add("ascension.physique.golden_sage_monkey.name", "Golden Sage Monkey");
+        add("ascension.physique.spirit_sage_monkey.desc", "The stone-born vessel awakens a martial spirit. Its supple limbs and hardened bones answer the will with the force of a mountain.");
+        add("ascension.physique.spirit_sage_monkey.name", "Spirit Sage Monkey");
         add("ascension.physique.thunderforged_body.desc", "Lightning courses through every muscle and tendon. Violent currents forge the body instead of tearing it apart.");
         add("ascension.physique.thunderforged_body.name", "Thunderforged Body");
         add("ascension.physique.twisted_vessels.desc", "Meridians born twisted and coiled around themselves. Qi circulates awkwardly, yet the same warped channels seem able to contain startling spiritual pressure.");

@@ -1,5 +1,6 @@
 package net.zic.ascension.impl.core.evolution;
 
+import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -7,6 +8,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
+import net.zic.ascension.api.ascension.core.requirement.RequirementHolder;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.impl.core.connection.ConnectionRequirements;
@@ -31,7 +33,8 @@ import java.util.Optional;
  * Every requirement that is set has to be met.
  */
 public record EvolutionRequirements(Identifier into, List<Identifier> catalysts, List<Identifier> absorbCatalysts, int minPurity,
-                                    int resultPurity, Optional<RealmRequirement> realm, List<Identifier> paths) {
+                                    int resultPurity, Optional<RealmRequirement> realm, List<Identifier> paths,
+                                    RequirementHolder requirements) {
 
     public static final Codec<EvolutionRequirements> BLOODLINE_CODEC = RecordCodecBuilder.<EvolutionRequirements>create(instance -> instance.group(
             Identifier.CODEC.fieldOf("into").forGetter(EvolutionRequirements::into),
@@ -40,7 +43,8 @@ public record EvolutionRequirements(Identifier into, List<Identifier> catalysts,
             Codec.intRange(1, 100).optionalFieldOf("purity", 0).forGetter(EvolutionRequirements::minPurity),
             Codec.intRange(1, 100).optionalFieldOf("result_purity", 1).forGetter(EvolutionRequirements::resultPurity),
             RealmRequirement.CODEC.optionalFieldOf("realm").forGetter(EvolutionRequirements::realm),
-            ConnectionRequirements.IDS.optionalFieldOf("path", List.of()).forGetter(EvolutionRequirements::paths)
+            ConnectionRequirements.IDS.optionalFieldOf("path", List.of()).forGetter(EvolutionRequirements::paths),
+            RequirementHolder.CODEC.optionalFieldOf("requirements", RequirementHolder.EMPTY).forGetter(EvolutionRequirements::requirements)
     ).apply(instance, EvolutionRequirements::new)).flatXmap(EvolutionRequirements::needsCatalyst, DataResult::success);
 
     public static final Codec<EvolutionRequirements> PHYSIQUE_CODEC = RecordCodecBuilder.<EvolutionRequirements>create(instance -> instance.group(
@@ -48,15 +52,32 @@ public record EvolutionRequirements(Identifier into, List<Identifier> catalysts,
             ConnectionRequirements.IDS.optionalFieldOf("catalyst", List.of()).forGetter(EvolutionRequirements::catalysts),
             ConnectionRequirements.IDS.optionalFieldOf("absorb_catalyst", List.of()).forGetter(EvolutionRequirements::absorbCatalysts),
             RealmRequirement.CODEC.optionalFieldOf("realm").forGetter(EvolutionRequirements::realm),
-            ConnectionRequirements.IDS.optionalFieldOf("path", List.of()).forGetter(EvolutionRequirements::paths)
-    ).apply(instance, (into, catalysts, absorbCatalysts, realm, paths) ->
-            new EvolutionRequirements(into, catalysts, absorbCatalysts, 0, 1, realm, paths))).flatXmap(EvolutionRequirements::needsCatalyst, DataResult::success);
+            ConnectionRequirements.IDS.optionalFieldOf("path", List.of()).forGetter(EvolutionRequirements::paths),
+            RequirementHolder.CODEC.optionalFieldOf("requirements", RequirementHolder.EMPTY).forGetter(EvolutionRequirements::requirements)
+    ).apply(instance, (into, catalysts, absorbCatalysts, realm, paths, requirements) ->
+            new EvolutionRequirements(into, catalysts, absorbCatalysts, 0, 1, realm, paths, requirements))).flatXmap(EvolutionRequirements::needsCatalyst, DataResult::success);
+
+    public static final Codec<List<EvolutionRequirements>> BLOODLINE_ROUTES_CODEC = routesCodec(BLOODLINE_CODEC);
+    public static final Codec<List<EvolutionRequirements>> PHYSIQUE_ROUTES_CODEC = routesCodec(PHYSIQUE_CODEC);
+
+    private static Codec<List<EvolutionRequirements>> routesCodec(Codec<EvolutionRequirements> route) {
+        return Codec.either(route, route.listOf()).<List<EvolutionRequirements>>xmap(
+                either -> either.map(List::of, List::copyOf),
+                routes -> routes.size() == 1 ? Either.left(routes.getFirst()) : Either.right(routes)
+        ).flatXmap(EvolutionRequirements::validateRoutes, EvolutionRequirements::validateRoutes);
+    }
+
+    private static DataResult<List<EvolutionRequirements>> validateRoutes(List<EvolutionRequirements> routes) {
+        if (routes.isEmpty()) return DataResult.error(() -> "An evolving definition needs at least one route");
+        return DataResult.success(List.copyOf(routes));
+    }
 
     public EvolutionRequirements {
         catalysts = catalysts == null ? List.of() : List.copyOf(catalysts);
         absorbCatalysts = absorbCatalysts == null ? List.of() : List.copyOf(absorbCatalysts);
         realm = realm == null ? Optional.empty() : realm;
         paths = paths == null ? List.of() : List.copyOf(paths);
+        requirements = requirements == null ? RequirementHolder.EMPTY : requirements;
     }
 
     private static DataResult<EvolutionRequirements> needsCatalyst(EvolutionRequirements evolution) {
@@ -88,6 +109,9 @@ public record EvolutionRequirements(Identifier into, List<Identifier> catalysts,
             RealmRequirement required = realm.get();
             return Component.translatable("ascension.evolution.requires.realm",
                     ConnectionRequirements.pathName(required.path(), access), required.majorRealm(), required.minorRealm());
+        }
+        if (!requirements.test(source)) {
+            return Component.translatable("ascension.evolution.requires.additional");
         }
         return null;
     }

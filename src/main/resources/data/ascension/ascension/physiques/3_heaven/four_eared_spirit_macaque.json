@@ -1,0 +1,161 @@
+{
+  "type": "ascension:simple",
+  "name": {
+    "translate": "ascension.physique.four_eared_spirit_macaque.name"
+  },
+  "description": {
+    "translate": "ascension.physique.four_eared_spirit_macaque.desc"
+  },
+  "paths": [
+    "ascension:foundation/body",
+    "ascension:elemental/earth",
+    "ascension:foundation/soul",
+    "ascension:elemental/sound",
+    "ascension:elemental/illusion"
+  ],
+  "skills": [
+    "ascension:passive/stone_monkey/stone_skin",
+    "ascension:castable/stone_monkey/stonebound_leap",
+    "ascension:castable/stone_monkey/echoes_of_the_world",
+    "ascension:castable/stone_monkey/fourfold_resonance"
+  ],
+  "stats": {
+    "ascension:strength": {
+      "flat": [
+        {
+          "id": "ascension:3_heaven_four_eared_spirit_macaque_strength_base",
+          "value": 1.5
+        }
+      ],
+      "multiplier": []
+    },
+    "ascension:vitality": {
+      "flat": [
+        {
+          "id": "ascension:3_heaven_four_eared_spirit_macaque_vitality_base",
+          "value": 2.0
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:3_heaven_four_eared_spirit_macaque_vitality_modifier",
+          "operation_group": 0,
+          "value": 0.05
+        }
+      ]
+    },
+    "ascension:agility": {
+      "flat": [
+        {
+          "id": "ascension:3_heaven_four_eared_spirit_macaque_agility_base",
+          "value": 3.0
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:3_heaven_four_eared_spirit_macaque_agility_modifier",
+          "operation_group": 0,
+          "value": 0.13
+        }
+      ]
+    },
+    "ascension:spirit": {
+      "flat": [
+        {
+          "id": "ascension:3_heaven_four_eared_spirit_macaque_spirit_base",
+          "value": 4.5
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:3_heaven_four_eared_spirit_macaque_spirit_modifier",
+          "operation_group": 0,
+          "value": 0.13
+        }
+      ]
+    }
+  },
+  "path_bonus": {
+    "ascension:affinity": {
+      "ascension:foundation/body": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_four_eared_spirit_macaque_affinity_foundation_body_base",
+            "value": 1.0
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/earth": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_four_eared_spirit_macaque_affinity_elemental_earth_base",
+            "value": 1.5
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:weapon/fist": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_four_eared_spirit_macaque_affinity_weapon_fist_base",
+            "value": 1.0
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:foundation/soul": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_four_eared_spirit_macaque_affinity_foundation_soul_base",
+            "value": 2.8
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/sound": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_four_eared_spirit_macaque_affinity_elemental_sound_base",
+            "value": 3.5
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/illusion": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_four_eared_spirit_macaque_affinity_elemental_illusion_base",
+            "value": 2.5
+          }
+        ],
+        "multiplier": []
+      }
+    },
+    "ascension:authority": {
+      "ascension:foundation/soul": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_four_eared_spirit_macaque_authority_foundation_soul_base",
+            "value": 0.24
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/sound": {
+        "flat": [
+          {
+            "id": "ascension:3_heaven_four_eared_spirit_macaque_authority_elemental_sound_base",
+            "value": 0.1
+          }
+        ],
+        "multiplier": []
+      }
+    }
+  },
+  "item_tooltip": {
+    "theme": "ascension:physique_essence",
+    "template": "ascension:default_physique_essence",
+    "rank": "ascension:heaven"
+  }
+}

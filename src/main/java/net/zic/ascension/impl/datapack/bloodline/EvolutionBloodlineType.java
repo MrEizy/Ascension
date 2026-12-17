@@ -28,7 +28,7 @@ public class EvolutionBloodlineType extends BloodlineType {
                 ProgressActionHolder.PROGRESS_HOLDER_CODEC.fieldOf("purity_handler").forGetter(SimpleBloodline::getHolder),
                 AscensionItemTooltipDefinition.CODEC.optionalFieldOf("item_tooltip").forGetter(SimpleBloodline::itemTooltip),
                 RequirementHolder.CODEC.optionalFieldOf("requirements", RequirementHolder.EMPTY).forGetter(SimpleBloodline::requirements),
-                EvolutionRequirements.BLOODLINE_CODEC.fieldOf("evolution").forGetter(EvolutionBloodline::evolution)
+                EvolutionRequirements.BLOODLINE_ROUTES_CODEC.fieldOf("evolution").forGetter(EvolutionBloodline::evolutions)
         ).apply(instance, EvolutionBloodline::new));
     }
 }

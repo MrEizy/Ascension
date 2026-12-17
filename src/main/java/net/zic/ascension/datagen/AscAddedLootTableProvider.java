@@ -63,6 +63,7 @@ public class AscAddedLootTableProvider implements LootTableSubProvider {
     public static final ResourceKey<LootTable> OCELOT_GALE_CHEETAH_MERIDIANS_PHYSIQUE = key("added_loot/physiques/ocelot_gale_cheetah_meridians_physique");
     public static final ResourceKey<LootTable> DESERT_PYRAMID_GOLDEN_SUN_HEART_PHYSIQUE = key("added_loot/physiques/desert_pyramid_golden_sun_heart_physique");
     public static final ResourceKey<LootTable> JUNGLE_TEMPLE_HUNDRED_VENOM_DANTIAN_PHYSIQUE = key("added_loot/physiques/jungle_temple_hundred_venom_dantian_physique");
+    public static final ResourceKey<LootTable> JUNGLE_TEMPLE_STONE_MONKEY_PHYSIQUE = key("added_loot/physiques/jungle_temple_stone_monkey_physique");
     public static final ResourceKey<LootTable> IGLOO_ICE_SOUL_BODY_FLAWED_PHYSIQUE = key("added_loot/physiques/igloo_ice_soul_body_flawed_physique");
     public static final ResourceKey<LootTable> NETHER_FORTRESS_JADE_FURNACE_PHYSIQUE = key("added_loot/physiques/nether_fortress_jade_furnace_physique");
     public static final ResourceKey<LootTable> LLAMA_LION_ROAR_CHEST_PHYSIQUE = key("added_loot/physiques/llama_lion_roar_chest_physique");
@@ -196,6 +197,8 @@ public class AscAddedLootTableProvider implements LootTableSubProvider {
                 .withPool(physiquePool(AscensionCraft.prefix("2_profound/golden_sun_heart_physique"))));
         consumer.accept(JUNGLE_TEMPLE_HUNDRED_VENOM_DANTIAN_PHYSIQUE, LootTable.lootTable()
                 .withPool(physiquePool(AscensionCraft.prefix("2_profound/hundred_venom_dantian_physique"))));
+        consumer.accept(JUNGLE_TEMPLE_STONE_MONKEY_PHYSIQUE, LootTable.lootTable()
+                .withPool(physiquePool(AscensionCraft.prefix("1_ordinary/stone_monkey"))));
         consumer.accept(IGLOO_ICE_SOUL_BODY_FLAWED_PHYSIQUE, LootTable.lootTable()
                 .withPool(physiquePool(AscensionCraft.prefix("2_profound/ice_soul_body_flawed_physique"))));
         consumer.accept(NETHER_FORTRESS_JADE_FURNACE_PHYSIQUE, LootTable.lootTable()
