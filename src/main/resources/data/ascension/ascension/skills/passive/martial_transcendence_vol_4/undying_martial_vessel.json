@@ -1,0 +1,62 @@
+{
+  "type": "ascension:passive",
+  "name": {
+    "translate": "ascension.skill.undying_martial_vessel.name"
+  },
+  "description": {
+    "translate": "ascension.skill.undying_martial_vessel.desc"
+  },
+  "modifiers": [
+    {
+      "type": "ascension:stats",
+      "stats": {
+        "ascension:strength": {
+          "flat": [],
+          "multiplier": [
+            {
+              "id": "ascension:undying_martial_vessel_strength",
+              "operation_group": 0,
+              "value": 0.26
+            }
+          ]
+        },
+        "ascension:vitality": {
+          "flat": [],
+          "multiplier": [
+            {
+              "id": "ascension:undying_martial_vessel_vitality",
+              "operation_group": 0,
+              "value": 0.26
+            }
+          ]
+        },
+        "ascension:agility": {
+          "flat": [],
+          "multiplier": [
+            {
+              "id": "ascension:undying_martial_vessel_agility",
+              "operation_group": 0,
+              "value": 0.14
+            }
+          ]
+        },
+        "ascension:spirit": {
+          "flat": [],
+          "multiplier": [
+            {
+              "id": "ascension:undying_martial_vessel_spirit",
+              "operation_group": 0,
+              "value": 0.1
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "ascension:defense",
+      "flat_reduction": 1.8,
+      "percentage_reduction": 0.12,
+      "stagger_resistance": 0.3
+    }
+  ]
+}
