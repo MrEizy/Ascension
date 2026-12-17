@@ -525,7 +525,6 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
 
         // Village
         addTechnique("ordinary/martial_transcendence_vol_1_from_village", "chests/village/village_plains_house", AscAddedLootTableProvider.ORDINARY_MARTIAL_VOL_1, 0.18f);
-        addTechnique("ordinary/qi_coatings_leftovers_from_village", "chests/village/village_snowy_house", AscAddedLootTableProvider.ORDINARY_QI_COATINGS_LEFTOVERS, 0.17f);
 
         // Woodland Mansion
         addTechnique("ordinary/nine_paths_of_truth_from_mansion", "chests/woodland_mansion", AscAddedLootTableProvider.ORDINARY_NINE_PATHS, 0.22f);
