@@ -30,6 +30,11 @@ public class AscensionTechniqueTypes {
             AlchemyTechniqueType::new
     );
 
+    public static final DeferredHolder<TechniqueType, TechniqueType> EVOLUTION_TECHNIQUE_TYPE = TECHNIQUE_TYPES.register(
+            "evolution_technique",
+            EvolutionTechniqueType::new
+    );
+
     public static void register(IEventBus eventBus){
 
         TECHNIQUE_TYPES.register(eventBus);

@@ -1,0 +1,81 @@
+{
+  "type": "ascension:active",
+  "name": {
+    "translate": "ascension.skill.world_shaking_shockwave.name"
+  },
+  "description": {
+    "translate": "ascension.skill.world_shaking_shockwave.desc"
+  },
+  "target": {
+    "type": "ascension:radial",
+    "radius": {
+      "base": 5.5,
+      "per_mastery": 0.5
+    },
+    "maximum_targets": 0,
+    "sort": "nearest",
+    "filter": {
+      "relations": [
+        "neutral",
+        "hostile"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "ascension:damage",
+      "base": {
+        "base": 10.0,
+        "per_mastery": 1.8
+      },
+      "stats": {
+        "ascension:strength": 0.28,
+        "ascension:vitality": 0.11
+      },
+      "minimum": 4.0,
+      "classifications": [
+        "ascension:skill",
+        "ascension:body",
+        "ascension:area"
+      ],
+      "path": "ascension:foundation/body"
+    },
+    {
+      "type": "ascension:stagger",
+      "action": "apply",
+      "amount": 20,
+      "definition": "ascension:martial_transcendence",
+      "subject": "target"
+    },
+    {
+      "type": "ascension:particles",
+      "particle": "minecraft:poof",
+      "count": 32,
+      "spread": 1.2,
+      "speed": 0.12,
+      "subject": "target"
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:entity.generic.explode",
+      "volume": 0.6,
+      "pitch": 0.85,
+      "subject": "caster"
+    }
+  ],
+  "cost": [
+    {
+      "resource": "ascension:stamina",
+      "amount": 10.0
+    },
+    {
+      "resource": "ascension:qi",
+      "amount": 8.0
+    }
+  ],
+  "cooldown": {
+    "base": 112,
+    "per_mastery": -7,
+    "minimum": 72
+  }
+}

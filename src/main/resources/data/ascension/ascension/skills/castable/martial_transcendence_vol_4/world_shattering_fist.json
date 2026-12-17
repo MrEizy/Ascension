@@ -1,0 +1,102 @@
+{
+  "type": "ascension:active",
+  "name": {
+    "translate": "ascension.skill.world_shattering_fist.name"
+  },
+  "description": {
+    "translate": "ascension.skill.world_shattering_fist.desc"
+  },
+  "cast": {
+    "mode": "charge",
+    "minimum_ticks": 10,
+    "maximum_ticks": 45,
+    "movement": {
+      "horizontal_drag": 0.4,
+      "disable_sprinting": true
+    },
+    "interruption": {
+      "damage_threshold": 24,
+      "accumulation_window": 20,
+      "release_after_minimum": true
+    }
+  },
+  "target": {
+    "type": "ascension:ray",
+    "range": 5.5,
+    "width": 1.0,
+    "filter": {
+      "relations": [
+        "neutral",
+        "hostile"
+      ]
+    }
+  },
+  "actions": [
+    {
+      "type": "ascension:damage",
+      "base": {
+        "base": 13.0,
+        "per_mastery": 2.0,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:charge"
+            },
+            "scale": 18.0
+          }
+        ]
+      },
+      "stats": {
+        "ascension:strength": {
+          "base": 0.36,
+          "per_mastery": 0.025
+        },
+        "ascension:vitality": 0.11
+      },
+      "minimum": 7.0,
+      "classifications": [
+        "ascension:skill",
+        "ascension:melee",
+        "ascension:body"
+      ],
+      "path": "ascension:foundation/body"
+    },
+    {
+      "type": "ascension:stagger",
+      "action": "apply",
+      "amount": 38,
+      "definition": "ascension:martial_transcendence",
+      "subject": "target"
+    },
+    {
+      "type": "ascension:particles",
+      "particle": "minecraft:end_rod",
+      "count": 30,
+      "spread": 0.7,
+      "speed": 0.1,
+      "subject": "target"
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:entity.player.attack.knockback",
+      "volume": 0.8,
+      "pitch": 0.65,
+      "subject": "target"
+    }
+  ],
+  "cost": [
+    {
+      "resource": "ascension:stamina",
+      "amount": 13.0
+    },
+    {
+      "resource": "ascension:qi",
+      "amount": 12.0
+    }
+  ],
+  "cooldown": {
+    "base": 170,
+    "per_mastery": -10,
+    "minimum": 80
+  }
+}

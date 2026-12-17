@@ -37,6 +37,16 @@ public class TechniqueHolder implements DataSourceInstance<TechniqueDataSource> 
         return true;
     }
 
+    public boolean replaceTechniques(Set<Identifier> previous, TechniqueInstance<?> replacement) {
+        if (replacement == null || previous.isEmpty() || hasTechnique(replacement.getTechniqueId())
+                || !techniques.keySet().containsAll(previous)
+                || techniques.size() - previous.size() >= MAX_TECHNIQUES) {
+            return false;
+        }
+        previous.forEach(this::removeTechnique);
+        return addTechnique(replacement);
+    }
+
     public boolean removeTechnique(Identifier technique) {
         if (!hasTechnique(technique)) {
             return false;

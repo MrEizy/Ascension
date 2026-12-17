@@ -27,6 +27,21 @@ public final class SkillProgressionService {
         );
     }
 
+    public static boolean inheritProgression(OriginSource source, Identifier skillId, SkillProgressionSnapshot inherited) {
+        return mutate(source, skillId, SkillEvent.ProgressionChanged.Reason.TRAINED_PROGRESSION, (skill, data) -> {
+            int maximum = Math.max(1, skill.getMaximumProgression());
+            int trained = clamp(inherited.trainedProgression(), 1, maximum);
+            double experience = trained >= maximum ? 0.0D : inherited.experience();
+            if (trained < data.getTrainedProgression()
+                    || (trained == data.getTrainedProgression() && experience <= data.getExperience())) {
+                return false;
+            }
+            data.setTrainedProgression(trained);
+            data.setExperience(experience);
+            return true;
+        });
+    }
+
     public static boolean addExperience(OriginSource source, Identifier skillId, double amount) {
         if (!Double.isFinite(amount) || amount <= 0.0D) {
             return false;

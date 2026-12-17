@@ -1,5 +1,5 @@
 {
-  "type": "ascension:simple_technique",
+  "type": "ascension:evolution_technique",
   "name": {
     "translate": "ascension.technique.martial_transcendence_vol_3.name"
   },
@@ -32,6 +32,7 @@
       "skills": [
         "ascension:body_cultivation/martial_transcendence_vol_3",
         "ascension:passive/martial_transcendence_vol_3/body_beyond_mortal_limits",
+        "ascension:castable/martial_transcendence_vol_2/bone_resonance_strike",
         "ascension:castable/martial_transcendence_vol_3/transcendent_body_shockwave",
         "ascension:castable/martial_transcendence_vol_3/heaven_breaking_fist"
       ]
@@ -52,7 +53,7 @@
           "flat": [
             {
               "id": "ascension:martial_transcendence_vol_3_learn_flat_vitality",
-              "value": 1.0
+              "value": 1.5
             }
           ],
           "multiplier": []
@@ -62,15 +63,32 @@
   ],
   "stats_per_realm": {
     "ascension:strength": {
-      "profile": "ascension:heaven/primary"
+      "flat": 0.26,
+      "multiplier": 0.04
     },
     "ascension:vitality": {
-      "profile": "ascension:heaven/secondary"
+      "flat": 0.0675,
+      "multiplier": 0.0133333333
     }
   },
   "item_tooltip": {
     "theme": "ascension:technique_manual",
     "template": "ascension:default_cultivation_technique",
     "rank": "ascension:heaven"
+  },
+  "evolves_from": "ascension:2_profound/martial_transcendence_vol_2",
+  "requirements": [
+    {
+      "type": "ascension:path_realm",
+      "path": "ascension:foundation/body",
+      "minimum_major_realm": 5,
+      "minimum_minor_realm": 2
+    }
+  ],
+  "skill_inheritance": {
+    "ascension:body_cultivation/martial_transcendence_vol_1": "ascension:body_cultivation/martial_transcendence_vol_3",
+    "ascension:body_cultivation/martial_transcendence_vol_2": "ascension:body_cultivation/martial_transcendence_vol_3",
+    "ascension:castable/martial_transcendence_vol_1/transcendent_impact": "ascension:castable/martial_transcendence_vol_2/bone_resonance_strike",
+    "ascension:castable/martial_transcendence_vol_2/bone_resonance_strike": "ascension:castable/martial_transcendence_vol_2/bone_resonance_strike"
   }
 }
