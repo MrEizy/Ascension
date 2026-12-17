@@ -18,6 +18,7 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
+import net.zic.ascension.client.animation.PlayerAnimations;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -45,7 +46,8 @@ public final class PlayerAppearanceGeoRenderer {
         AttachmentRenderer renderer = RENDERERS.computeIfAbsent(part, key -> new AttachmentRenderer(key, texture));
         AttachmentAnimatable animatable = ANIMATABLES.computeIfAbsent(player, key -> new HashMap<>())
                 .computeIfAbsent(part, AttachmentAnimatable::new);
-        animatable.setMoving(player.getDeltaMovement().horizontalDistanceSqr() > 0.001D);
+        animatable.setMoving(!PlayerAnimations.isPlayingOneShot(player)
+                && player.getDeltaMovement().horizontalDistanceSqr() > 0.001D);
         renderer.performRenderPass(animatable, null, poseStack, collector, camera, lightCoords,
                 Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true));
     }

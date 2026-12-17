@@ -27,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 /**
  * Plays player animations: a cast's {@code animation} and its ending, otherwise the cross-legged pose on a cushion. Runs
@@ -71,10 +72,39 @@ public final class PlayerAnimations {
         }
     }
 
+    public static void playOneShot(int entityId, UUID entityUuid, Identifier animation) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null || !(level.getEntity(entityId) instanceof AbstractClientPlayer player)
+                || !player.getUUID().equals(entityUuid) || !player.isAlive() || player.isPassenger()
+                || player.isSleeping() || player.isFallFlying()) {
+            return;
+        }
+        if (level != activeLevel) {
+            PLAYING.clear();
+            activeLevel = level;
+        }
+        play(player, new Playing(animation, null, false, false, false, player.tickCount), 0.0F);
+    }
+
+    public static boolean isPlayingOneShot(AbstractClientPlayer player) {
+        Playing current = PLAYING.get(player);
+        return current != null && oneShotActive(player, current);
+    }
+
+    private static boolean oneShotActive(AbstractClientPlayer player, Playing playing) {
+        return playing.oneShot() && (player.tickCount - playing.oneShotStartedAt() <= 2 || isActive(player));
+    }
+
     private static void update(AbstractClientPlayer player, boolean local) {
         boolean seated = player.getVehicle() instanceof CushionEntity;
         Playing current = PLAYING.get(player);
         boolean disturbed = !seated && (player.hurtTime > 0 || moved(player));
+        if (current != null && current.oneShot()
+                && (!player.isAlive() || player.isPassenger() || player.isSleeping() || player.isFallFlying())) {
+            stop(player);
+            PLAYING.remove(player);
+            current = null;
+        }
 
         CastAnimation cast = castAnimation(player, local);
         if (cast != null && cast.seatedOnly() && !seated) {
@@ -85,7 +115,7 @@ public final class PlayerAnimations {
             if (current != null && current.interrupted() && current.cast() == cast) {
                 return;
             }
-            boolean started = current != null && !current.ending() && cast.id().equals(current.id());
+            boolean started = current != null && !current.oneShot() && !current.ending() && cast.id().equals(current.id());
             if (disturbed) {
                 // not started yet: wait until the player is still
                 if (started) {
@@ -105,6 +135,10 @@ public final class PlayerAnimations {
                 }
                 play(player, new Playing(cast.id(), cast, false, seated, false), startTick);
             }
+            return;
+        }
+
+        if (current != null && oneShotActive(player, current)) {
             return;
         }
 
@@ -201,6 +235,14 @@ public final class PlayerAnimations {
      * @param seated      whether the player was on a cushion when it started
      * @param interrupted cut off by moving or being hit
      */
-    private record Playing(Identifier id, @Nullable CastAnimation cast, boolean ending, boolean seated, boolean interrupted) {
+    private record Playing(Identifier id, @Nullable CastAnimation cast, boolean ending, boolean seated, boolean interrupted,
+                           int oneShotStartedAt) {
+        private Playing(Identifier id, @Nullable CastAnimation cast, boolean ending, boolean seated, boolean interrupted) {
+            this(id, cast, ending, seated, interrupted, -1);
+        }
+
+        private boolean oneShot() {
+            return oneShotStartedAt >= 0;
+        }
     }
 }
