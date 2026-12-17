@@ -10,6 +10,10 @@ import net.zic.ascension.api.ascension.core.bloodline.Bloodline;
 import net.zic.ascension.api.ascension.core.bloodline.BloodlineInstance;
 import net.zic.ascension.api.ascension.core.physique.Physique;
 import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
+import net.zic.ascension.api.ascension.core.skill.ProgressingSkillData;
+import net.zic.ascension.api.ascension.core.skill.SkillProgressionResolver;
+import net.zic.ascension.api.ascension.core.skill.SkillProgressionService;
+import net.zic.ascension.api.ascension.core.skill.SkillProgressionSnapshot;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.impl.core.connection.ConnectionRequirements;
 import org.jspecify.annotations.Nullable;
@@ -69,118 +73,122 @@ public final class EvolutionService {
         Component firstFailure = null;
         for (Identifier heldId : List.copyOf(AscensionOriginSourceHelper.getBloodlines(source))) {
             Bloodline<?> definition = CoreRegistries.safeAccess(CoreRegistries.BLOODLINE_REGISTRY, heldId, access);
-            if (!(definition instanceof Evolving evolving) || !evolving.evolution().catalysts().contains(catalystId)) {
-                continue;
-            }
-            EvolutionRequirements evolution = evolving.evolution();
+            if (!(definition instanceof Evolving evolving)) continue;
             int purity = AscensionOriginSourceHelper.getBloodlineData(source, heldId).getPurity();
-            Component failure = evolution.failureMessage(source, access, purity);
-            if (failure == null) {
-                failure = evolveBloodline(player, source, heldId, evolution, access);
-            }
-            if (failure == null) {
-                return Result.EVOLVED;
-            }
-            if (firstFailure == null) {
-                firstFailure = failure;
+            for (EvolutionRequirements evolution : evolving.evolutions()) {
+                if (!evolution.catalysts().contains(catalystId)) continue;
+                Component failure = bloodlineFailure(source, heldId, evolution, access, purity);
+                if (failure == null) failure = evolveBloodline(player, source, heldId, evolution, access);
+                if (failure == null) return Result.EVOLVED;
+                if (firstFailure == null) firstFailure = failure;
             }
         }
-        if (firstFailure != null) {
-            player.sendOverlayMessage(firstFailure);
-            return Result.FAILED;
-        }
-        return Result.NOT_APPLICABLE;
+        return transferResult(player, firstFailure);
     }
 
-    /**
-     * If the physique the player has is an evolution_physique and this item is its catalyst and every requirement is met, the
-     * player evolves into its "into" physique. In every other case nothing happens here (NOT_APPLICABLE), and the transfer item
-     * carries on and swaps to the physique of the item as usual.
-     */
     public static Result tryEvolvePhysique(Player player, OriginSource source, Identifier catalystId, RegistryAccess access) {
         Identifier heldId = AscensionOriginSourceHelper.getPhysiqueId(source);
-        if (heldId == null) {
-            return Result.NOT_APPLICABLE;
-        }
+        if (heldId == null) return Result.NOT_APPLICABLE;
         Physique<?> definition = CoreRegistries.safeAccess(CoreRegistries.PHYSIQUE_REGISTRY, heldId, access);
-        if (!(definition instanceof Evolving evolving) || !evolving.evolution().catalysts().contains(catalystId)) {
-            return Result.NOT_APPLICABLE;
+        if (!(definition instanceof Evolving evolving)) return Result.NOT_APPLICABLE;
+        Component firstFailure = null;
+        for (EvolutionRequirements evolution : evolving.evolutions()) {
+            if (!evolution.catalysts().contains(catalystId)) continue;
+            Component failure = physiqueFailure(source, heldId, evolution, access);
+            if (failure == null) {
+                if (evolvePhysique(player, source, heldId, evolution, access)) {
+                    RECENT_PHYSIQUE.put(player.getUUID(), new RecentEvolution(catalystId, player.level().getGameTime()));
+                    return Result.EVOLVED;
+                }
+                failure = Component.translatable("ascension.evolution.fail.cannot_add");
+            }
+            if (firstFailure == null) firstFailure = failure;
         }
-        EvolutionRequirements evolution = evolving.evolution();
-        if (evolution.failureMessage(source, access, 0) != null || !evolvePhysique(player, source, heldId, evolution, access)) {
-            return Result.NOT_APPLICABLE;
-        }
-        RECENT_PHYSIQUE.put(player.getUUID(), new RecentEvolution(catalystId, player.level().getGameTime()));
-        return Result.EVOLVED;
+        return transferResult(player, firstFailure);
     }
 
-    // ── absorb_catalyst (items and blocks absorbed by an absorption_cultivation skill) ───────
+    private static Result transferResult(Player player, @Nullable Component failure) {
+        if (failure == null) return Result.NOT_APPLICABLE;
+        player.sendOverlayMessage(failure);
+        return Result.FAILED;
+    }
 
-    /**
-     * Whether absorbing this item / block id would evolve anything the player has right now. Changes nothing.
-     */
     public static AbsorbCheck checkAbsorb(OriginSource source, Identifier absorbedId, RegistryAccess access) {
         Component firstFailure = null;
-        boolean possible = false;
-
         Identifier physiqueId = AscensionOriginSourceHelper.getPhysiqueId(source);
         if (physiqueId != null
-                && CoreRegistries.safeAccess(CoreRegistries.PHYSIQUE_REGISTRY, physiqueId, access) instanceof Evolving evolving
-                && evolving.evolution().absorbCatalysts().contains(absorbedId)) {
-            Component failure = evolving.evolution().failureMessage(source, access, 0);
-            if (failure == null) {
-                possible = true;
-            } else {
-                firstFailure = failure;
+                && CoreRegistries.safeAccess(CoreRegistries.PHYSIQUE_REGISTRY, physiqueId, access) instanceof Evolving evolving) {
+            for (EvolutionRequirements evolution : evolving.evolutions()) {
+                if (!evolution.absorbCatalysts().contains(absorbedId)) continue;
+                Component failure = physiqueFailure(source, physiqueId, evolution, access);
+                if (failure == null) return new AbsorbCheck(Result.EVOLVED, null);
+                if (firstFailure == null) firstFailure = failure;
             }
         }
         for (Identifier heldId : List.copyOf(AscensionOriginSourceHelper.getBloodlines(source))) {
-            if (!(CoreRegistries.safeAccess(CoreRegistries.BLOODLINE_REGISTRY, heldId, access) instanceof Evolving evolving)
-                    || !evolving.evolution().absorbCatalysts().contains(absorbedId)) {
-                continue;
-            }
+            if (!(CoreRegistries.safeAccess(CoreRegistries.BLOODLINE_REGISTRY, heldId, access) instanceof Evolving evolving)) continue;
             int purity = AscensionOriginSourceHelper.getBloodlineData(source, heldId).getPurity();
-            Component failure = evolving.evolution().failureMessage(source, access, purity);
-            if (failure == null) {
-                possible = true;
-            } else if (firstFailure == null) {
-                firstFailure = failure;
+            for (EvolutionRequirements evolution : evolving.evolutions()) {
+                if (!evolution.absorbCatalysts().contains(absorbedId)) continue;
+                Component failure = bloodlineFailure(source, heldId, evolution, access, purity);
+                if (failure == null) return new AbsorbCheck(Result.EVOLVED, null);
+                if (firstFailure == null) firstFailure = failure;
             }
         }
-        if (possible) {
-            return new AbsorbCheck(Result.EVOLVED, null);
-        }
-        return firstFailure != null ? new AbsorbCheck(Result.FAILED, firstFailure) : new AbsorbCheck(Result.NOT_APPLICABLE, null);
+        return firstFailure == null ? new AbsorbCheck(Result.NOT_APPLICABLE, null) : new AbsorbCheck(Result.FAILED, firstFailure);
     }
 
-    /**
-     * Evolves everything the player has that takes this item / block id as an absorb_catalyst and has its requirements met.
-     *
-     * @return whether anything evolved
-     */
     public static boolean applyAbsorb(Player player, OriginSource source, Identifier absorbedId, RegistryAccess access) {
         boolean evolved = false;
-
         Identifier physiqueId = AscensionOriginSourceHelper.getPhysiqueId(source);
         if (physiqueId != null
-                && CoreRegistries.safeAccess(CoreRegistries.PHYSIQUE_REGISTRY, physiqueId, access) instanceof Evolving evolving
-                && evolving.evolution().absorbCatalysts().contains(absorbedId)
-                && evolving.evolution().failureMessage(source, access, 0) == null
-                && evolvePhysique(player, source, physiqueId, evolving.evolution(), access)) {
-            evolved = true;
+                && CoreRegistries.safeAccess(CoreRegistries.PHYSIQUE_REGISTRY, physiqueId, access) instanceof Evolving evolving) {
+            for (EvolutionRequirements evolution : evolving.evolutions()) {
+                if (evolution.absorbCatalysts().contains(absorbedId)
+                        && physiqueFailure(source, physiqueId, evolution, access) == null
+                        && evolvePhysique(player, source, physiqueId, evolution, access)) {
+                    evolved = true;
+                    break;
+                }
+            }
         }
         for (Identifier heldId : List.copyOf(AscensionOriginSourceHelper.getBloodlines(source))) {
-            if (!(CoreRegistries.safeAccess(CoreRegistries.BLOODLINE_REGISTRY, heldId, access) instanceof Evolving evolving)
-                    || !evolving.evolution().absorbCatalysts().contains(absorbedId)) {
-                continue;
-            }
+            if (!(CoreRegistries.safeAccess(CoreRegistries.BLOODLINE_REGISTRY, heldId, access) instanceof Evolving evolving)) continue;
             int purity = AscensionOriginSourceHelper.getBloodlineData(source, heldId).getPurity();
-            if (evolving.evolution().failureMessage(source, access, purity) == null
-                    && evolveBloodline(player, source, heldId, evolving.evolution(), access) == null) {
-                evolved = true;
+            for (EvolutionRequirements evolution : evolving.evolutions()) {
+                if (evolution.absorbCatalysts().contains(absorbedId)
+                        && bloodlineFailure(source, heldId, evolution, access, purity) == null
+                        && evolveBloodline(player, source, heldId, evolution, access) == null) {
+                    evolved = true;
+                    break;
+                }
             }
         }
         return evolved;
+    }
+
+    private static @Nullable Component physiqueFailure(OriginSource source, Identifier heldId,
+                                                       EvolutionRequirements evolution, RegistryAccess access) {
+        Component failure = evolution.failureMessage(source, access, 0);
+        if (failure != null) return failure;
+        Physique<?> target = CoreRegistries.safeAccess(CoreRegistries.PHYSIQUE_REGISTRY, evolution.into(), access);
+        if (target == null) return Component.translatable("ascension.evolution.fail.unknown_target");
+        if (heldId.equals(evolution.into()) || !target.requirements().test(source)) {
+            return Component.translatable("ascension.evolution.fail.cannot_add");
+        }
+        return null;
+    }
+
+    private static @Nullable Component bloodlineFailure(OriginSource source, Identifier heldId,
+                                                         EvolutionRequirements evolution, RegistryAccess access, int purity) {
+        Component failure = evolution.failureMessage(source, access, purity);
+        if (failure != null) return failure;
+        Bloodline<?> target = CoreRegistries.safeAccess(CoreRegistries.BLOODLINE_REGISTRY, evolution.into(), access);
+        if (target == null) return Component.translatable("ascension.evolution.fail.unknown_target");
+        if (heldId.equals(evolution.into()) || !target.requirements().test(source)) {
+            return Component.translatable("ascension.evolution.fail.cannot_add");
+        }
+        return null;
     }
 
     // ── shared ────────────────────────────────────────────────────────────────────────
@@ -209,9 +217,21 @@ public final class EvolutionService {
             AscensionCraft.LOGGER.warn("[Evolution] {} evolves into {}, which is not registered", heldId, evolution.into());
             return false;
         }
+        Map<Identifier, SkillProgressionSnapshot> inherited = new HashMap<>();
+        for (Identifier skill : List.copyOf(AscensionOriginSourceHelper.getSkills(source))) {
+            if (AscensionOriginSourceHelper.getSkillOwners(source, skill).contains(heldId)
+                    && AscensionOriginSourceHelper.getSkillData(source, skill) instanceof ProgressingSkillData) {
+                inherited.put(skill, SkillProgressionResolver.resolve(source, skill));
+            }
+        }
         if (!AscensionOriginSourceHelper.setPhysique(source, evolution.into())) {
             return false;
         }
+        inherited.forEach((skill, progression) -> {
+            if (AscensionOriginSourceHelper.getSkillOwners(source, skill).contains(evolution.into())) {
+                SkillProgressionService.inheritProgression(source, skill, progression);
+            }
+        });
         player.sendOverlayMessage(Component.translatable("ascension.evolution.success",
                 ConnectionRequirements.physiqueName(evolution.into(), access)));
         return true;

@@ -29,13 +29,19 @@
         "ascension:vitality": 0.04
       },
       "minimum": 2.0,
-      "maximum": 30.0,
       "classifications": [
         "ascension:skill",
         "ascension:melee",
         "ascension:body"
       ],
       "path": "ascension:foundation/body"
+    },
+    {
+      "type": "ascension:stagger",
+      "action": "apply",
+      "amount": 12,
+      "definition": "ascension:martial_transcendence",
+      "subject": "target"
     },
     {
       "type": "ascension:particles",
@@ -58,8 +64,8 @@
     "amount": 3.5
   },
   "cooldown": {
-    "base": 72,
-    "per_mastery": -5,
-    "minimum": 44
+    "base": 60,
+    "per_mastery": -4,
+    "minimum": 36
   }
 }

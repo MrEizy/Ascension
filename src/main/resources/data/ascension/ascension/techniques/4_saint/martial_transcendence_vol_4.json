@@ -1,0 +1,97 @@
+{
+  "type": "ascension:evolution_technique",
+  "name": {
+    "translate": "ascension.technique.martial_transcendence_vol_4.name"
+  },
+  "description": {
+    "translate": "ascension.technique.martial_transcendence_vol_4.desc"
+  },
+  "path": "ascension:foundation/body",
+  "max_realm": 11,
+  "max_minor_realm": 2,
+  "on_added": [
+    {
+      "type": "ascension:give_path_bonuses",
+      "conflict_action": "replace",
+      "bonuses": {
+        "ascension:authority": {
+          "ascension:foundation/body": {
+            "flat": [
+              {
+                "id": "ascension:4_saint_martial_transcendence_vol_4_authority_body",
+                "value": 0.5
+              }
+            ],
+            "multiplier": []
+          }
+        }
+      }
+    },
+    {
+      "type": "ascension:grant_skills",
+      "skills": [
+        "ascension:body_cultivation/martial_transcendence_vol_4",
+        "ascension:passive/martial_transcendence_vol_4/undying_martial_vessel",
+        "ascension:castable/martial_transcendence_vol_2/bone_resonance_strike",
+        "ascension:castable/martial_transcendence_vol_4/world_shaking_shockwave",
+        "ascension:castable/martial_transcendence_vol_4/world_shattering_fist"
+      ]
+    },
+    {
+      "type": "ascension:give_stats",
+      "stats": {
+        "ascension:strength": {
+          "flat": [
+            {
+              "id": "ascension:martial_transcendence_vol_4_learn_flat_strength",
+              "value": 4.0
+            }
+          ],
+          "multiplier": []
+        },
+        "ascension:vitality": {
+          "flat": [
+            {
+              "id": "ascension:martial_transcendence_vol_4_learn_flat_vitality",
+              "value": 2.0
+            }
+          ],
+          "multiplier": []
+        }
+      }
+    }
+  ],
+  "stats_per_realm": {
+    "ascension:strength": {
+      "flat": 0.28,
+      "multiplier": 0.052
+    },
+    "ascension:vitality": {
+      "flat": 0.075,
+      "multiplier": 0.018
+    }
+  },
+  "item_tooltip": {
+    "theme": "ascension:technique_manual",
+    "template": "ascension:default_cultivation_technique",
+    "rank": "ascension:saint"
+  },
+  "evolves_from": "ascension:3_heaven/martial_transcendence_vol_3",
+  "requirements": [
+    {
+      "type": "ascension:path_realm",
+      "path": "ascension:foundation/body",
+      "minimum_major_realm": 8,
+      "minimum_minor_realm": 2
+    }
+  ],
+  "skill_inheritance": {
+    "ascension:body_cultivation/martial_transcendence_vol_1": "ascension:body_cultivation/martial_transcendence_vol_4",
+    "ascension:body_cultivation/martial_transcendence_vol_2": "ascension:body_cultivation/martial_transcendence_vol_4",
+    "ascension:body_cultivation/martial_transcendence_vol_3": "ascension:body_cultivation/martial_transcendence_vol_4",
+    "ascension:castable/martial_transcendence_vol_1/transcendent_impact": "ascension:castable/martial_transcendence_vol_2/bone_resonance_strike",
+    "ascension:castable/martial_transcendence_vol_2/bone_resonance_strike": "ascension:castable/martial_transcendence_vol_2/bone_resonance_strike",
+    "ascension:castable/martial_transcendence_vol_3/heaven_breaking_fist": "ascension:castable/martial_transcendence_vol_4/world_shattering_fist",
+    "ascension:castable/martial_transcendence_vol_3/transcendent_body_shockwave": "ascension:castable/martial_transcendence_vol_4/world_shaking_shockwave"
+  }
+}

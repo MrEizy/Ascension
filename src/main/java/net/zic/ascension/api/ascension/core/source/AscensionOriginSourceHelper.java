@@ -29,6 +29,10 @@ import net.zic.ascension.api.ascension.core.physique.PhysiqueInstance;
 import org.jspecify.annotations.Nullable;
 import net.zic.ascension.api.ascension.core.skill.SkillData;
 import net.zic.ascension.api.ascension.core.skill.SkillInstance;
+import net.zic.ascension.api.ascension.core.skill.SkillProgressionResolver;
+import net.zic.ascension.api.ascension.core.skill.SkillProgressionService;
+import net.zic.ascension.api.ascension.core.skill.SkillProgressionSnapshot;
+import net.zic.ascension.api.ascension.core.skill.ProgressingSkillData;
 import net.zic.ascension.api.ascension.core.skill.data_source.SkillHolder;
 import net.zic.ascension.api.ascension.core.technique.TechniqueData;
 import net.zic.ascension.api.ascension.core.technique.TechniqueHolder;
@@ -44,11 +48,16 @@ import net.zic.ascension.api.rpg_engine.source.OriginSourcePatch;
 import net.zic.ascension.api.rpg_engine.source.data_source.DataSource;
 import net.zic.ascension.api.rpg_engine.source.data_source.DataSourceInstance;
 import net.zic.ascension.common.data_attachements.AscensionAttachments;
+import net.zic.ascension.impl.core.technique.EvolutionTechnique;
+import net.zic.ascension.impl.core.skill.body.BodyCultivationSkill;
 
 import net.zic.zenithlib.value_containers.typed.Modifier;
 import net.zic.zenithlib.value_containers.typed.ValueContainer;
 
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.List;
 import java.util.Random;
 import java.util.Set;
@@ -654,6 +663,18 @@ public class AscensionOriginSourceHelper {
         if (instance == null || hasTechnique(source, instance.getTechniqueId())) {
             return false;
         }
+        if (checkRequirements) {
+            for (TechniqueInstance<?> known : getTechniqueInstances(source)) {
+                if (known.getTechnique() instanceof EvolutionTechnique
+                        && EvolutionTechnique.ancestors(known.getTechniqueId(), source.getRegistryAccess())
+                        .map(ancestors -> ancestors.contains(instance.getTechniqueId())).orElse(false)) {
+                    return false;
+                }
+            }
+            if (instance.getTechnique() instanceof EvolutionTechnique evolution) {
+                return evolveTechnique(source, instance, evolution);
+            }
+        }
         if (!broadcastTechniqueAddedAttempt(source, instance)) {
             return false;
         }
@@ -669,6 +690,63 @@ public class AscensionOriginSourceHelper {
         broadcastTechniqueAdded(source, instance);
         source.markDataSourceDirty(CoreDataSources.TECHNIQUE_DATA_SOURCE.getId());
         resolveProcess(source, "add_technique");
+        return true;
+    }
+
+    private static boolean evolveTechnique(OriginSource source, TechniqueInstance<?> replacement, EvolutionTechnique evolution) {
+        if (!hasTechnique(source, evolution.evolvesFrom()) || !replacement.getTechnique().requirements().test(source)) {
+            return false;
+        }
+        Set<Identifier> ancestors = EvolutionTechnique.ancestors(replacement.getTechniqueId(), source.getRegistryAccess())
+                .orElse(Set.of());
+        if (!ancestors.contains(evolution.evolvesFrom())) return false;
+        Map<Identifier, TechniqueInstance<?>> previous = getTechniqueInstances(source).stream()
+                .filter(known -> ancestors.contains(known.getTechniqueId()))
+                .collect(Collectors.toMap(TechniqueInstance::getTechniqueId, known -> known));
+        if (!broadcastTechniqueAddedAttempt(source, replacement)) return false;
+        for (TechniqueInstance<?> known : previous.values()) {
+            if (!broadcastTechniqueRemovedAttempt(source, known)) return false;
+        }
+
+        Map<Identifier, SkillProgressionSnapshot> inherited = new HashMap<>();
+        Map<Identifier, Double> inheritedTempering = new HashMap<>();
+        evolution.skillInheritance().forEach((from, to) -> {
+            if (getSkillOwners(source, from).stream().noneMatch(previous::containsKey)) return;
+            SkillData data = getSkillData(source, from);
+            if (data instanceof BodyCultivationSkill.Data bodyData) {
+                inheritedTempering.merge(to, bodyData.tempering(), Math::max);
+            }
+            if (data instanceof ProgressingSkillData) {
+                SkillProgressionSnapshot snapshot = SkillProgressionResolver.resolve(source, from);
+                inherited.merge(to, snapshot, (first, second) ->
+                        second.trainedProgression() > first.trainedProgression()
+                                || (second.trainedProgression() == first.trainedProgression() && second.experience() > first.experience())
+                                ? second : first);
+            }
+        });
+
+        if (!getTechniqueHolder(source).replaceTechniques(previous.keySet(), replacement)) return false;
+        source.startProcess("evolve_technique");
+        for (TechniqueInstance<?> known : previous.values()) {
+            known.onRemoved(source);
+            broadcastTechniqueRemoved(source, known);
+        }
+        replacement.onAdded(source);
+        inherited.forEach((skill, progression) -> {
+            if (getSkillOwners(source, skill).contains(replacement.getTechniqueId())) {
+                SkillProgressionService.inheritProgression(source, skill, progression);
+            }
+        });
+        inheritedTempering.forEach((skill, tempering) -> {
+            if (getSkillOwners(source, skill).contains(replacement.getTechniqueId())
+                    && getSkillData(source, skill) instanceof BodyCultivationSkill.Data data) {
+                data.setTempering(Math.max(data.tempering(), tempering));
+                markSkillDirty(source, skill);
+            }
+        });
+        broadcastTechniqueAdded(source, replacement);
+        source.markDataSourceDirty(CoreDataSources.TECHNIQUE_DATA_SOURCE.getId());
+        resolveProcess(source, "evolve_technique");
         return true;
     }
 

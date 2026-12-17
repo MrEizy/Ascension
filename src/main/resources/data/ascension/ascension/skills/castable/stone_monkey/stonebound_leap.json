@@ -1,0 +1,98 @@
+{
+  "type": "ascension:active",
+  "name": {
+    "translate": "ascension.skill.stonebound_leap.name"
+  },
+  "description": {
+    "translate": "ascension.skill.stonebound_leap.desc"
+  },
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "actions": [
+    {
+      "type": "ascension:launch",
+      "subject": "caster",
+      "horizontal_speed": {
+        "base": 2.0,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:mastery"
+            },
+            "operation": "add",
+            "scale": 0.85,
+            "offset": -0.85
+          },
+          {
+            "source": {
+              "type": "ascension:path_realm_multiplier",
+              "path": "ascension:foundation/body",
+              "bonus_per_major_realm": 0.18,
+              "bonus_per_minor_realm": 0.04
+            },
+            "operation": "multiply"
+          }
+        ],
+        "maximum": 12.0
+      },
+      "upward_speed": {
+        "base": 0.95,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:mastery"
+            },
+            "operation": "add",
+            "scale": 0.1,
+            "offset": -0.1
+          },
+          {
+            "source": {
+              "type": "ascension:path_realm_multiplier",
+              "path": "ascension:foundation/body",
+              "bonus_per_major_realm": 0.025,
+              "bonus_per_minor_realm": 0.015
+            },
+            "operation": "multiply"
+          }
+        ],
+        "maximum": 1.8
+      },
+      "animation": "ascension:somersault"
+    },
+    {
+      "type": "ascension:particles",
+      "particle": "minecraft:poof",
+      "count": 10,
+      "spread": 0.4,
+      "speed": 0.05,
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:particles",
+      "particle": "minecraft:cloud",
+      "count": 35,
+      "spread": 0.65,
+      "speed": 0.12,
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:entity.breeze.jump",
+      "volume": 0.85,
+      "pitch": 0.7,
+      "subject": "caster"
+    }
+  ],
+  "cost": {
+    "resource": "ascension:stamina",
+    "amount": 3
+  },
+  "cooldown": {
+    "base": 55,
+    "per_mastery": -4,
+    "minimum": 35
+  }
+}

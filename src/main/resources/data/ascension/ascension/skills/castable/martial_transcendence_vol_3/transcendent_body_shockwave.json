@@ -33,13 +33,19 @@
         "ascension:vitality": 0.08
       },
       "minimum": 3.0,
-      "maximum": 48.0,
       "classifications": [
         "ascension:skill",
         "ascension:body",
         "ascension:area"
       ],
       "path": "ascension:foundation/body"
+    },
+    {
+      "type": "ascension:stagger",
+      "action": "apply",
+      "amount": 12,
+      "definition": "ascension:martial_transcendence",
+      "subject": "target"
     },
     {
       "type": "ascension:particles",

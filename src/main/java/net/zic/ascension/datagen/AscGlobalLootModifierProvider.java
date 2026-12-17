@@ -355,6 +355,14 @@ public class AscGlobalLootModifierProvider extends GlobalLootModifierProvider {
                 IGlobalLootModifier.DEFAULT_PRIORITY,
                 AscAddedLootTableProvider.JUNGLE_TEMPLE_HUNDRED_VENOM_DANTIAN_PHYSIQUE
         ));
+        add("physiques/stone_monkey_physique_from_jungle_temple", new AddTableLootModifier(
+                new LootItemCondition[] {
+                        LootTableIdCondition.builder(Identifier.withDefaultNamespace("chests/jungle_temple")).build(),
+                        LootItemRandomChanceCondition.randomChance(0.15f).build()
+                },
+                IGlobalLootModifier.DEFAULT_PRIORITY,
+                AscAddedLootTableProvider.JUNGLE_TEMPLE_STONE_MONKEY_PHYSIQUE
+        ));
         add("physiques/ice_soul_body_flawed_physique_from_igloo", new AddTableLootModifier(
                 new LootItemCondition[] {
                         LootTableIdCondition.builder(Identifier.withDefaultNamespace("chests/igloo_chest")).build(),

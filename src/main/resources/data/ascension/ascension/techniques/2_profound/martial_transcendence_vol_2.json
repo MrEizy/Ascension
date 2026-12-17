@@ -1,5 +1,5 @@
 {
-  "type": "ascension:simple_technique",
+  "type": "ascension:evolution_technique",
   "name": {
     "translate": "ascension.technique.martial_transcendence_vol_2.name"
   },
@@ -61,15 +61,30 @@
   ],
   "stats_per_realm": {
     "ascension:strength": {
-      "profile": "ascension:profound/primary"
+      "flat": 0.25,
+      "multiplier": 0.025
     },
     "ascension:vitality": {
-      "profile": "ascension:profound/secondary"
+      "flat": 0.0625,
+      "multiplier": 0.0086538462
     }
   },
   "item_tooltip": {
     "theme": "ascension:technique_manual",
     "template": "ascension:default_cultivation_technique",
     "rank": "ascension:profound"
+  },
+  "evolves_from": "ascension:1_ordinary/martial_transcendence_vol_1",
+  "requirements": [
+    {
+      "type": "ascension:path_realm",
+      "path": "ascension:foundation/body",
+      "minimum_major_realm": 2,
+      "minimum_minor_realm": 2
+    }
+  ],
+  "skill_inheritance": {
+    "ascension:body_cultivation/martial_transcendence_vol_1": "ascension:body_cultivation/martial_transcendence_vol_2",
+    "ascension:castable/martial_transcendence_vol_1/transcendent_impact": "ascension:castable/martial_transcendence_vol_2/bone_resonance_strike"
   }
 }

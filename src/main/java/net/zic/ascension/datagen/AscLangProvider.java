@@ -751,6 +751,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.evolution.success", "Ascended into %s");
         add("ascension.evolution.fail.unknown_target", "The ascension target does not exist");
         add("ascension.evolution.fail.cannot_add", "The ascension could not be applied");
+        add("ascension.evolution.requires.additional", "The inheritance has not met its additional evolution requirements");
         add("ascension.evolution.requires.path", "Requires the path: %s");
 
 
@@ -1209,7 +1210,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.technique.lightness_technique.name", "Lightness Technique");
         add("ascension.technique.lightness_technique.desc", "A common body art of weight transfer and explosive footwork, allowing short bursts of speed and daring leaps.");
         add("ascension.technique.martial_transcendence_vol_1.name", "Martial Transcendence, Volume I");
-        add("ascension.technique.martial_transcendence_vol_1.desc", "The first volume of a progressive body scripture, stripping weakness from the mortal frame and establishing the foundation required for transcendence.");
+        add("ascension.technique.martial_transcendence_vol_1.desc", "The first volume of a progressive body scripture, stripping weakness from the mortal frame and establishing the foundation required for transcendence. Later volumes replace this one.");
         add("ascension.technique.nine_paths_of_truth.name", "Nine Paths of Truth");
         add("ascension.technique.nine_paths_of_truth.desc", "An eccentric essence scripture that seeks truth through refinements of the first realm, widening the same foundation again and again rather than rushing forward.");
         add("ascension.technique.shadowless_art.name", "Shadowless Art");
@@ -1221,11 +1222,15 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.technique.burning_bones_technique.name", "Burning Bones Technique");
         add("ascension.technique.burning_bones_technique.desc", "A profound body technique that kindles fire within the marrow and uses the heat to temper bone from the inside out.");
         add("ascension.technique.martial_transcendence_vol_2.name", "Martial Transcendence, Volume II");
-        add("ascension.technique.martial_transcendence_vol_2.desc", "The second volume rebuilds the refined mortal frame under harsher circulation, forcing bone, blood, and tendon to resonate as one body.");
+        add("ascension.technique.martial_transcendence_vol_2.desc", "The second volume reforges bone, blood and tendon as one body.");
         add("ascension.technique.rigid_stance_summation_technique.name", "Rigid Stance Summation Technique");
         add("ascension.technique.rigid_stance_summation_technique.desc", "A profound defensive body art that collects dozens of bracing principles into one immovable stance, turning endurance and structure into a shield.");
         add("ascension.technique.martial_transcendence_vol_3.name", "Martial Transcendence, Volume III");
-        add("ascension.technique.martial_transcendence_vol_3.desc", "The third volume carries the martial body beyond mere refinement, making flesh, bone, breath, and will act as a single heaven-defying weapon.");
+        add("ascension.technique.martial_transcendence_vol_3.desc", "The third volume makes flesh, bone, breath and will a single heaven-defying weapon.");
+        add("ascension.technique.evolution.requirements", "You have not met the requirements to evolve this technique.");
+        add("ascension.technique.evolution.missing_previous", "You must learn the preceding technique before evolving it.");
+        add("ascension.technique.martial_transcendence_vol_4.desc", "The fourth volume tempers an undying martial vessel, capable of breaking the world with sheer physical force.");
+        add("ascension.technique.martial_transcendence_vol_4.name", "Martial Transcendence, Volume IV");
         add("ascension.technique.mount_hua_sword_manual.name", "Plum Blossom Sword Manual");
         add("ascension.technique.mount_hua_sword_manual.desc", "A sword manual of Mount Hua that binds breath and sword as one, its gentle, falling-petal forms hiding a killing edge just a heartbeat behind");
         add("ascension.technique.sustained_spirit_art.name", "Sustained Spirit Art");
@@ -1396,6 +1401,14 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.transcendent_body_shockwave.desc", "Stamp and release the body's gathered force outward, battering every nearby opponent with a physical shockwave.");
         add("ascension.skill.heaven_breaking_fist.name", "Heaven-Breaking Fist");
         add("ascension.skill.heaven_breaking_fist.desc", "Hold the whole body behind one fist, charge its force, and release a blow whose power rises with the gathered moment.");
+        add("ascension.skill.world_shaking_shockwave.desc", "Release a wide pulse of bodily force, damaging and staggering nearby opponents.");
+        add("ascension.skill.world_shaking_shockwave.name", "World-Shaking Shockwave");
+        add("ascension.skill.world_shattering_fist.desc", "Gather the force of the martial vessel into a single charged strike, battering the target.");
+        add("ascension.skill.world_shattering_fist.name", "World-Shattering Fist");
+        add("ascension.skill.undying_martial_vessel.desc", "A tempered frame strengthens body and spirit, softens incoming blows and resists stagger.");
+        add("ascension.skill.undying_martial_vessel.name", "Undying Martial Vessel");
+        add("ascension.skill.martial_transcendence_vol_4_circulation.desc", "Temper the entire martial vessel in a single, unbroken circulation, converting bodily exertion into cultivation more efficiently.");
+        add("ascension.skill.martial_transcendence_vol_4_circulation.name", "Fourth Transcendence Circulation");
         add("ascension.skill.plum_blossom_breathing.name", "Plum Blossom Breathing");
         add("ascension.skill.plum_blossom_breathing.desc", "The first breathing method taught at Mount Hua, circulating qi until it flows naturally into the sword, letting sword and essence grow together as one");
         add("ascension.skill.stillfrost_breathing.name", "Stillfrost Breathing");
@@ -1710,6 +1723,18 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.thunder_skip.desc", "Accelerate along the direction of sight in a sudden flash of lightning.");
         add("ascension.skill.stoneward_guard.name", "Stoneward Guard");
         add("ascension.skill.stoneward_guard.desc", "Condense body qi into a temporary barrier that absorbs incoming blows.");
+        add("ascension.skill.fourfold_resonance.desc", "Release a spiritual shockwave that damages nearby enemies and disturbs their stance.");
+        add("ascension.skill.fourfold_resonance.name", "Fourfold Resonance");
+        add("ascension.skill.golden_stone_mantle.desc", "Gather golden martial essence into a temporary mantle that absorbs a portion of incoming damage.");
+        add("ascension.skill.golden_stone_mantle.name", "Golden Stone Mantle");
+        add("ascension.skill.echoes_of_the_world.desc", "Send out a spiritual echo that reveals nearby living entities, even those concealed by terrain.");
+        add("ascension.skill.echoes_of_the_world.name", "Echoes of the World");
+        add("ascension.skill.mountain_breaking_palm.desc", "Strike a target with concentrated bodily force and disturb its stance.");
+        add("ascension.skill.mountain_breaking_palm.name", "Mountain-Breaking Palm");
+        add("ascension.skill.stonebound_leap.desc", "Spring into a forward somersault, travelling farther as your mastery improves.");
+        add("ascension.skill.stonebound_leap.name", "Stonebound Somersault");
+        add("ascension.skill.stone_skin.desc", "The stone-born body slightly reduces damage and resists stagger.");
+        add("ascension.skill.stone_skin.name", "Stone Skin");
         add("ascension.skill.living_canopy.name", "Living Canopy");
         add("ascension.skill.living_canopy.desc", "Raise a veil of wood qi that cushions incoming damage while it remains intact.");
 
@@ -2207,8 +2232,16 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.physique.myriad_poison_vessel.name", "Myriad Poison Vessel");
         add("ascension.physique.special_essence_bone.desc", "You possess a Special Essence Bone, granting extraordinary sensitivity to Essence and a natural talent for drawing it inward.");
         add("ascension.physique.special_essence_bone.name", "Special Essence Bone");
-        add("ascension.physique.stone_monkey.desc", "Born from stone and wild heaven, this physique is grounded in earth yet unnervingly quick and limber.");
+        add("ascension.physique.stone_monkey.desc", "Born from stone and wild heaven, this physique grants a nimble body and stone-like resilience. Its dormant potential may awaken through martial tempering or spiritual perception.");
         add("ascension.physique.stone_monkey.name", "Stone Monkey");
+        add("ascension.physique.four_eared_spirit_macaque.desc", "Four spiritual ears discern the trembling voices of the world. The macaque turns those echoes into a disruptive resonance, a distant reflection of a far greater inheritance.");
+        add("ascension.physique.four_eared_spirit_macaque.name", "Four-Eared Spirit Macaque");
+        add("ascension.physique.many_eared_macaque.desc", "The stone-born spirit awakens to the echoes of living things. Its senses extend beyond ordinary sight, while its agile frame remains a relic of its origin.");
+        add("ascension.physique.many_eared_macaque.name", "Many-Eared Macaque");
+        add("ascension.physique.golden_sage_monkey.desc", "Golden essence runs through a body tempered beyond common stone. It can gather its martial will into a protective mantle, but has yet to grasp the inheritance of the Great Sage.");
+        add("ascension.physique.golden_sage_monkey.name", "Golden Sage Monkey");
+        add("ascension.physique.spirit_sage_monkey.desc", "The stone-born vessel awakens a martial spirit. Its supple limbs and hardened bones answer the will with the force of a mountain.");
+        add("ascension.physique.spirit_sage_monkey.name", "Spirit Sage Monkey");
         add("ascension.physique.thunderforged_body.desc", "Lightning courses through every muscle and tendon. Violent currents forge the body instead of tearing it apart.");
         add("ascension.physique.thunderforged_body.name", "Thunderforged Body");
         add("ascension.physique.twisted_vessels.desc", "Meridians born twisted and coiled around themselves. Qi circulates awkwardly, yet the same warped channels seem able to contain startling spiritual pressure.");

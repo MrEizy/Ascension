@@ -1,0 +1,141 @@
+{
+  "type": "ascension:evolution_physique",
+  "name": {
+    "translate": "ascension.physique.spirit_sage_monkey.name"
+  },
+  "description": {
+    "translate": "ascension.physique.spirit_sage_monkey.desc"
+  },
+  "paths": [
+    "ascension:foundation/body",
+    "ascension:elemental/earth",
+    "ascension:weapon/staff"
+  ],
+  "skills": [
+    "ascension:passive/stone_monkey/stone_skin",
+    "ascension:castable/stone_monkey/stonebound_leap",
+    "ascension:castable/stone_monkey/mountain_breaking_palm"
+  ],
+  "stats": {
+    "ascension:strength": {
+      "flat": [
+        {
+          "id": "ascension:2_profound_spirit_sage_monkey_strength_base",
+          "value": 2.5
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:2_profound_spirit_sage_monkey_strength_modifier",
+          "operation_group": 0,
+          "value": 0.08
+        }
+      ]
+    },
+    "ascension:vitality": {
+      "flat": [
+        {
+          "id": "ascension:2_profound_spirit_sage_monkey_vitality_base",
+          "value": 2.0
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:2_profound_spirit_sage_monkey_vitality_modifier",
+          "operation_group": 0,
+          "value": 0.06
+        }
+      ]
+    },
+    "ascension:agility": {
+      "flat": [
+        {
+          "id": "ascension:2_profound_spirit_sage_monkey_agility_base",
+          "value": 1.5
+        }
+      ],
+      "multiplier": [
+        {
+          "id": "ascension:2_profound_spirit_sage_monkey_agility_modifier",
+          "operation_group": 0,
+          "value": 0.09
+        }
+      ]
+    }
+  },
+  "path_bonus": {
+    "ascension:affinity": {
+      "ascension:foundation/body": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_spirit_sage_monkey_affinity_foundation_body_base",
+            "value": 1.8
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:elemental/earth": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_spirit_sage_monkey_affinity_elemental_earth_base",
+            "value": 2.0
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:weapon/fist": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_spirit_sage_monkey_affinity_weapon_fist_base",
+            "value": 1.75
+          }
+        ],
+        "multiplier": []
+      },
+      "ascension:weapon/staff": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_spirit_sage_monkey_affinity_weapon_staff_base",
+            "value": 1.5
+          }
+        ],
+        "multiplier": []
+      }
+    },
+    "ascension:authority": {
+      "ascension:foundation/body": {
+        "flat": [
+          {
+            "id": "ascension:2_profound_spirit_sage_monkey_authority_foundation_body_base",
+            "value": 0.1
+          }
+        ],
+        "multiplier": []
+      }
+    }
+  },
+  "item_tooltip": {
+    "theme": "ascension:physique_essence",
+    "template": "ascension:default_physique_essence",
+    "rank": "ascension:profound"
+  },
+  "evolution": {
+    "into": "ascension:3_heaven/golden_sage_monkey",
+    "catalyst": [
+      "ascension:2_profound/trembling_earth_body_unstable_physique",
+      "ascension:2_profound/golden_sun_heart_physique"
+    ],
+    "realm": {
+      "path": "ascension:foundation/body",
+      "major_realm": 5,
+      "minor_realm": 2
+    },
+    "requirements": [
+      {
+        "type": "ascension:skill_mastery",
+        "skill": "ascension:castable/stone_monkey/mountain_breaking_palm",
+        "mastery": "minor_mastery"
+      }
+    ]
+  }
+}

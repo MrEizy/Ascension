@@ -9,6 +9,7 @@ import net.zic.ascension.api.ascension.datapack.ExtensionTypeRegistry;
 import net.zic.ascension.api.ascension.datapack.TypeRegistries;
 import net.zic.ascension.impl.core.skill.castable.SkillActions;
 import net.zic.ascension.impl.core.skill.castable.AccelerateGrowthAction;
+import net.zic.ascension.impl.core.skill.castable.LaunchAction;
 import net.zic.ascension.impl.core.skill.castable.fx.FxActions;
 import net.zic.ascension.impl.core.skill.passive.PassiveModifiers;
 import net.zic.ascension.impl.core.effect.AscensionBuildupChannels;
@@ -40,6 +41,7 @@ public final class AscensionSkillActionTypes {
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> NETWORK = TYPES.add("network", SkillActions.Network.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> CONSTRUCT = TYPES.add("construct", SkillActions.Construct.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> MOVE = TYPES.add("move", SkillActions.Move.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> LAUNCH = TYPES.add("launch", LaunchAction.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> ANCHOR = TYPES.add("anchor", SkillActions.Anchor.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> VISUAL = TYPES.add("visual", SkillActions.Visual.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> PERSISTENT_VISUAL = TYPES.add("persistent_visual", SkillActions.PersistentVisual.CODEC);

@@ -16,6 +16,7 @@ import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.ascension.core.technique.Technique;
 import net.zic.ascension.impl.core.connection.Connected;
 import net.zic.ascension.impl.core.technique.AlchemyTechnique;
+import net.zic.ascension.impl.core.technique.EvolutionTechnique;
 import net.zic.ascension.api.rpg_engine.source.OriginSource;
 import net.zic.ascension.common.item.components.AscensionComponents;
 
@@ -63,6 +64,17 @@ public class TechniqueTransferItem extends Item {
             if (specialized >= AlchemyTechnique.MAX_LEARNED_SPECIALIZED) {
                 player.sendOverlayMessage(Component.translatable(
                         "ascension.alchemy.technique.limit_reached", AlchemyTechnique.MAX_LEARNED_SPECIALIZED));
+                return InteractionResult.FAIL;
+            }
+        }
+
+        if (targetTechnique instanceof EvolutionTechnique evolution) {
+            if (!AscensionOriginSourceHelper.hasTechnique(source, evolution.evolvesFrom())) {
+                player.sendOverlayMessage(Component.translatable("ascension.technique.evolution.missing_previous"));
+                return InteractionResult.FAIL;
+            }
+            if (!targetTechnique.requirements().test(source)) {
+                player.sendOverlayMessage(Component.translatable("ascension.technique.evolution.requirements"));
                 return InteractionResult.FAIL;
             }
         }

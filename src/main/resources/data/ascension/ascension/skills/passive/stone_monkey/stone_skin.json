@@ -1,0 +1,17 @@
+{
+  "type": "ascension:passive",
+  "name": {
+    "translate": "ascension.skill.stone_skin.name"
+  },
+  "description": {
+    "translate": "ascension.skill.stone_skin.desc"
+  },
+  "modifiers": [
+    {
+      "type": "ascension:defense",
+      "flat_reduction": 0.3,
+      "percentage_reduction": 0.03,
+      "stagger_resistance": 0.08
+    }
+  ]
+}

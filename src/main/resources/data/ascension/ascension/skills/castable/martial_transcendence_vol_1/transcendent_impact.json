@@ -37,6 +37,13 @@
       "path": "ascension:foundation/body"
     },
     {
+      "type": "ascension:stagger",
+      "action": "apply",
+      "amount": 6,
+      "definition": "ascension:martial_transcendence",
+      "subject": "target"
+    },
+    {
       "type": "ascension:particles",
       "particle": "minecraft:crit",
       "count": 8,
