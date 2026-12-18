@@ -63,6 +63,10 @@ public class ModTags {
                 ResourceKey.create(Registries.DAMAGE_TYPE,
                         Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "chakram"));
 
+        public static final TagKey<DamageType> STORM_SCRIPTURE_RESISTANT =
+                TagKey.create(Registries.DAMAGE_TYPE,
+                        Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "storm_scripture_resistant"));
+
         private DamageTypes() {}
     }
 
