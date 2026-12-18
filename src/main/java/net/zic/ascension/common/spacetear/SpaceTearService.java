@@ -1,0 +1,295 @@
+package net.zic.ascension.common.spacetear;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Relative;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.zic.ascension.AscConsole;
+import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.network.SpaceTearClosePayload;
+import net.zic.ascension.network.SpaceTearPayload;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+/**
+ * Server side of the space tear. Tears stay open until closed. Anyone who walks through one is sent to the Nether
+ * (1:8), or back to the Overworld (8:1) when already in the Nether.
+ */
+@EventBusSubscriber(modid = AscensionCraft.MOD_ID)
+public final class SpaceTearService {
+    private static final float TEAR_RADIUS = 1.7F;
+    private static final float PERSISTENT_SECONDS = 1.0E7F;
+    private static final int READY_TICKS = 56;
+    private static final double VIEW_RANGE_SQR = 96.0D * 96.0D;
+    private static final double WALK_RANGE_SQR = 8.0D * 8.0D;
+    private static final double AIM_REACH = 16.0D;
+    private static final double NEAREST_RANGE_SQR = 24.0D * 24.0D;
+
+    private static final Map<UUID, Tear> TEARS = new LinkedHashMap<>();
+
+    private static final class Tear {
+        final UUID id = UUID.randomUUID();
+        final ResourceKey<Level> dimension;
+        final Vec3 center;
+        final Vec3 normal;
+        final Vec3 right;
+        final long spawnTick;
+        final Set<UUID> viewers = new HashSet<>();
+        final Map<UUID, Double> lastSide = new HashMap<>();
+
+        Tear(ResourceKey<Level> dimension, Vec3 center, Vec3 normal, Vec3 right, long spawnTick) {
+            this.dimension = dimension;
+            this.center = center;
+            this.normal = normal;
+            this.right = right;
+            this.spawnTick = spawnTick;
+        }
+    }
+
+    private SpaceTearService() {
+    }
+
+    public static Vec3 spawnAhead(ServerPlayer player, double distance) {
+        ServerLevel level = (ServerLevel) player.level();
+        Vec3 look = player.getLookAngle();
+        Vec3 forward = new Vec3(look.x, 0.0D, look.z);
+        forward = forward.lengthSqr() > 1.0E-4D ? forward.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
+
+        Vec3 center = player.position()
+                .add(forward.scale(distance))
+                .add(0.0D, TEAR_RADIUS * 0.85D, 0.0D);
+        Vec3 normal = forward.reverse();
+        Vec3 right = new Vec3(0.0D, 1.0D, 0.0D).cross(normal).normalize();
+
+        Tear tear = new Tear(level.dimension(), center, normal, right, level.getGameTime());
+        TEARS.put(tear.id, tear);
+        AscConsole.log("SpaceTear {} opened by {} at {} in {}", tear.id, player.getName().getString(),
+                center, level.dimension().identifier());
+
+        for (ServerPlayer viewer : level.players()) {
+            if (viewer.distanceToSqr(center) <= VIEW_RANGE_SQR) {
+                show(viewer, tear);
+            }
+        }
+        return center;
+    }
+
+    /** Closes the tear the player is aiming at, otherwise the nearest one. Returns false if none was found. */
+    public static boolean closeAimedOrNearest(ServerPlayer player) {
+        ServerLevel level = (ServerLevel) player.level();
+        Vec3 eye = player.getEyePosition();
+        Vec3 look = player.getLookAngle();
+
+        Tear aimed = null;
+        double aimedDistance = AIM_REACH;
+        Tear nearest = null;
+        double nearestDistance = NEAREST_RANGE_SQR;
+
+        for (Tear tear : TEARS.values()) {
+            if (!tear.dimension.equals(level.dimension())) {
+                continue;
+            }
+            double distanceSqr = player.distanceToSqr(tear.center);
+            if (distanceSqr < nearestDistance) {
+                nearestDistance = distanceSqr;
+                nearest = tear;
+            }
+            double denom = look.dot(tear.normal);
+            if (Math.abs(denom) < 1.0E-4D) {
+                continue;
+            }
+            double distance = tear.center.subtract(eye).dot(tear.normal) / denom;
+            if (distance < 0.0D || distance > aimedDistance) {
+                continue;
+            }
+            Vec3 offset = eye.add(look.scale(distance)).subtract(tear.center);
+            if (inside(offset, tear, 0.4D, 1.25D)) {
+                aimed = tear;
+                aimedDistance = distance;
+            }
+        }
+        Tear target = aimed != null ? aimed : nearest;
+        if (target == null) {
+            return false;
+        }
+        close(player.level().getServer(), target);
+        return true;
+    }
+
+    public static int closeAll(MinecraftServer server) {
+        List<Tear> all = new ArrayList<>(TEARS.values());
+        for (Tear tear : all) {
+            close(server, tear);
+        }
+        return all.size();
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (TEARS.isEmpty()) {
+            return;
+        }
+        MinecraftServer server = event.getServer();
+        boolean refreshViewers = server.getTickCount() % 20 == 0;
+
+        for (Tear tear : TEARS.values()) {
+            ServerLevel level = server.getLevel(tear.dimension);
+            if (level == null) {
+                continue;
+            }
+            long age = level.getGameTime() - tear.spawnTick;
+            Set<UUID> present = refreshViewers ? new HashSet<>() : null;
+
+            for (ServerPlayer player : new ArrayList<>(level.players())) {
+                double distanceSqr = player.distanceToSqr(tear.center);
+                if (distanceSqr > VIEW_RANGE_SQR) {
+                    tear.lastSide.remove(player.getUUID());
+                    continue;
+                }
+                if (refreshViewers) {
+                    present.add(player.getUUID());
+                    if (player.tickCount > 40) {
+                        show(player, tear);
+                    }
+                }
+                if (distanceSqr > WALK_RANGE_SQR || !player.isAlive()) {
+                    tear.lastSide.remove(player.getUUID());
+                    continue;
+                }
+
+                Vec3 body = player.position().add(0.0D, player.getBbHeight() * 0.5D, 0.0D);
+                Vec3 offset = body.subtract(tear.center);
+                double side = offset.dot(tear.normal);
+                Double previous = tear.lastSide.put(player.getUUID(), side);
+                if (previous == null || age < READY_TICKS || !crossed(previous, side)) {
+                    continue;
+                }
+                if (inside(offset.subtract(tear.normal.scale(side)), tear, 0.28D, 1.1D)) {
+                    tear.lastSide.remove(player.getUUID());
+                    sendThroughToNether(server, player);
+                }
+            }
+            if (refreshViewers) {
+                tear.viewers.retainAll(present);
+            }
+        }
+    }
+
+    private static void show(ServerPlayer viewer, Tear tear) {
+        if (tear.viewers.add(viewer.getUUID())) {
+            PacketDistributor.sendToPlayer(viewer, new SpaceTearPayload(tear.id, tear.dimension.identifier(),
+                    tear.center, tear.normal, new Vec3(0.0D, 1.0D, 0.0D), TEAR_RADIUS, PERSISTENT_SECONDS));
+        }
+    }
+
+    private static void close(MinecraftServer server, Tear tear) {
+        TEARS.remove(tear.id);
+        ServerLevel level = server.getLevel(tear.dimension);
+        if (level == null) {
+            return;
+        }
+        for (ServerPlayer viewer : level.players()) {
+            if (tear.viewers.contains(viewer.getUUID())) {
+                PacketDistributor.sendToPlayer(viewer, new SpaceTearClosePayload(tear.id));
+            }
+        }
+        AscConsole.log("SpaceTear {} closed", tear.id);
+    }
+
+    /** {@code offset} is relative to the tear centre; x runs along the tear's right axis, y is vertical. */
+    private static boolean inside(Vec3 offset, Tear tear, double halfWidth, double halfHeight) {
+        double x = offset.dot(tear.right) / TEAR_RADIUS;
+        double y = offset.y / TEAR_RADIUS;
+        return (x * x) / (halfWidth * halfWidth) + (y * y) / (halfHeight * halfHeight) <= 1.0D;
+    }
+
+    private static boolean crossed(double previousSide, double side) {
+        return (previousSide > 0.0D && side <= 0.0D) || (previousSide < 0.0D && side >= 0.0D);
+    }
+
+    private static void sendThroughToNether(MinecraftServer server, ServerPlayer player) {
+        ServerLevel from = (ServerLevel) player.level();
+        boolean fromNether = from.dimension() == Level.NETHER;
+        ServerLevel to = server.getLevel(fromNether ? Level.OVERWORLD : Level.NETHER);
+        if (to == null) {
+            return;
+        }
+        double scale = fromNether ? 8.0D : (from.dimension() == Level.OVERWORLD ? 0.125D : 1.0D);
+        int x = (int) Math.floor(player.getX() * scale);
+        int z = (int) Math.floor(player.getZ() * scale);
+
+        BlockPos spot = to.dimension() == Level.NETHER ? findNetherSpot(to, x, z) : findSurfaceSpot(to, x, z);
+
+        player.teleportTo(to, spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D,
+                Set.<Relative>of(), player.getYRot(), player.getXRot(), true);
+        player.fallDistance = 0;
+        to.sendParticles(ParticleTypes.PORTAL, spot.getX() + 0.5D, spot.getY() + 1.0D, spot.getZ() + 0.5D,
+                40, 0.4D, 0.8D, 0.4D, 0.2D);
+        to.playSound(null, spot, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.6F, 1.0F);
+        AscConsole.log("SpaceTear sent {} to {} at {}", player.getName().getString(), to.dimension().identifier(), spot);
+    }
+
+    private static BlockPos findSurfaceSpot(ServerLevel level, int x, int z) {
+        level.getChunk(x >> 4, z >> 4);
+        return level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+    }
+
+    private static BlockPos findNetherSpot(ServerLevel level, int originX, int originZ) {
+        for (int radius = 0; radius <= 20; radius++) {
+            for (int dx = -radius; dx <= radius; dx++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                    if (Math.max(Math.abs(dx), Math.abs(dz)) != radius) {
+                        continue;
+                    }
+                    int x = originX + dx;
+                    int z = originZ + dz;
+                    level.getChunk(x >> 4, z >> 4);
+                    for (int y = 118; y >= 33; y--) {
+                        BlockPos ground = new BlockPos(x, y - 1, z);
+                        BlockState groundState = level.getBlockState(ground);
+                        if (!groundState.isFaceSturdy(level, ground, Direction.UP)
+                                || !groundState.getFluidState().isEmpty()
+                                || groundState.is(Blocks.MAGMA_BLOCK)) {
+                            continue;
+                        }
+                        BlockPos feet = ground.above();
+                        if (level.getBlockState(feet).isAir() && level.getBlockState(feet.above()).isAir()) {
+                            return feet;
+                        }
+                    }
+                }
+            }
+        }
+        BlockPos base = new BlockPos(originX, 70, originZ);
+        for (int dx = -1; dx <= 1; dx++) {
+            for (int dz = -1; dz <= 1; dz++) {
+                level.setBlockAndUpdate(base.offset(dx, -1, dz), Blocks.NETHERRACK.defaultBlockState());
+                level.setBlockAndUpdate(base.offset(dx, 0, dz), Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(base.offset(dx, 1, dz), Blocks.AIR.defaultBlockState());
+            }
+        }
+        return base;
+    }
+}

@@ -42,16 +42,16 @@ public final class TalismanRiftService {
     private static final int READY_TICKS = 36;
     private static final double HOLE_FRACTION = 0.8D;
     private static final double TRACK_RANGE = 128.0D;
+    private static final double WATCH_RANGE_SQR = 8.0D * 8.0D;
 
-    private static final int RETURN_OPEN_TICKS = 5 * 20;
-    private static final int RETURN_CLOSE_TICKS = 24;
-    private static final int RETURN_TOTAL_TICKS = READY_TICKS + RETURN_OPEN_TICKS + RETURN_CLOSE_TICKS;
+    private static final int OPEN_TICKS = 5 * 20;
+    private static final int CLOSE_TICKS = 24;
+    private static final int RETURN_TOTAL_TICKS = READY_TICKS + OPEN_TICKS + CLOSE_TICKS;
     private static final float RETURN_DURATION_SECONDS = RETURN_TOTAL_TICKS / 20.0F;
     private static final double RETURN_BEHIND = 1.5D;
-    private static final double RETURN_WATCH_RANGE_SQR = 8.0D * 8.0D;
 
     private static final Map<UUID, Pending> PENDING = new HashMap<>();
-    private static final List<ReturnRift> RETURNS = new ArrayList<>();
+    private static final List<Portal> PORTALS = new ArrayList<>();
 
     private static final class Pending {
         final UUID riftId = UUID.randomUUID();
@@ -61,9 +61,9 @@ public final class TalismanRiftService {
         final Vec3 center;
         final Vec3 normal;
         final long startTick;
-        final ResourceKey<Level> originDimension;
         final Vec3 originPos;
         double lastSide;
+        final Map<UUID, Double> bystanderSide = new HashMap<>();
 
         Pending(BaseTeleportTalisman talisman, ItemStack stack, ResourceKey<Level> dimension,
                 Vec3 center, Vec3 normal, long startTick, double lastSide, Vec3 originPos) {
@@ -74,28 +74,37 @@ public final class TalismanRiftService {
             this.normal = normal;
             this.startTick = startTick;
             this.lastSide = lastSide;
-            this.originDimension = dimension;
             this.originPos = originPos;
         }
     }
 
-    private static final class ReturnRift {
+    private static final class Portal {
         final ResourceKey<Level> dimension;
         final Vec3 center;
         final Vec3 normal;
-        final long startTick;
-        final ResourceKey<Level> originDimension;
-        final Vec3 originPos;
+        final ResourceKey<Level> destDimension;
+        final Vec3 destPos;
+        final long walkFrom;
+        final long walkUntil;
+        final long expireAt;
+
+        final UUID closeRiftId;
+        final String messageKey;
         final Map<UUID, Double> lastSide = new HashMap<>();
 
-        ReturnRift(ResourceKey<Level> dimension, Vec3 center, Vec3 normal, long startTick,
-                   ResourceKey<Level> originDimension, Vec3 originPos) {
+        Portal(ResourceKey<Level> dimension, Vec3 center, Vec3 normal,
+               ResourceKey<Level> destDimension, Vec3 destPos,
+               long walkFrom, long walkUntil, long expireAt, UUID closeRiftId, String messageKey) {
             this.dimension = dimension;
             this.center = center;
             this.normal = normal;
-            this.startTick = startTick;
-            this.originDimension = originDimension;
-            this.originPos = originPos;
+            this.destDimension = destDimension;
+            this.destPos = destPos;
+            this.walkFrom = walkFrom;
+            this.walkUntil = walkUntil;
+            this.expireAt = expireAt;
+            this.closeRiftId = closeRiftId;
+            this.messageKey = messageKey;
         }
     }
 
@@ -132,13 +141,32 @@ public final class TalismanRiftService {
         Vec3 center = player.position()
                 .subtract(forward.scale(RETURN_BEHIND))
                 .add(0.0D, RIFT_RADIUS * 0.85D, 0.0D);
+        long now = level.getGameTime();
 
-        RETURNS.add(new ReturnRift(level.dimension(), center, forward, level.getGameTime(),
-                origin.originDimension, origin.originPos));
+        PORTALS.add(new Portal(level.dimension(), center, forward, origin.dimension, origin.originPos,
+                now + READY_TICKS, now + READY_TICKS + OPEN_TICKS, now + RETURN_TOTAL_TICKS,
+                null, "ascension.talisman.returned"));
 
         PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, TRACK_RANGE,
                 new SpaceRiftPayload(UUID.randomUUID(), level.dimension().identifier(), center, forward,
                         new Vec3(0.0D, 1.0D, 0.0D), RIFT_RADIUS, RETURN_DURATION_SECONDS, false));
+    }
+
+    private static void openFollow(MinecraftServer server, ServerPlayer owner, Pending pending) {
+        ServerLevel riftLevel = server.getLevel(pending.dimension);
+        if (riftLevel == null) {
+            return;
+        }
+        long now = riftLevel.getGameTime();
+
+        long until = Math.min(now + OPEN_TICKS, pending.startTick + DURATION_TICKS);
+        if (until <= now) {
+            sendClose(server, pending.dimension, pending.center, pending.riftId);
+            return;
+        }
+        PORTALS.add(new Portal(pending.dimension, pending.center, pending.normal,
+                owner.level().dimension(), owner.position(),
+                now, until, until, pending.riftId, "ascension.talisman.followed"));
     }
 
     @SubscribeEvent
@@ -147,8 +175,8 @@ public final class TalismanRiftService {
         if (!PENDING.isEmpty()) {
             tickPending(server);
         }
-        if (!RETURNS.isEmpty()) {
-            tickReturns(server);
+        if (!PORTALS.isEmpty()) {
+            tickPortals(server);
         }
     }
 
@@ -167,7 +195,8 @@ public final class TalismanRiftService {
                 continue;
             }
 
-            long age = player.level().getGameTime() - pending.startTick;
+            ServerLevel level = (ServerLevel) player.level();
+            long age = level.getGameTime() - pending.startTick;
             if (age > DURATION_TICKS) {
                 it.remove();
                 abort(server, pending, player, "ascension.talisman.rift_expired");
@@ -183,59 +212,78 @@ public final class TalismanRiftService {
                 Vec3 planar = offset.subtract(pending.normal.scale(side));
                 if (planar.length() <= RIFT_RADIUS * HOLE_FRACTION) {
                     it.remove();
-                    sendClose(server, pending);
                     resolve(server, player, pending);
+                    continue;
+                }
+            }
+
+            for (ServerPlayer other : level.players()) {
+                if (other == player) {
+                    continue;
+                }
+                if (!other.isAlive() || other.distanceToSqr(pending.center) > WATCH_RANGE_SQR) {
+                    pending.bystanderSide.remove(other.getUUID());
+                    continue;
+                }
+                Vec3 otherOffset = bodyCenter(other).subtract(pending.center);
+                double otherSide = otherOffset.dot(pending.normal);
+                Double previous = pending.bystanderSide.put(other.getUUID(), otherSide);
+                if (previous != null && age >= READY_TICKS && crossed(previous, otherSide)
+                        && otherOffset.subtract(pending.normal.scale(otherSide)).length() <= RIFT_RADIUS * HOLE_FRACTION) {
+                    other.sendOverlayMessage(Component.translatable("ascension.talisman.rift_not_settled"));
                 }
             }
         }
     }
 
-    private static void tickReturns(MinecraftServer server) {
-        for (Iterator<ReturnRift> it = RETURNS.iterator(); it.hasNext(); ) {
-            ReturnRift rift = it.next();
-            ServerLevel level = server.getLevel(rift.dimension);
+    private static void tickPortals(MinecraftServer server) {
+        for (Iterator<Portal> it = PORTALS.iterator(); it.hasNext(); ) {
+            Portal portal = it.next();
+            ServerLevel level = server.getLevel(portal.dimension);
             if (level == null) {
                 it.remove();
                 continue;
             }
-            long age = level.getGameTime() - rift.startTick;
-            if (age > RETURN_TOTAL_TICKS) {
+            long now = level.getGameTime();
+            if (now > portal.expireAt) {
                 it.remove();
+                if (portal.closeRiftId != null) {
+                    sendClose(server, portal.dimension, portal.center, portal.closeRiftId);
+                }
                 continue;
             }
-            boolean walkable = age >= READY_TICKS && age <= READY_TICKS + RETURN_OPEN_TICKS;
+            boolean walkable = now >= portal.walkFrom && now <= portal.walkUntil;
 
             for (ServerPlayer player : level.players()) {
-                if (!player.isAlive() || player.distanceToSqr(rift.center) > RETURN_WATCH_RANGE_SQR) {
-                    rift.lastSide.remove(player.getUUID());
+                if (!player.isAlive() || player.distanceToSqr(portal.center) > WATCH_RANGE_SQR) {
+                    portal.lastSide.remove(player.getUUID());
                     continue;
                 }
-                Vec3 offset = bodyCenter(player).subtract(rift.center);
-                double side = offset.dot(rift.normal);
-                Double previous = rift.lastSide.put(player.getUUID(), side);
+                Vec3 offset = bodyCenter(player).subtract(portal.center);
+                double side = offset.dot(portal.normal);
+                Double previous = portal.lastSide.put(player.getUUID(), side);
                 if (previous == null || !walkable || !crossed(previous, side)) {
                     continue;
                 }
-                Vec3 planar = offset.subtract(rift.normal.scale(side));
-                if (planar.length() <= RIFT_RADIUS * HOLE_FRACTION) {
-                    rift.lastSide.remove(player.getUUID());
-                    sendBack(server, player, rift);
+                if (offset.subtract(portal.normal.scale(side)).length() <= RIFT_RADIUS * HOLE_FRACTION) {
+                    portal.lastSide.remove(player.getUUID());
+                    sendThrough(server, player, portal);
                 }
             }
         }
     }
 
-    private static void sendBack(MinecraftServer server, ServerPlayer player, ReturnRift rift) {
-        ServerLevel target = server.getLevel(rift.originDimension);
+    private static void sendThrough(MinecraftServer server, ServerPlayer player, Portal portal) {
+        ServerLevel target = server.getLevel(portal.destDimension);
         if (target == null) {
             return;
         }
-        Vec3 pos = rift.originPos;
+        Vec3 pos = portal.destPos;
         player.teleportTo(target, pos.x, pos.y, pos.z, Set.<Relative>of(), player.getYRot(), player.getXRot(), true);
         player.fallDistance = 0;
         target.sendParticles(ParticleTypes.PORTAL, pos.x, pos.y + 1.0D, pos.z, 40, 0.4D, 0.8D, 0.4D, 0.2D);
         target.playSound(null, player.blockPosition(), SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 0.8F);
-        player.sendOverlayMessage(Component.translatable("ascension.talisman.returned"));
+        player.sendOverlayMessage(Component.translatable(portal.messageKey));
     }
 
     @SubscribeEvent
@@ -245,7 +293,7 @@ public final class TalismanRiftService {
         }
         Pending pending = PENDING.remove(player.getUUID());
         if (pending != null) {
-            sendClose(player.level().getServer(), pending);
+            sendClose(player.level().getServer(), pending.dimension, pending.center, pending.riftId);
             BaseTalisman.refundQi(player, pending.talisman.getQiCost());
         }
     }
@@ -262,22 +310,25 @@ public final class TalismanRiftService {
             boolean success = error == null && Boolean.TRUE.equals(ok);
             pending.talisman.finish(player, pending.stack, success);
             if (success && player.isAlive()) {
+                openFollow(server, player, pending);
                 openReturn(player, pending);
+            } else {
+                sendClose(server, pending.dimension, pending.center, pending.riftId);
             }
         }));
     }
 
     private static void abort(MinecraftServer server, Pending pending, ServerPlayer player, String messageKey) {
-        sendClose(server, pending);
+        sendClose(server, pending.dimension, pending.center, pending.riftId);
         BaseTalisman.refundQi(player, pending.talisman.getQiCost());
         player.sendOverlayMessage(Component.translatable(messageKey));
     }
 
-    private static void sendClose(MinecraftServer server, Pending pending) {
-        ServerLevel level = server.getLevel(pending.dimension);
+    private static void sendClose(MinecraftServer server, ResourceKey<Level> dimension, Vec3 center, UUID riftId) {
+        ServerLevel level = server.getLevel(dimension);
         if (level != null) {
-            PacketDistributor.sendToPlayersNear(level, null, pending.center.x, pending.center.y, pending.center.z,
-                    TRACK_RANGE, new SpaceRiftClosePayload(pending.riftId));
+            PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z,
+                    TRACK_RANGE, new SpaceRiftClosePayload(riftId));
         }
     }
 

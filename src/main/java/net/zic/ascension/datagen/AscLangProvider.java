@@ -192,6 +192,10 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.talisman.teleport_failed", "§cThe rift failed to hold. Your Qi returns to you.");
         add("ascension.talisman.teleported", "§aYou step through the rift.");
         add("ascension.talisman.returned", "§aYou step back through the rift.");
+        add("ascension.talisman.followed", "§aYou follow the rift.");
+        add("ascension.talisman.rift_not_settled", "§eThe rift hasn't settled yet - its owner must step through first.");
+
+
         add("ascension.teleport.success.random", "§aYou step through the rift into the unknown.");
         add("ascension.worldaxis.teleported", "§aYou return to the world's axis.");
         add("ascension.soulsteadreturn.teleported", "§aYou return to your soulstead.");

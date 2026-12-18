@@ -491,6 +491,21 @@ public class AscensionCraft {
                     SpaceRiftInteractPayload.CODEC,
                     SpaceRiftInteractPayload::handle
             );
+
+
+            registrar.playToClient(
+                    SpaceTearPayload.TYPE,
+                    SpaceTearPayload.CODEC,
+                    SpaceTearPayload::handle
+            );
+            registrar.playToClient(
+                    SpaceTearClosePayload.TYPE,
+                    SpaceTearClosePayload.CODEC,
+                    SpaceTearClosePayload::handle
+            );
+
+
+
             registrar.playToServer(
                     OffhandAttackPayload.TYPE,
                     OffhandAttackPayload.CODEC,
