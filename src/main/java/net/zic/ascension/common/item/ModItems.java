@@ -1,9 +1,11 @@
 package net.zic.ascension.common.item;
 
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.component.DamageResistant;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.bus.api.IEventBus;
@@ -29,6 +31,7 @@ import net.zic.ascension.common.item.transfer_item.*;
 import net.zic.ascension.common.item.weapons.ChakramItem;
 import net.zic.ascension.common.item.weapons.ChakramTier;
 import net.zic.ascension.common.item.weapons.Chakrams;
+import net.zic.ascension.common.util.ModTags;
 import net.zic.zenithlib.registry.RegistryHelper;
 
 import java.util.EnumMap;
@@ -84,8 +87,12 @@ public class ModItems {
 
     public static final DeferredItem<Item> STORM_WIND_SCRIPTURE = ITEMS.registerItem("storm_wind_scripture",
             properties -> new Item(properties.rarity(Rarity.RARE)));
+
     public static final DeferredItem<Item> STORM_LIGHTNING_SCRIPTURE = ITEMS.registerItem("storm_lightning_scripture",
-            properties -> new Item(properties.rarity(Rarity.RARE).fireResistant()));
+            properties -> new Item(properties.rarity(Rarity.RARE)
+                    .delayedComponent(DataComponents.DAMAGE_RESISTANT,
+                            context -> new DamageResistant(
+                                    context.getOrThrow(ModTags.DamageTypes.STORM_SCRIPTURE_RESISTANT)))));
 
     public static final DeferredItem<Item> DESOLATE_BONES = ITEMS.registerItem("desolate_bones",
             properties -> new Item(properties.rarity(Rarity.EPIC)));
