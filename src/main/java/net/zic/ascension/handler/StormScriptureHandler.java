@@ -12,13 +12,14 @@ import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.common.item.ModItems;
 
 /**
- * TODO: TURN INTO A HANDLER FOR DIFFERENT TECHNIQUE AQUSITION METHODS THAT CAN BE HOOKED INTO VIA JSON?
+ * TODO: TURN INTO A HANDLER FOR DIFFERENT TECHNIQUE AQUSITION METHODS
  * IDK WHAT I'M SAYING TBH, JUST KINDA TYPING NONSENCE RN
  */
 
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public final class StormScriptureHandler {
     private static final String ENLIGHTENED = "ascension:storm_scripture_enlightened";
+    private static final int LIGHTNING_DROP_CHANCE = 3;
 
     private StormScriptureHandler() {}
 
@@ -29,9 +30,13 @@ public final class StormScriptureHandler {
                 || !(golem.level() instanceof ServerLevel level) || !golem.isAlive()
                 || golem.entityTags().contains(ENLIGHTENED)) return;
 
+        golem.addTag(ENLIGHTENED);
+
+        if (level.getRandom().nextInt(LIGHTNING_DROP_CHANCE) != 0) return;
+
         ItemEntity fragment = new ItemEntity(level, golem.getX(), golem.getY() + 1.0D, golem.getZ(),
                 new ItemStack(ModItems.STORM_LIGHTNING_SCRIPTURE.get()));
         fragment.setDefaultPickUpDelay();
-        if (level.addFreshEntity(fragment)) golem.addTag(ENLIGHTENED);
+        level.addFreshEntity(fragment);
     }
 }
