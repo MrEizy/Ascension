@@ -99,6 +99,7 @@ public class AlchemyFurnaceBlockEntity extends BlockEntity implements MenuProvid
     private List<AlchemySubstance> extracts = List.of();
     private MedicinalComposition composition = MedicinalComposition.EMPTY;
     private int ingredientCount;
+    private int batchPillCount = 1;
     private double batchIngredientQuality = 0.35D;
     private boolean ruined;
     private AlchemyRefinementPlan plan = AlchemyRefinementPlan.DEFAULT;
@@ -183,6 +184,7 @@ public class AlchemyFurnaceBlockEntity extends BlockEntity implements MenuProvid
         if (prepared.isEmpty()) return false;
         for (int i = 0; i < MAX_INGREDIENTS; i++) if (!items.getItem(i).isEmpty()) items.removeItem(i, 1);
         batchIngredientQuality = MedicinalIngredientQuality.average(ingredientStacks);
+        batchPillCount = AlchemyPlanEvaluator.pillCount(prepared.size(), plan, level.registryAccess());
         extracts = List.copyOf(prepared);
         composition = MedicinalComposition.EMPTY;
         ingredientCount = 0;
@@ -226,12 +228,12 @@ public class AlchemyFurnaceBlockEntity extends BlockEntity implements MenuProvid
             case CONDENSATION -> {
                 AlchemyTechnique.Refinement condensation = AlchemyPlanEvaluator.technique(furnace.plan,
                         AlchemyTechnique.Stage.CONDENSATION, level.registryAccess());
-                ItemStack pill = MedicinalPillFactory.condense(
+                ItemStack pill = MedicinalPillFactory.condenseBatch(
                         MedicinalEffectResolver.resolve(furnace.composition, level.registryAccess()),
                         furnace.ingredientCount, level.registryAccess(), MedicinalDecay.now(level),
                         AlchemyPlanEvaluator.finalQuality(furnace.batchIngredientQuality, furnace.plan, level.registryAccess()),
                         furnace.plan.focus(), condensation.focusPrecision(),
-                        furnace.reactionGradePenalty + furnace.stabilizationGradePenalty);
+                        furnace.reactionGradePenalty + furnace.stabilizationGradePenalty, furnace.batchPillCount);
                 boolean success = !pill.isEmpty();
                 furnace.items.setItem(OUTPUT_SLOT, success ? pill : new ItemStack(ModItems.PILL_RESIDUE.get()));
                 furnace.finish(success);
@@ -325,6 +327,7 @@ public class AlchemyFurnaceBlockEntity extends BlockEntity implements MenuProvid
         extracts = List.of();
         composition = MedicinalComposition.EMPTY;
         ingredientCount = 0;
+        batchPillCount = 1;
         ruined = false;
         alchemistId = null;
         reactionGradePenalty = 0;
@@ -381,6 +384,7 @@ public class AlchemyFurnaceBlockEntity extends BlockEntity implements MenuProvid
         output.store("Extracts", AlchemySubstance.CODEC.listOf(), extracts);
         output.store("MedicinalComposition", MedicinalComposition.CODEC, composition);
         output.putInt("IngredientCount", ingredientCount);
+        output.putInt("BatchPillCount", batchPillCount);
         output.putDouble("BatchIngredientQuality", batchIngredientQuality);
         output.putInt("Phase", phase.ordinal());
         output.putInt("PhaseTicks", phaseTicks);
@@ -404,6 +408,7 @@ public class AlchemyFurnaceBlockEntity extends BlockEntity implements MenuProvid
         extracts = input.read("Extracts", AlchemySubstance.CODEC.listOf()).orElse(List.of());
         composition = input.read("MedicinalComposition", MedicinalComposition.CODEC).orElse(MedicinalComposition.EMPTY);
         ingredientCount = Math.max(0, Math.min(MAX_INGREDIENTS, input.getIntOr("IngredientCount", 0)));
+        batchPillCount = Mth.clamp(input.getIntOr("BatchPillCount", 1), 1, AlchemyYield.MAX_PILLS);
         batchIngredientQuality = Mth.clamp(input.getDoubleOr("BatchIngredientQuality", 0.35D), 0.0D, 1.0D);
         phase = Phase.values()[Mth.clamp(input.getIntOr("Phase", 0), 0, Phase.values().length - 1)];
         phaseTicks = Math.max(0, input.getIntOr("PhaseTicks", 0));
