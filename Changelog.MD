@@ -21,9 +21,10 @@
 ### Changes
 * Reworked Martial Transcendence Volumes I–III and made them evolvable
 * Reworked the Stone Monkey Physique with intrinsic skills and two different evolutionary paths
+* Copper golems now have a 1/3 chance of dropping the scripture item when struck by lightning, effective once
 
 ### Fixes
-*
+* Storm Scripture item is now lightning resistant
 
 ### Technical Changes
 * Technique evolution can replace an existing technique even when all technique slots are occupied, preserving cultivation progress and transferring applicable skill mastery and tempering
