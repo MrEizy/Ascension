@@ -30,6 +30,7 @@
 ### Technical Changes
 * Technique evolution can replace an existing technique even when all technique slots are occupied, preserving cultivation progress and transferring applicable skill mastery and tempering
 * Bloodline and physique evolution definitions now support multiple evolutionary destinations, alternative catalysts and general requirement types
+* Moved Damage Tracing into Ascension Logging File
 
 ---
 
