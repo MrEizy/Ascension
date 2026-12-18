@@ -4,6 +4,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.zic.ascension.api.ascension.core.resource.ResourceSourceIdentity;
 import net.zic.ascension.api.ascension.core.resource.ResourceOperation;
 import net.zic.ascension.api.ascension.core.resource.ResourceTransactionRequest;
@@ -112,10 +113,18 @@ public class ToggleablePassiveSkill extends PassiveSkill implements ToggleableSk
         if (duration > 0 && instance.getData().addEnabledTick() > duration) {
             return false;
         }
+
         if (getUpkeep().isEmpty() || entity.level().getGameTime() % getUpkeep().get().interval() != 0L) {
             return true;
         }
+
+        if (modifiers().stream().anyMatch(PassiveModifiers.DualWield.class::isInstance)
+                && (!(entity instanceof Player player) || !DualWielding.isActive(player))) {
+            return true;
+        }
+
         Upkeep upkeep = getUpkeep().get();
+
         ResourceTransactionService.Result result = transactUpkeep(entity, source, instance.getSkillId(), false);
         if (!result.succeeded()) {
             return false;
