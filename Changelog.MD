@@ -22,6 +22,7 @@
 * Reworked Martial Transcendence Volumes I–III and made them evolvable
 * Reworked the Stone Monkey Physique with intrinsic skills and two different evolutionary paths
 * Copper golems now have a 1/3 chance of dropping the scripture item when struck by lightning, effective once
+* Yield in alchemy techniques actually work, allowing batches of up to three pills being created at once, with diminishing potency
 
 ### Fixes
 * Storm Scripture item is now lightning resistant
