@@ -2,7 +2,7 @@ package net.zic.ascension.impl.core.damage;
 
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.AscConsole;
 import net.zic.ascension.api.rpg_engine.damage.RPGEngineEntityDamagedEvent;
 
 import java.util.ArrayList;
@@ -72,7 +72,7 @@ public final class DamageTrace {
         lines.add(formatValue("Final", event.getDamage()));
         Entity attacker = event.getSource().getEntity();
         LivingEntity target = event.getEntity();
-        AscensionCraft.LOGGER.info(
+        AscConsole.log(
                 "Damage trace {} -> {}\n{}",
                 attacker == null ? "environment" : attacker.getScoreboardName(),
                 target.getScoreboardName(),
@@ -84,7 +84,7 @@ public final class DamageTrace {
         if (!ENABLED) return;
         Entity attacker = event.getSource().getEntity();
         LivingEntity target = event.getEntity();
-        AscensionCraft.LOGGER.info("Damage post {} -> {}\n{}\n{}",
+        AscConsole.log("Damage post {} -> {}\n{}\n{}",
                 attacker == null ? "environment" : attacker.getScoreboardName(), target.getScoreboardName(),
                 formatValue("Reported health damage", event.getDamage()),
                 formatValue("Current target health", target.getHealth()));
