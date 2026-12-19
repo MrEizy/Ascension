@@ -1,6 +1,6 @@
 package net.zic.ascension.common.gui.elements.introspection;
 
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -60,7 +60,7 @@ public class NavButton extends BetterButton {
                 case SKILLS -> "gui.ascension.introspection.skills";
                 case CULTIVATION -> "gui.ascension.introspection.cultivation";
             }));
-            getUiFrame().setTooltip(tooltip);
+            tooltip.show(mouseX, mouseY);
         }
     }
 }

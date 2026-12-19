@@ -1,7 +1,8 @@
 package net.zic.ascension.common.gui.elements.introspection;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
@@ -37,10 +38,10 @@ public class ActiveMenuTitle extends RenderableElement {
         label.setText(Component.empty());
         label.setWidth(55);
         label.setHeight(8);
-        label.getPositioning().setX(11);
-        label.getPositioning().setY(16);
-        label.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        label.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
+        label.setX(11);
+        label.setY(16);
+        label.setTextPositioningX(PositioningRule.CENTER);
+        label.setTextPositioningY(PositioningRule.CENTER);
         label.setScaleToFit(true);
         label.setTextColor(0xFFFFFFFF);
         addChild(label);

@@ -1,11 +1,10 @@
 package net.zic.ascension.common.gui.elements.general;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.events.EasyEvents;
 import net.lucent.easygui.gui.events.type.EasyEvent;
 import net.lucent.easygui.gui.events.type.EasyMouseEvent;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 public class ScrollBox extends RenderableElement {
     public boolean useCustomChildAdditionLogic = true;
@@ -16,13 +15,8 @@ public class ScrollBox extends RenderableElement {
     public ScrollBox(UIFrame frame, int scrollRate) {
         super(frame);
         this.scrollRate = Math.max(1, scrollRate);
-        setShouldCull(true);
+        setCullable(true);
         addEventListener(EasyEvents.MOUSE_SCROLL_EVENT, this::onMouseScroll);
-    }
-
-    @Override
-    public void createCullRegion(GuiGraphicsExtractor graphics) {
-        graphics.enableScissor(0, 0, getWidth(), getHeight());
     }
 
     private void onMouseScroll(EasyEvent event) {
@@ -30,7 +24,7 @@ public class ScrollBox extends RenderableElement {
             return;
         }
         if (mouseEvent.getScrollY() == 0.0D
-                || !isPointBounded(mouseEvent.getMouseX(), mouseEvent.getMouseY())) {
+                || !isPointBounded((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY())) {
             return;
         }
 
@@ -46,7 +40,7 @@ public class ScrollBox extends RenderableElement {
         for (RenderableElement child : getChildren()) {
             bottom = Math.max(
                     bottom,
-                    child.getPositioning().getRawY() + child.getHeight() + yOffset
+                    child.getTransform().getRawY() + child.getHeight() + yOffset
             );
         }
         return Math.max(0, bottom - getHeight());
@@ -58,16 +52,16 @@ public class ScrollBox extends RenderableElement {
         }
 
         RenderableElement lastChild = getChildren().getLast();
-        int nextX = lastChild.getPositioning().getRawX() + lastChild.getWidth();
+        int nextX = lastChild.getTransform().getRawX() + lastChild.getWidth();
         if (nextX + element.getWidth() <= getWidth()) {
-            element.getPositioning().setFromRawX(nextX);
-            element.getPositioning().setFromRawY(lastChild.getPositioning().getRawY());
+            element.setX(nextX);
+            element.setY(lastChild.getTransform().getRawY());
             return;
         }
 
-        element.getPositioning().setFromRawX(0);
-        element.getPositioning().setFromRawY(
-                lastChild.getPositioning().getRawY() + lastChild.getHeight()
+        element.setX(0);
+        element.setY(
+                lastChild.getTransform().getRawY() + lastChild.getHeight()
         );
     }
 
@@ -81,7 +75,7 @@ public class ScrollBox extends RenderableElement {
     }
 
     protected void updateVisibility(RenderableElement element) {
-        int top = element.getPositioning().getY();
+        int top = element.getY();
         int bottom = top + element.getHeight();
         boolean visible = bottom > 0 && top < getHeight();
         element.setVisible(visible);
@@ -100,7 +94,7 @@ public class ScrollBox extends RenderableElement {
 
     private void updateChildrenY(int change) {
         for (RenderableElement child : getChildren()) {
-            child.getPositioning().setY(child.getPositioning().getY() + change);
+            child.setY(child.getY() + change);
             updateVisibility(child);
         }
     }
