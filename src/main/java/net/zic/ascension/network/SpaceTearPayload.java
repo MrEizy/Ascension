@@ -14,7 +14,7 @@ import net.zic.ascension.client.visual.SpaceTearClientState;
 
 import java.util.UUID;
 
-/** Tells a client to tear open a space tear. It stays until {@link SpaceTearClosePayload} or its duration runs out. */
+/** Tells a client to tear open a space tear. It stays until SpaceTearClosePayload or its duration runs out. */
 public record SpaceTearPayload(
         UUID tearId,
         Identifier dimension,

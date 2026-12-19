@@ -11,7 +11,7 @@ import net.zic.ascension.client.visual.SpaceTearClientState;
 
 import java.util.UUID;
 
-/** Tells a client to start closing a tear previously opened with {@link SpaceTearPayload}. */
+/** Tells a client to start closing a tear previously opened with SpaceTearPayload. */
 public record SpaceTearClosePayload(UUID tearId) implements CustomPacketPayload {
 
     public static final Type<SpaceTearClosePayload> TYPE = new Type<>(AscensionCraft.prefix("space_tear_close"));

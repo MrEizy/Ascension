@@ -7,8 +7,6 @@ layout(std140) uniform SpaceTear {
     vec4 CenterAndRadius;
     vec4 RightAndTime;
     vec4 UpAndSeed;
-    // x = rip progress (0 closed, 1 fully open; runs backwards while closing),
-    // y = unused, z = overall fade, w = portal clock
     vec4 Phases;
 };
 
@@ -20,26 +18,22 @@ in vec2 screenUv;
 
 out vec4 fragColor;
 
-// Half-height and maximum half-width of the tear, in rift radii. With a rift radius of 1.7 blocks the tear is 4 blocks tall.
-// Width: 0.32 radii * 1.7 * 2 = ~1.09 blocks at the base, plus the lip bulge in tearEdge() = roughly 1 block + a couple of pixels.
 const float TEAR_HEIGHT = 1.18;
 const float TEAR_WIDTH = 0.32;
-// Fullness of the blade: 1.0 = thin lens, lower = fatter body that keeps ~1 block of width over most of its length.
+
 const float TEAR_PROFILE = 0.6;
-// How visible the smoke that seeps out of the tear is.
+
 const float SMOKE_STRENGTH = 1.0;
 
-// Ground fog that pours out of the tear and rolls across the floor.
-const float FLOOR_OFFSET = 0.85;   // floor is this many radii below the tear centre (matches SpaceTearService.spawnAhead)
-const float FOG_REACH = 2.4;       // how far the fog spreads, in radii (~4 blocks)
-const float FOG_HEIGHT = 2.1;      // top of the fog volume above the floor, in radii (covers the whole opening)
+const float FLOOR_OFFSET = 0.85;
+const float FOG_REACH = 2.4;
+const float FOG_HEIGHT = 2.1;
 const float FOG_STRENGTH = 1.0;
-const float FOG_POUR_SPEED = 0.32; // radii per second the smoke travels outward
+const float FOG_POUR_SPEED = 0.32;
 const int FOG_STEPS = 12;
 
-// Light the tear throws onto the world around it.
-const float LIGHT_STRENGTH = 0.42;  // how strongly nearby surfaces are tinted
-const float LIGHT_RANGE = 3.4;      // radii (~5.8 blocks)
+const float LIGHT_STRENGTH = 0.42;
+const float LIGHT_RANGE = 3.4;
 const vec3 LIGHT_COLOR = vec3(0.38, 1.0, 0.78);
 const vec3 LIGHT_VIOLET = vec3(0.6, 0.3, 1.0);
 
@@ -114,26 +108,21 @@ float easeInOutCubic(float x) {
     return x < 0.5 ? 4.0 * x * x * x : 1.0 - pow(-2.0 * x + 2.0, 3.0) * 0.5;
 }
 
-// ---- Tear geometry: a tall blade with pointed ends. The shape is fixed: same for every tear, never animated. ----
-
-// A very slight kink in the centre line.
 float centerPath(float y) {
     return (fbm2(vec2(y * 1.8 + 2.3, 3.7)) - 0.5) * 0.1;
 }
 
-// Half-width of the lip at height y on one side (side is 0 or 1): gentle waves with a few small jags.
 float tearEdge(float y, float side, float height, float halfWidth) {
     float t = clamp(abs(y) / max(height, 0.0001), 0.0, 1.0);
     float profile = pow(1.0 - t, TEAR_PROFILE);
     float width = halfWidth * profile;
     float wavy = (fbm2(vec2(y * 4.0 + 7.3, side * 19.0)) - 0.5) * 0.7
                + (valueNoise2(vec2(y * 17.0, side * 7.0 + 3.1)) - 0.5) * 0.3;
-    // Biased slightly outward so the opening never pinches below one block in the middle.
+
     float bulge = 0.06 + wavy * 0.35;
     return max(width + bulge * halfWidth * smoothstep(0.0, 0.3, profile), width * 0.15);
 }
 
-// Approximate distance (plane units) to the lip. Negative inside.
 float tearDistance(vec2 p, float height, float halfWidth) {
     float t = abs(p.y) / max(height, 0.0001);
     if (t >= 1.0) {
@@ -145,7 +134,6 @@ float tearDistance(vec2 p, float height, float halfWidth) {
     return d / sqrt(1.0 + slope * slope * 4.0);
 }
 
-// Cheap smooth version of the same blade, for the smoke.
 float lensDistance(vec2 p, float height, float halfWidth) {
     float t = abs(p.y) / max(height, 0.0001);
     if (t >= 1.0) {
@@ -154,7 +142,6 @@ float lensDistance(vec2 p, float height, float halfWidth) {
     return max(abs(p.x) - halfWidth * pow(1.0 - t, TEAR_PROFILE), 0.0);
 }
 
-// ---- Space behind the tear ----
 
 vec2 deepLocal(vec3 ray, float denom, float depthFactor) {
     vec3 center = CenterAndRadius.xyz;
@@ -183,14 +170,11 @@ vec3 starLayer(vec2 uv, float scale, float seed, float time, float brightness) {
     return tint * star * brightness;
 }
 
-// Deep purple and crimson space with cosmic-web filaments and stars. Every layer drifts at its own speed (parallax)
-// and the clouds are domain-warped over time, so the void is always slowly churning.
 vec3 tearInterior(vec3 ray, float denom, float time, float seed) {
     vec2 nearUv = deepLocal(ray, denom, 1.2) + vec2(sin(time * 0.23) * 0.07, time * 0.24);
     vec2 midUv = deepLocal(ray, denom, 2.6) + vec2(cos(time * 0.17) * 0.06, time * 0.12);
     vec2 farUv = deepLocal(ray, denom, 5.0) + vec2(sin(time * 0.11) * 0.05, time * 0.05);
 
-    // Slowly evolving warp field that makes clouds and filaments writhe.
     vec2 warpMid = vec2(fbm2(midUv * 0.9 + vec2(time * 0.07, 3.0)),
                         fbm2(midUv * 0.9 + vec2(8.0, -time * 0.06))) - 0.5;
     vec2 warpFar = vec2(fbm2(farUv * 0.8 + vec2(-time * 0.04, 5.5)),
@@ -216,9 +200,7 @@ vec3 tearInterior(vec3 ray, float denom, float time, float seed) {
     return color;
 }
 
-// ---- Ground fog: smoke that has poured out of the tear, rolling outward across the floor on both sides ----
-// Ray-marched through a low slab around the tear's base. nearFog is in front of the tear plane (seen from the camera),
-// farFog behind it, both as straight (non-premultiplied) colour + alpha.
+
 void groundFog(vec3 ray, float sceneDistance, float time, float seed, float emit, float camSide,
                out vec4 nearFog, out vec4 farFog) {
     nearFog = vec4(0.0);
@@ -235,7 +217,6 @@ void groundFog(vec3 ray, float sceneDistance, float time, float seed, float emit
     vec3 base = center - vec3(0.0, FLOOR_OFFSET * radius, 0.0);
     float reach = FOG_REACH * radius;
 
-    // Clip the ray to a sphere around the tear base...
     vec3 oc = camera - base;
     float b = dot(oc, ray);
     float disc = b * b - (dot(oc, oc) - reach * reach);
@@ -246,7 +227,6 @@ void groundFog(vec3 ray, float sceneDistance, float time, float seed, float emit
     float t0 = max(-b - sq, 0.0);
     float t1 = min(-b + sq, sceneDistance);
 
-    // ...and to the low slab just above the floor.
     float yLo = base.y;
     float yHi = base.y + FOG_HEIGHT * radius;
     if (abs(ray.y) < 0.0001) {
@@ -278,14 +258,12 @@ void groundFog(vec3 ray, float sceneDistance, float time, float seed, float emit
         float dr = length(vec2(along, sd));
         float side = sd >= 0.0 ? 1.0 : 0.0;
 
-        // Fans out from the mouth, fades with distance, hugs the floor more the further it travels.
         float lateralW = 0.30 + 0.85 * r;
         float lat = exp(-(along * along) / (lateralW * lateralW));
         float reachFade = 1.0 - smoothstep(FOG_REACH * 0.45, FOG_REACH, dr);
         float hScale = mix(0.85, 0.10, smoothstep(0.0, 1.6, dr));
         float heightD = exp(-max(h, 0.0) / hScale) * (1.0 - smoothstep(1.7, 2.1, h));
 
-        // Noise travels outward over time, so the smoke visibly pours away from the tear in rolling puffs.
         float warp = fbm2Lite(vec2(r * 1.2 - time * FOG_POUR_SPEED * 0.5 + seed, along * 1.3 + side * 4.1));
         float n = fbm2Lite(vec2(r * 2.0 - time * FOG_POUR_SPEED, along * 2.2 + h * 1.6 + time * 0.45 + side * 7.7)
                            + warp * 1.4 + vec2(seed * 0.37, 1.9));
@@ -308,8 +286,6 @@ void groundFog(vec3 ray, float sceneDistance, float time, float seed, float emit
     farFog = vec4(farAcc.rgb / max(farAcc.a, 0.0001), farAcc.a);
 }
 
-// Light cast onto world surfaces by the tear: falls off with distance from the slit, faces toward it, and flickers.
-// Returned as straight colour + alpha, to be composited underneath everything else.
 vec4 sceneLight(vec3 scenePos, vec3 sceneNormal, float time, float seed, float emit, float fullHeight) {
     if (emit < 0.001) {
         return vec4(0.0);
@@ -318,7 +294,6 @@ vec4 sceneLight(vec3 scenePos, vec3 sceneNormal, float time, float seed, float e
     float radius = max(CenterAndRadius.w, 0.1);
     vec3 up = UpAndSeed.xyz;
 
-    // Closest point on the vertical slit, so the whole length of the tear lights its surroundings.
     vec3 a = center - up * fullHeight * radius * 0.7;
     vec3 ab = up * fullHeight * radius * 1.4;
     float k = clamp(dot(scenePos - a, ab) / max(dot(ab, ab), 0.0001), 0.0, 1.0);
@@ -350,21 +325,19 @@ void main() {
 
     float depth = texture(WorldDepth, screenUv).r;
     float sceneDistance = depth < 1.0 ? distance(reconstructWorldPosition(depth), camera) : 1.0e6;
-    // Surface normal from screen-space derivatives (computed here so it is in uniform control flow).
+
     vec3 scenePos = camera + ray * min(sceneDistance, 4096.0);
     vec3 sceneNormal = normalize(cross(dFdx(scenePos), dFdy(scenePos)) + vec3(0.0, 1.0e-6, 0.0));
     if (dot(sceneNormal, ray) > 0.0) {
         sceneNormal = -sceneNormal;
     }
 
-    // Opening: a small crack grows until it is the full height, then the lips slowly part. Closing plays it backwards.
     float ripLength = rip > 0.0 ? mix(0.04, 1.0, easeInOutCubic(clamp(rip / 0.3, 0.0, 1.0))) : 0.0;
     float ripWidth = easeInOutCubic(clamp((rip - 0.3) / 0.7, 0.0, 1.0));
     float fullHeight = TEAR_HEIGHT * ripLength;
     float halfWidth = TEAR_WIDTH * ripWidth;
     bool tearActive = ripWidth > 0.01 && halfWidth > 0.002;
 
-    // ---- the tear itself, on the rift plane ----
     vec4 tearLayer = vec4(0.0);
     float denom = dot(ray, normal);
     float hitDistance = abs(denom) > 0.0001 ? dot(center - camera, normal) / denom : -1.0;
@@ -382,14 +355,12 @@ void main() {
             float dOut = max(d, 0.0);
             float activeMask = tearActive ? 1.0 : 0.0;
 
-            // Soft pale haze, then a thin hot rim along the lip.
             float flare = min(1.0 + 2.2 * (1.0 - rip) * (1.0 - rip), 1.6);
             float halo = (1.0 - holeMask) * activeMask * exp(-dOut * 14.0);
             tearLayer = over(tearLayer, mix(RIM_GREEN, vec3(0.8, 1.0, 0.85), 0.35), halo * 0.3 * flare);
             float core = (1.0 - holeMask) * activeMask * exp(-dOut * 85.0);
             tearLayer = over(tearLayer, mix(RIM_GREEN, RIM_HOT, core), core * 0.95);
 
-            // The void.
             if (holeMask > 0.001) {
                 vec3 interior = tearInterior(ray, denom, time, seed);
                 interior += vec3(0.5, 0.2, 0.5) * exp(min(d, 0.0) * 40.0) * 0.25;
@@ -397,7 +368,6 @@ void main() {
                 tearLayer = over(tearLayer, interior, holeMask);
             }
 
-            // Hairline crack with a spark at each tip while it is still only a crack.
             float crackT = abs(local.y) / max(fullHeight, 0.0001);
             float crackMask = (1.0 - smoothstep(0.92, 1.0, crackT)) * step(0.001, fullHeight);
             float crackFade = 1.0 - smoothstep(0.0, 0.35, ripWidth);
@@ -410,14 +380,12 @@ void main() {
         }
     }
 
-    // ---- composite back to front: smoke sheets on both sides of the tear plane ----
     float emit = smoothstep(0.1, 0.7, ripWidth);
     float camSide = dot(camera - center, normal);
     vec4 nearFog;
     vec4 farFog;
     groundFog(ray, sceneDistance, time, seed, emit, camSide, nearFog, farFog);
 
-    // Back to front: fog behind the tear plane, the tear itself, fog in front of it.
     vec4 result = vec4(0.0);
     if (depth < 1.0) {
         vec4 light = sceneLight(scenePos, sceneNormal, time, seed, emit, fullHeight);

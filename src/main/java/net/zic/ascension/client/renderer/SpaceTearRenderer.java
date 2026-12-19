@@ -25,7 +25,6 @@ public enum SpaceTearRenderer {
 
     private static final int MAX_RENDERED_TEARS = 8;
     private static final double MAX_VIEW_DISTANCE = 256.0D;
-    // Must cover the tear and the smoke sheets around it (about 2.5 radii in space_tear.fsh).
     private static final float BOUND_SCALE = 2.6F;
 
     private final MappableRingBuffer[] tearUniforms = new MappableRingBuffer[MAX_RENDERED_TEARS];

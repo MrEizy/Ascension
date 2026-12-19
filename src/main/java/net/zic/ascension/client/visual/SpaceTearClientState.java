@@ -11,9 +11,7 @@ import java.util.UUID;
 
 public final class SpaceTearClientState {
     private static final SpaceTearClientState INSTANCE = new SpaceTearClientState();
-    /** How long the tear takes to open: a crack grows to full height, then the lips slowly part. */
     public static final float RIP_SECONDS = 3.6F;
-    /** How long it takes to close: the opening played backwards. */
     public static final float CLOSE_SECONDS = 3.6F;
     private static final float FADE_SECONDS = 0.12F;
     private static final int MAX_TRACKED_TEARS = 32;
@@ -37,7 +35,6 @@ public final class SpaceTearClientState {
         currentDimension = null;
     }
 
-    /** Re-opening a known id is ignored. {@code durationSeconds} is how long it stays open before it pulls itself closed. */
     public void open(UUID id, Identifier dimension, Vec3 center, Vec3 facing, Vec3 upHint,
                      float radius, float durationSeconds) {
         syncDimension(dimension);
@@ -60,7 +57,6 @@ public final class SpaceTearClientState {
         tears.add(new Tear(id, center, right, up, Math.max(radius, 0.25F), closeAge, seed, System.nanoTime()));
     }
 
-    /** Starts pulling the tear closed (after it has finished ripping open). Returns its centre, or null if unknown. */
     public Vec3 close(UUID id) {
         long now = System.nanoTime();
         for (int index = 0; index < tears.size(); index++) {

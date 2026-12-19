@@ -3,6 +3,7 @@ package net.zic.ascension.common.spacetear;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +24,7 @@ import net.zic.ascension.AscConsole;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.network.SpaceTearClosePayload;
 import net.zic.ascension.network.SpaceTearPayload;
+import net.zic.ascension.worldgen.dimension.InheritanceDimension;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,11 +36,17 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Server side of the space tear. Tears stay open until closed. Anyone who walks through one is sent to the Nether
- * (1:8), or back to the Overworld (8:1) when already in the Nether.
+ * Server side of the space tear. Tears stay open until closed. Where a tear leads depends on its Destination
+ * the vanilla Nether (1:8) / Overworld (8:1) link, the Inheritance dimension, or back out of the Inheritance dimension.
  */
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public final class SpaceTearService {
+    public enum Destination {
+        VANILLA,
+        INHERITANCE,
+        RETURN
+    }
+
     private static final float TEAR_RADIUS = 1.7F;
     private static final float PERSISTENT_SECONDS = 1.0E7F;
     private static final int READY_TICKS = 56;
@@ -48,6 +56,10 @@ public final class SpaceTearService {
     private static final double NEAREST_RANGE_SQR = 24.0D * 24.0D;
 
     private static final Map<UUID, Tear> TEARS = new LinkedHashMap<>();
+    private static final Map<UUID, ReturnPoint> RETURN_POINTS = new HashMap<>();
+
+    private record ReturnPoint(ResourceKey<Level> dimension, Vec3 pos, float yRot, float xRot) {
+    }
 
     private static final class Tear {
         final UUID id = UUID.randomUUID();
@@ -56,15 +68,17 @@ public final class SpaceTearService {
         final Vec3 normal;
         final Vec3 right;
         final long spawnTick;
+        final Destination destination;
         final Set<UUID> viewers = new HashSet<>();
         final Map<UUID, Double> lastSide = new HashMap<>();
 
-        Tear(ResourceKey<Level> dimension, Vec3 center, Vec3 normal, Vec3 right, long spawnTick) {
+        Tear(ResourceKey<Level> dimension, Vec3 center, Vec3 normal, Vec3 right, long spawnTick, Destination destination) {
             this.dimension = dimension;
             this.center = center;
             this.normal = normal;
             this.right = right;
             this.spawnTick = spawnTick;
+            this.destination = destination;
         }
     }
 
@@ -72,6 +86,10 @@ public final class SpaceTearService {
     }
 
     public static Vec3 spawnAhead(ServerPlayer player, double distance) {
+        return spawnAhead(player, distance, Destination.VANILLA);
+    }
+
+    public static Vec3 spawnAhead(ServerPlayer player, double distance, Destination destination) {
         ServerLevel level = (ServerLevel) player.level();
         Vec3 look = player.getLookAngle();
         Vec3 forward = new Vec3(look.x, 0.0D, look.z);
@@ -80,12 +98,15 @@ public final class SpaceTearService {
         Vec3 center = player.position()
                 .add(forward.scale(distance))
                 .add(0.0D, TEAR_RADIUS * 0.85D, 0.0D);
-        Vec3 normal = forward.reverse();
-        Vec3 right = new Vec3(0.0D, 1.0D, 0.0D).cross(normal).normalize();
+        open(level, center, forward.reverse(), destination, player.getName().getString());
+        return center;
+    }
 
-        Tear tear = new Tear(level.dimension(), center, normal, right, level.getGameTime());
+    private static Tear open(ServerLevel level, Vec3 center, Vec3 normal, Destination destination, String openedBy) {
+        Vec3 right = new Vec3(0.0D, 1.0D, 0.0D).cross(normal).normalize();
+        Tear tear = new Tear(level.dimension(), center, normal, right, level.getGameTime(), destination);
         TEARS.put(tear.id, tear);
-        AscConsole.log("SpaceTear {} opened by {} at {} in {}", tear.id, player.getName().getString(),
+        AscConsole.log("SpaceTear {} ({}) opened by {} at {} in {}", tear.id, destination, openedBy,
                 center, level.dimension().identifier());
 
         for (ServerPlayer viewer : level.players()) {
@@ -93,10 +114,9 @@ public final class SpaceTearService {
                 show(viewer, tear);
             }
         }
-        return center;
+        return tear;
     }
 
-    /** Closes the tear the player is aiming at, otherwise the nearest one. Returns false if none was found. */
     public static boolean closeAimedOrNearest(ServerPlayer player) {
         ServerLevel level = (ServerLevel) player.level();
         Vec3 eye = player.getEyePosition();
@@ -148,13 +168,14 @@ public final class SpaceTearService {
 
     @SubscribeEvent
     public static void onServerTick(ServerTickEvent.Post event) {
+        MinecraftServer server = event.getServer();
+        ensureReturnTear(server);
         if (TEARS.isEmpty()) {
             return;
         }
-        MinecraftServer server = event.getServer();
         boolean refreshViewers = server.getTickCount() % 20 == 0;
 
-        for (Tear tear : TEARS.values()) {
+        for (Tear tear : new ArrayList<>(TEARS.values())) {
             ServerLevel level = server.getLevel(tear.dimension);
             if (level == null) {
                 continue;
@@ -186,15 +207,30 @@ public final class SpaceTearService {
                 if (previous == null || age < READY_TICKS || !crossed(previous, side)) {
                     continue;
                 }
-                if (inside(offset.subtract(tear.normal.scale(side)), tear, 0.28D, 1.1D)) {
+                if (inside(offset.subtract(tear.normal.scale(side)), tear, 0.32D, 1.1D)) {
                     tear.lastSide.remove(player.getUUID());
-                    sendThroughToNether(server, player);
+                    sendThrough(server, player, tear, previous);
                 }
             }
             if (refreshViewers) {
                 tear.viewers.retainAll(present);
             }
         }
+    }
+
+    private static void ensureReturnTear(MinecraftServer server) {
+        ServerLevel level = server.getLevel(InheritanceDimension.KEY);
+        if (level == null || level.players().isEmpty()) {
+            return;
+        }
+        for (Tear tear : TEARS.values()) {
+            if (tear.destination == Destination.RETURN && tear.dimension.equals(InheritanceDimension.KEY)) {
+                return;
+            }
+        }
+        InheritanceDimension.ensureArrivalPlatform(level);
+        open(level, InheritanceDimension.RETURN_TEAR_CENTER, InheritanceDimension.RETURN_TEAR_NORMAL,
+                Destination.RETURN, "inheritance");
     }
 
     private static void show(ServerPlayer viewer, Tear tear) {
@@ -218,7 +254,6 @@ public final class SpaceTearService {
         AscConsole.log("SpaceTear {} closed", tear.id);
     }
 
-    /** {@code offset} is relative to the tear centre; x runs along the tear's right axis, y is vertical. */
     private static boolean inside(Vec3 offset, Tear tear, double halfWidth, double halfHeight) {
         double x = offset.dot(tear.right) / TEAR_RADIUS;
         double y = offset.y / TEAR_RADIUS;
@@ -227,6 +262,52 @@ public final class SpaceTearService {
 
     private static boolean crossed(double previousSide, double side) {
         return (previousSide > 0.0D && side <= 0.0D) || (previousSide < 0.0D && side >= 0.0D);
+    }
+
+    private static void sendThrough(MinecraftServer server, ServerPlayer player, Tear tear, double previousSide) {
+        switch (tear.destination) {
+            case INHERITANCE -> enterInheritance(server, player, tear, previousSide);
+            case RETURN -> leaveInheritance(server, player);
+            case VANILLA -> sendThroughToNether(server, player);
+        }
+    }
+
+    private static void enterInheritance(MinecraftServer server, ServerPlayer player, Tear tear, double previousSide) {
+        ServerLevel to = server.getLevel(InheritanceDimension.KEY);
+        if (to == null) {
+            player.sendSystemMessage(Component.literal("The Inheritance dimension is not available"));
+            return;
+        }
+        ServerLevel from = (ServerLevel) player.level();
+
+        Vec3 back = player.position().add(tear.normal.scale(Math.signum(previousSide) * 2.0D));
+        RETURN_POINTS.put(player.getUUID(), new ReturnPoint(from.dimension(), back, player.getYRot() + 180.0F, 0.0F));
+
+        InheritanceDimension.ensureArrivalPlatform(to);
+        teleport(player, to, InheritanceDimension.ARRIVAL, 0.0F, 0.0F);
+        AscConsole.log("SpaceTear sent {} into the Inheritance dimension", player.getName().getString());
+    }
+
+    private static void leaveInheritance(MinecraftServer server, ServerPlayer player) {
+        ReturnPoint point = RETURN_POINTS.remove(player.getUUID());
+        ServerLevel target = point != null ? server.getLevel(point.dimension()) : null;
+        if (point != null && target != null) {
+            teleport(player, target, point.pos(), point.yRot(), point.xRot());
+            return;
+        }
+        ServerLevel overworld = server.getLevel(Level.OVERWORLD);
+        if (overworld == null) {
+            return;
+        }
+        BlockPos spot = findSurfaceSpot(overworld, (int) Math.floor(player.getX()), (int) Math.floor(player.getZ()));
+        teleport(player, overworld, new Vec3(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D), player.getYRot(), 0.0F);
+    }
+
+    private static void teleport(ServerPlayer player, ServerLevel to, Vec3 pos, float yRot, float xRot) {
+        player.teleportTo(to, pos.x, pos.y, pos.z, Set.<Relative>of(), yRot, xRot, true);
+        player.fallDistance = 0;
+        to.sendParticles(ParticleTypes.PORTAL, pos.x, pos.y + 1.0D, pos.z, 40, 0.4D, 0.8D, 0.4D, 0.2D);
+        to.playSound(null, BlockPos.containing(pos), SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.6F, 1.0F);
     }
 
     private static void sendThroughToNether(MinecraftServer server, ServerPlayer player) {
@@ -242,12 +323,7 @@ public final class SpaceTearService {
 
         BlockPos spot = to.dimension() == Level.NETHER ? findNetherSpot(to, x, z) : findSurfaceSpot(to, x, z);
 
-        player.teleportTo(to, spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D,
-                Set.<Relative>of(), player.getYRot(), player.getXRot(), true);
-        player.fallDistance = 0;
-        to.sendParticles(ParticleTypes.PORTAL, spot.getX() + 0.5D, spot.getY() + 1.0D, spot.getZ() + 0.5D,
-                40, 0.4D, 0.8D, 0.4D, 0.2D);
-        to.playSound(null, spot, SoundEvents.PORTAL_TRAVEL, SoundSource.PLAYERS, 0.6F, 1.0F);
+        teleport(player, to, new Vec3(spot.getX() + 0.5D, spot.getY(), spot.getZ() + 0.5D), player.getYRot(), player.getXRot());
         AscConsole.log("SpaceTear sent {} to {} at {}", player.getName().getString(), to.dimension().identifier(), spot);
     }
 

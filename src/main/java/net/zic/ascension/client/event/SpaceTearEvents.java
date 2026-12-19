@@ -42,7 +42,6 @@ public final class SpaceTearEvents {
         SpaceTearClientState.get().clear();
     }
 
-    /** Client-only preview, no server involved: /tearpreview [seconds] */
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
         event.getDispatcher().register(Commands.literal("tearpreview")
@@ -69,7 +68,6 @@ public final class SpaceTearEvents {
         return 1;
     }
 
-    /** A cloth-like rip over a low rumble. */
     public static void playOpenSounds(Vec3 center) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
@@ -81,7 +79,6 @@ public final class SpaceTearEvents {
                 SoundSource.AMBIENT, 1.5F, 0.5F, false);
     }
 
-    /** The rip in reverse: a slow, lower pull as the edges draw together. */
     public static void playCloseSound(Vec3 center) {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
