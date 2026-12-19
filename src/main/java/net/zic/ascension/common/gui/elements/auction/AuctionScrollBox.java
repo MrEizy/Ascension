@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.auction;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.zic.ascension.common.gui.elements.general.ScrollBox;
 
 final class AuctionScrollBox extends ScrollBox {
@@ -15,8 +15,8 @@ final class AuctionScrollBox extends ScrollBox {
     }
 
     void addRow(RenderableElement row, int y) {
-        row.getPositioning().setFromRawX(0);
-        row.getPositioning().setFromRawY(y);
+        row.setX(0);
+        row.setY(y);
         addChild(row);
         contentHeight = Math.max(contentHeight, y + row.getHeight());
         updateVisibility(row);

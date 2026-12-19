@@ -1,8 +1,8 @@
 package net.zic.ascension.common.gui.elements.jade_bottle;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
-import net.lucent.easygui.gui.layout.positioning.rules.PositioningRules;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -25,12 +25,12 @@ public class JadeBottleInventoryElement extends RenderableElement {
 
     public JadeBottleInventoryElement(UIFrame frame, JadeBottleMenu menu) {
         super(frame);
-        getPositioning().setPositioningRule(PositioningRules.CENTER);
+        setPositioningRule(PositioningRule.CENTER);
         setWidth(TEX_WIDTH);
         setHeight(TEX_HEIGHT);
 
-        getPositioning().setX(-getWidth() / 2);
-        getPositioning().setY(-getHeight() / 2);
+        setX(-getWidth() / 2);
+        setY(-getHeight() / 2);
     }
 
     @Override

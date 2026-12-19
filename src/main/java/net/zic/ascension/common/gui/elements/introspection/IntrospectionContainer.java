@@ -1,8 +1,8 @@
 package net.zic.ascension.common.gui.elements.introspection;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
-import net.lucent.easygui.gui.layout.positioning.rules.PositioningRules;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.zic.ascension.AscensionCraft;
@@ -30,7 +30,7 @@ public class IntrospectionContainer extends RenderableElement {
 
     public IntrospectionContainer(UIFrame frame) {
         super(frame);
-        getPositioning().setPositioningRule(PositioningRules.CENTER);
+        setPositioningRule(PositioningRule.CENTER);
 
         MainContainer mainContainer = new MainContainer(frame);
         addChild(mainContainer);
@@ -52,8 +52,8 @@ public class IntrospectionContainer extends RenderableElement {
         containers.put(Panel.STATS, statsContainer);
 
         menuTitle = new ActiveMenuTitle(frame);
-        menuTitle.getPositioning().setFromRawX(mainContainer.getPositioning().getRawX() + 88);
-        menuTitle.getPositioning().setFromRawY(mainContainer.getPositioning().getRawY() - 31);
+        menuTitle.setX(mainContainer.getTransform().getRawX() + 88);
+        menuTitle.setY(mainContainer.getTransform().getRawY() - 31);
         addChild(menuTitle);
 
         NavButton statsButton = createNavigationButton(
@@ -99,8 +99,8 @@ public class IntrospectionContainer extends RenderableElement {
                 panel,
                 Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, texturePath)
         );
-        button.getPositioning().setX(x);
-        button.getPositioning().setY(y);
+        button.setX(x);
+        button.setY(y);
         addChild(button);
         return button;
     }

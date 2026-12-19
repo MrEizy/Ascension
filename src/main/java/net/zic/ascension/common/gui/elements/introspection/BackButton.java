@@ -1,6 +1,6 @@
 package net.zic.ascension.common.gui.elements.introspection;
 
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -49,7 +49,7 @@ public class BackButton extends BetterButton {
 
         if (isHovered()) {
             tooltip.setText(Component.translatable("gui.ascension.introspection.back"));
-            getUiFrame().setTooltip(tooltip);
+            tooltip.show(mouseX, mouseY);
         }
     }
 }

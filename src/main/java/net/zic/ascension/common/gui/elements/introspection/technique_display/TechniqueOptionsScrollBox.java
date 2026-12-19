@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.technique_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.minecraft.resources.Identifier;
 import net.zic.ascension.common.gui.elements.general.ScrollBox;
 
@@ -43,8 +43,8 @@ public class TechniqueOptionsScrollBox extends ScrollBox {
             }
 
             button.refreshTitle();
-            button.getPositioning().setFromRawX(0);
-            button.getPositioning().setFromRawY(index * 14);
+            button.setX(0);
+            button.setY(index * 14);
             updateVisibility(button);
         }
     }
@@ -63,7 +63,7 @@ public class TechniqueOptionsScrollBox extends ScrollBox {
             return;
         }
 
-        int top = element.getPositioning().getY();
+        int top = element.getY();
         int bottom = top + element.getHeight();
         boolean visible = bottom > 0 && top < getHeight();
         element.setVisible(visible);

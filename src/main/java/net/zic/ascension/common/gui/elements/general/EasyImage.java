@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.general;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 
@@ -12,7 +12,6 @@ public class EasyImage extends RenderableElement {
         super(frame);
         setWidth(length);
         setHeight(length);
-        getTransform().setUseScale(true);
     }
 
     public void setTextureData(ITextureData textureData) {
@@ -27,9 +26,9 @@ public class EasyImage extends RenderableElement {
     }
 
     @Override
-    protected void run(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        getTransform().setScale(calculateScale());
-        super.run(graphics, mouseX, mouseY, partialTick);
+    public void tick(int mouseX, int mouseY, float partialTick) {
+        setScale(calculateScale());
+        super.tick(mouseX, mouseY, partialTick);
     }
 
     @Override
