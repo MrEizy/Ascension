@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.main;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -40,7 +40,7 @@ public final class MedicinalConditionDisplay extends RenderableElement {
             tooltip.setText(Component.translatable("gui.ascension.introspection.medicinal_impurities_tooltip",
                     String.format(Locale.ROOT, "%.1f", efficiency),
                     String.format(Locale.ROOT, "%.1f", 100.0D - efficiency)));
-            getUiFrame().setTooltip(tooltip);
+            tooltip.show(mouseX, mouseY);
         }
     }
 }

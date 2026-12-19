@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.general;
 
 import com.mojang.blaze3d.platform.InputConstants;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.elements.built_in.EasyButton;
 import net.lucent.easygui.gui.events.EasyEvents;
 import net.lucent.easygui.gui.events.type.EasyEvent;
@@ -18,7 +18,7 @@ public class BetterButton extends EasyButton {
         if (!(event instanceof EasyMouseEvent mouseEvent)) {
             return;
         }
-        if (!isPointBounded(mouseEvent.getMouseX(), mouseEvent.getMouseY())) {
+        if (!isPointBounded((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY())) {
             setHovered(false);
             setPressed(false);
         }
@@ -29,7 +29,7 @@ public class BetterButton extends EasyButton {
         if (!(event instanceof EasyMouseEvent mouseEvent)) {
             return;
         }
-        setHovered(isPointBounded(mouseEvent.getMouseX(), mouseEvent.getMouseY()));
+        setHovered(isPointBounded((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY()));
         if (!isHovered()) {
             setPressed(false);
         }
@@ -44,7 +44,7 @@ public class BetterButton extends EasyButton {
         if (buttonEvent == null || buttonEvent.button() != InputConstants.MOUSE_BUTTON_LEFT) {
             return;
         }
-        if (isPointBounded(mouseEvent.getMouseX(), mouseEvent.getMouseY())) {
+        if (isPointBounded((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY())) {
             setPressed(true);
         }
     }
@@ -60,7 +60,7 @@ public class BetterButton extends EasyButton {
         }
 
         boolean shouldClick = isPressed()
-                && isPointBounded(mouseEvent.getMouseX(), mouseEvent.getMouseY());
+                && isPointBounded((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY());
         setPressed(false);
         if (shouldClick) {
             onClick();

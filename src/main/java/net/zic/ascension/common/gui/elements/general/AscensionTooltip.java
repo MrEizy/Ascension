@@ -1,27 +1,34 @@
 package net.zic.ascension.common.gui.elements.general;
 
-import net.lucent.easygui.gui.UIFrame;
-import net.lucent.easygui.gui.elements.EasyTooltip;
+import net.lucent.easygui.gui.RenderableElement;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
+import org.joml.Matrix3x2f;
 import org.joml.Vector2i;
 
 import java.util.List;
 
-public class AscensionTooltip extends EasyTooltip {
+public class AscensionTooltip extends RenderableElement {
+    private Component component = Component.empty();
 
     public AscensionTooltip(UIFrame frame) {
         super(frame);
+    }
+
+    //drawn at the mouse on top of the whole frame, like the old frame tooltip was
+    public void show(int mouseX, int mouseY) {
+        Matrix3x2f pose = new Matrix3x2f(getUiFrame().getBaseTransform()).translate(mouseX, mouseY);
+        getUiFrame().setTooltipForNextFrame(pose, graphics -> render(graphics, mouseX, mouseY, 0.0F));
     }
 
     public void setText(Component component) {
         this.component = component == null ? Component.empty() : component;
     }
 
-    @Override
     public void appendText(Component component) {
         this.component = Component.empty().append(this.component).append(component);
     }

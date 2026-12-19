@@ -1,9 +1,9 @@
 package net.zic.ascension.common.gui.elements.info;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.zic.ascension.common.gui.elements.general.ScrollBox;
 
@@ -38,17 +38,17 @@ public class DescriptionDisplayContainer extends ScrollBox implements IInformati
 
         titleLabel = new EasyLabel(frame);
         titleLabel.setText(Component.empty());
-        titleLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        titleLabel.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
-        titleLabel.getPositioning().setX(2);
-        titleLabel.getPositioning().setY(5);
+        titleLabel.setTextPositioningX(PositioningRule.CENTER);
+        titleLabel.setTextPositioningY(PositioningRule.CENTER);
+        titleLabel.setX(2);
+        titleLabel.setY(5);
         titleLabel.setTextColor(0xFFFFFFFF);
         addChild(titleLabel);
 
         descriptionLabel = new EasyLabel(frame);
         descriptionLabel.setText(Component.empty());
-        descriptionLabel.getPositioning().setX(2);
-        descriptionLabel.getPositioning().setY(18);
+        descriptionLabel.setX(2);
+        descriptionLabel.setY(18);
         descriptionLabel.setTextColor(0xFFFFFFFF);
         descriptionLabel.setTextScale(DESCRIPTION_SCALE);
         addChild(descriptionLabel);
@@ -90,7 +90,7 @@ public class DescriptionDisplayContainer extends ScrollBox implements IInformati
 
     @Override
     protected void updateVisibility(RenderableElement element) {
-        int top = element.getPositioning().getY();
+        int top = element.getY();
         int bottom = top + element.getHeight();
         boolean visible = bottom > 0 && top < getHeight();
         element.setVisible(visible);
@@ -114,11 +114,8 @@ public class DescriptionDisplayContainer extends ScrollBox implements IInformati
         titleLabel.setHeight(10);
         titleLabel.setScaleToFit(true);
         descriptionLabel.setWidth(contentWidth);
-        descriptionLabel.setFitHeight(true);
+        descriptionLabel.setAutoHeight();
 
-        getPositioning().updatePositionMatrix();
-        titleLabel.getPositioning().updatePositionMatrix();
-        descriptionLabel.getPositioning().updatePositionMatrix();
         setVisible(true);
         setActive(true);
         titleLabel.setVisible(true);
@@ -129,8 +126,7 @@ public class DescriptionDisplayContainer extends ScrollBox implements IInformati
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick

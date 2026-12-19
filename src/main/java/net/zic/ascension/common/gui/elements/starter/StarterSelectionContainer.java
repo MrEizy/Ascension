@@ -1,9 +1,9 @@
 package net.zic.ascension.common.gui.elements.starter;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
-import net.lucent.easygui.gui.layout.positioning.rules.PositioningRules;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -51,20 +51,20 @@ public class StarterSelectionContainer extends RenderableElement {
 
         setWidth(Math.max(totalCardsWidth, actionWidth));
         setHeight(actionY + StarterSelectionActionButton.HEIGHT);
-        getPositioning().setPositioningRule(PositioningRules.CENTER);
-        getPositioning().setX(-getWidth() / 2);
-        getPositioning().setY(-getHeight() / 2);
+        setPositioningRule(PositioningRule.CENTER);
+        setX(-getWidth() / 2);
+        setY(-getHeight() / 2);
 
         EasyLabel titleLabel = new EasyLabel(frame);
         titleLabel.setText(titleFor(stage));
         titleLabel.setTextColor(0xFFFFFFFF);
         titleLabel.setWidth(getWidth());
         titleLabel.setHeight(TITLE_HEIGHT);
-        titleLabel.getPositioning().setX(0);
-        titleLabel.getPositioning().setY(0);
+        titleLabel.setX(0);
+        titleLabel.setY(0);
         titleLabel.setScaleToFit(true);
-        titleLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        titleLabel.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
+        titleLabel.setTextPositioningX(PositioningRule.CENTER);
+        titleLabel.setTextPositioningY(PositioningRule.CENTER);
         addChild(titleLabel);
 
         int cardsX = (getWidth() - totalCardsWidth) / 2;
@@ -80,8 +80,8 @@ public class StarterSelectionContainer extends RenderableElement {
                     cardScale
             );
 
-            button.getPositioning().setX(x);
-            button.getPositioning().setY(y);
+            button.setX(x);
+            button.setY(y);
             addChild(button);
 
             x += cardWidth + cardGap;
@@ -94,8 +94,8 @@ public class StarterSelectionContainer extends RenderableElement {
                 this,
                 StarterSelectionActionButton.Action.CANCEL
         );
-        cancelButton.getPositioning().setX(actionX);
-        cancelButton.getPositioning().setY(actionY);
+        cancelButton.setX(actionX);
+        cancelButton.setY(actionY);
         addChild(cancelButton);
 
         StarterSelectionActionButton confirmButton = new StarterSelectionActionButton(
@@ -103,8 +103,8 @@ public class StarterSelectionContainer extends RenderableElement {
                 this,
                 StarterSelectionActionButton.Action.CONFIRM
         );
-        confirmButton.getPositioning().setX(actionX + StarterSelectionActionButton.WIDTH + ACTION_GAP_X);
-        confirmButton.getPositioning().setY(actionY);
+        confirmButton.setX(actionX + StarterSelectionActionButton.WIDTH + ACTION_GAP_X);
+        confirmButton.setY(actionY);
         addChild(confirmButton);
     }
 

@@ -1,8 +1,8 @@
 package net.zic.ascension.common.gui.elements.auction;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
-import net.lucent.easygui.gui.layout.positioning.rules.PositioningRules;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.minecraft.client.Minecraft;
 import net.zic.ascension.common.auction.AuctionViewData;
 import net.zic.ascension.network.auction.AuctionScreenPacket;
@@ -20,9 +20,9 @@ public final class AuctionContainer extends RenderableElement {
         this.packet = packet;
         setWidth(WIDTH);
         setHeight(HEIGHT);
-        getPositioning().setPositioningRule(PositioningRules.CENTER);
-        getPositioning().setX(-WIDTH / 2);
-        getPositioning().setY(-HEIGHT / 2);
+        setPositioningRule(PositioningRule.CENTER);
+        setX(-WIDTH / 2);
+        setY(-HEIGHT / 2);
 
         switch (packet.mode()) {
             case OWNER -> openOwner();

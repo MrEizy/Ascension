@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.path_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -87,7 +87,7 @@ public class PathProgressBar extends RenderableElement {
                     "gui.ascension.introspection.path_progress",
                     formatProgress(progress)
             ));
-            getUiFrame().setTooltip(tooltip);
+            tooltip.show(mouseX, mouseY);
         }
     }
 }

@@ -1,7 +1,8 @@
 package net.zic.ascension.common.gui.elements.introspection.stats_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -40,8 +41,8 @@ public class AttributeDisplayContainer extends RenderableElement {
         nameLabel.setScaleToFit(true);
         nameLabel.setWidth(Math.max(1, getWidth() - iconWidth - 1));
         nameLabel.setHeight(6);
-        nameLabel.getPositioning().setX(iconWidth + 1);
-        nameLabel.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
+        nameLabel.setX(iconWidth + 1);
+        nameLabel.setTextPositioningY(PositioningRule.CENTER);
         addChild(nameLabel);
 
         valueLabel = new EasyLabel(frame);
@@ -50,9 +51,9 @@ public class AttributeDisplayContainer extends RenderableElement {
         valueLabel.setScaleToFit(true);
         valueLabel.setWidth(53);
         valueLabel.setHeight(6);
-        valueLabel.getPositioning().setY(iconHeight + 1);
-        valueLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        valueLabel.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
+        valueLabel.setY(iconHeight + 1);
+        valueLabel.setTextPositioningX(PositioningRule.CENTER);
+        valueLabel.setTextPositioningY(PositioningRule.CENTER);
         addChild(valueLabel);
 
         updateValue();
@@ -139,7 +140,7 @@ public class AttributeDisplayContainer extends RenderableElement {
     }
 
     @Override
-    public void renderTick(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void tick(int mouseX, int mouseY, float partialTick) {
         updateValue();
     }
 

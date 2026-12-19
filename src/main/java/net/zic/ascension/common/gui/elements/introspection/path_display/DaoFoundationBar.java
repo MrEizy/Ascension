@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.path_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -95,7 +95,7 @@ public class DaoFoundationBar extends RenderableElement {
                     ? Component.translatable("gui.ascension.introspection.dao_foundation.complete", current.getName())
                     : Component.translatable("gui.ascension.introspection.dao_foundation", current.getName(),
                             Math.round(withinTier * 100.0D), next.getName()));
-            getUiFrame().setTooltip(tooltip);
+            tooltip.show(mouseX, mouseY);
         }
     }
 }

@@ -1,6 +1,6 @@
 package net.zic.ascension.common.gui.elements.introspection.cultivation;
 
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -30,7 +30,7 @@ public class CultivationPageButton extends BetterButton {
         this.alternateTexture = new TextureDataSubsection(texture, 24, 48, 0, 24, 24, 24);
         setWidth(defaultTexture.getWidth());
         setHeight(defaultTexture.getHeight());
-        setZIndex(10);
+        setLayer(10);
         tooltip = new AscensionTooltip(frame);
         tooltip.setActive(true);
     }
@@ -60,7 +60,7 @@ public class CultivationPageButton extends BetterButton {
                             ? "gui.ascension.introspection.paths"
                             : "gui.ascension.introspection.techniques"
             ));
-            getUiFrame().setTooltip(tooltip);
+            tooltip.show(mouseX, mouseY);
         }
     }
 }

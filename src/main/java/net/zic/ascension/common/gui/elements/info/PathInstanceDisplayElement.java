@@ -1,9 +1,9 @@
 package net.zic.ascension.common.gui.elements.info;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.zic.ascension.common.gui.elements.general.ScrollBox;
 
@@ -40,18 +40,18 @@ public class PathInstanceDisplayElement extends ScrollBox implements IInformatio
         realmLabel.setText(Component.empty());
         realmLabel.setTextColor(0xFFFFFFFF);
         realmLabel.setHeight(15);
-        realmLabel.getPositioning().setX(2);
-        realmLabel.getPositioning().setY(5);
-        realmLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        realmLabel.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
+        realmLabel.setX(2);
+        realmLabel.setY(5);
+        realmLabel.setTextPositioningX(PositioningRule.CENTER);
+        realmLabel.setTextPositioningY(PositioningRule.CENTER);
         addChild(realmLabel);
 
         descriptionLabel = new EasyLabel(frame);
         descriptionLabel.setText(Component.empty());
         descriptionLabel.setTextColor(0xFFFFFFFF);
         descriptionLabel.setTextScale(DESCRIPTION_SCALE);
-        descriptionLabel.getPositioning().setX(2);
-        descriptionLabel.getPositioning().setY(24);
+        descriptionLabel.setX(2);
+        descriptionLabel.setY(24);
         addChild(descriptionLabel);
 
         applyDimensions();
@@ -91,7 +91,7 @@ public class PathInstanceDisplayElement extends ScrollBox implements IInformatio
 
     @Override
     protected void updateVisibility(RenderableElement element) {
-        int top = element.getPositioning().getY();
+        int top = element.getY();
         int bottom = top + element.getHeight();
         boolean visible = bottom > 0 && top < getHeight();
         element.setVisible(visible);
@@ -113,11 +113,8 @@ public class PathInstanceDisplayElement extends ScrollBox implements IInformatio
         int contentWidth = Math.max(1, getWidth() - 4);
         realmLabel.setWidth(contentWidth);
         descriptionLabel.setWidth(contentWidth);
-        descriptionLabel.setFitHeight(true);
+        descriptionLabel.setAutoHeight();
 
-        getPositioning().updatePositionMatrix();
-        realmLabel.getPositioning().updatePositionMatrix();
-        descriptionLabel.getPositioning().updatePositionMatrix();
         setVisible(true);
         setActive(true);
         realmLabel.setVisible(true);
@@ -128,8 +125,7 @@ public class PathInstanceDisplayElement extends ScrollBox implements IInformatio
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick

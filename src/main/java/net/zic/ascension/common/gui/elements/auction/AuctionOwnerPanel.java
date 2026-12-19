@@ -1,6 +1,6 @@
 package net.zic.ascension.common.gui.elements.auction;
 
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.zic.ascension.common.auction.AuctionViewData;
@@ -13,8 +13,8 @@ final class AuctionOwnerPanel extends AuctionPanel {
         addOwnerNavigation(AuctionButtons.OwnerTab.NONE);
 
         auctions = new AuctionScrollBox(frame, 156, 58, 19);
-        auctions.getPositioning().setX(39);
-        auctions.getPositioning().setY(96);
+        auctions.setX(39);
+        auctions.setY(96);
         addChild(auctions);
 
         int totalHeight = host.packet().auctions().size() * 19;

@@ -1,7 +1,8 @@
 package net.zic.ascension.common.gui.elements.introspection.stats_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -36,7 +37,7 @@ public class StatsDisplay extends RenderableElement {
         nameLabel.setScaleToFit(true);
         nameLabel.setWidth(80);
         nameLabel.setHeight(7);
-        nameLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
+        nameLabel.setTextPositioningX(PositioningRule.CENTER);
         addChild(nameLabel);
 
         valueLabel = new EasyLabel(frame);
@@ -45,8 +46,8 @@ public class StatsDisplay extends RenderableElement {
         valueLabel.setScaleToFit(true);
         valueLabel.setWidth(80);
         valueLabel.setHeight(7);
-        valueLabel.getPositioning().setY(9);
-        valueLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
+        valueLabel.setY(9);
+        valueLabel.setTextPositioningX(PositioningRule.CENTER);
         addChild(valueLabel);
 
         tooltip = new AscensionTooltip(frame);
@@ -65,7 +66,7 @@ public class StatsDisplay extends RenderableElement {
         valueLabel.setTextScale(1.0F);
     }
 
-    private void updateTooltip() {
+    private void updateTooltip(int mouseX, int mouseY) {
         ClientAscensionData.getSource().ifPresent(source -> {
             double effectiveValue = rawValue;
 
@@ -79,12 +80,12 @@ public class StatsDisplay extends RenderableElement {
                             FORMAT.format(effectiveValue)
                     ))
             );
-            getUiFrame().setTooltip(tooltip);
+            tooltip.show(mouseX, mouseY);
         });
     }
 
     @Override
-    public void renderTick(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    public void tick(int mouseX, int mouseY, float partialTick) {
         updateValue();
     }
 
@@ -92,7 +93,7 @@ public class StatsDisplay extends RenderableElement {
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
         if (isPointBounded(graphics, mouseX, mouseY)) {
-            updateTooltip();
+            updateTooltip(mouseX, mouseY);
         }
     }
 }

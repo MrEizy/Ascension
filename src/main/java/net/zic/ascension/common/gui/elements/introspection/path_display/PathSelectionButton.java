@@ -1,6 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.path_display;
 
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
@@ -41,11 +42,11 @@ public class PathSelectionButton extends BetterButton {
         label.setTextColor(0xFFFFFFFF);
         label.setWidth(85);
         label.setHeight(8);
-        label.getPositioning().setX(2);
-        label.getPositioning().setY(2);
+        label.setX(2);
+        label.setY(2);
         label.setScaleToFit(true);
-        label.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        label.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
+        label.setTextPositioningX(PositioningRule.CENTER);
+        label.setTextPositioningY(PositioningRule.CENTER);
         addChild(label);
         refreshTitle();
     }

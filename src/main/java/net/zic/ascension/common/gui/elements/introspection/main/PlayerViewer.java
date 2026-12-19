@@ -1,11 +1,11 @@
 package net.zic.ascension.common.gui.elements.introspection.main;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.zic.ascension.common.gui.data.ClientAscensionData;
-import org.joml.Vector2f;
+import org.joml.Vector2i;
 
 public class PlayerViewer extends RenderableElement {
     private static final float ROTATION_STEP = 22.5F;
@@ -38,8 +38,7 @@ public class PlayerViewer extends RenderableElement {
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick
@@ -49,15 +48,15 @@ public class PlayerViewer extends RenderableElement {
 
     @Override
     public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
-        Vector2f topLeft = getGlobalPoint();
-        Vector2f bottomRight = getGlobalCornerPoint();
+        Vector2i topLeft = getTransform().globalPosition();
+        Vector2i bottomRight = getTransform().globalCorner();
         ClientAscensionData.getPlayer().ifPresent(player ->
                 InventoryScreen.renderEntityInInventoryFollowsAngle(
                         graphics,
-                        Math.round(topLeft.x),
-                        Math.round(topLeft.y),
-                        Math.round(bottomRight.x),
-                        Math.round(bottomRight.y),
+                        topLeft.x,
+                        topLeft.y,
+                        bottomRight.x,
+                        bottomRight.y,
                         29,
                         0.0F,
                         (float) Math.toRadians(rotation),
