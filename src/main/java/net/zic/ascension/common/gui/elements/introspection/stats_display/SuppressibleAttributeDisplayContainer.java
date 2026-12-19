@@ -1,6 +1,6 @@
 package net.zic.ascension.common.gui.elements.introspection.stats_display;
 
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -22,7 +22,7 @@ public class SuppressibleAttributeDisplayContainer extends AttributeDisplayConta
         this.attribute = attribute;
 
         SuppressedAttribute suppressedStat = new SuppressedAttribute(frame, attribute);
-        suppressedStat.getPositioning().setY(18);
+        suppressedStat.setY(18);
         addChild(suppressedStat);
 
         setHeight(28);

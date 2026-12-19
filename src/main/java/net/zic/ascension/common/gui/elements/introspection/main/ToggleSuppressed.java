@@ -1,6 +1,6 @@
 package net.zic.ascension.common.gui.elements.introspection.main;
 
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -70,7 +70,7 @@ public class ToggleSuppressed extends BetterButton {
                             ? "gui.ascension.introspection.cultivation_suppression.on"
                             : "gui.ascension.introspection.cultivation_suppression.off"
             ));
-            getUiFrame().setTooltip(tooltip);
+            tooltip.show(mouseX, mouseY);
         }
     }
 }

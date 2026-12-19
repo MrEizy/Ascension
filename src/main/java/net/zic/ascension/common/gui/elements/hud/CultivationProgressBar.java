@@ -1,8 +1,8 @@
 package net.zic.ascension.common.gui.elements.hud;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
-import net.lucent.easygui.gui.layout.positioning.rules.PositioningRules;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -122,10 +122,10 @@ public class CultivationProgressBar extends RenderableElement {
         setWidth(FRAME_WIDTH);
         setHeight(FRAME_HEIGHT);
 
-        getPositioning().setXPositioningRule(PositioningRules.CENTER);
-        getPositioning().setYPositioningRule(PositioningRules.END);
-        getPositioning().setX(-FRAME_WIDTH / 2);
-        getPositioning().setY(86);
+        setPositioningRuleX(PositioningRule.CENTER);
+        setPositioningRuleY(PositioningRule.END);
+        setX(-FRAME_WIDTH / 2);
+        setY(86);
     }
 
     @Override

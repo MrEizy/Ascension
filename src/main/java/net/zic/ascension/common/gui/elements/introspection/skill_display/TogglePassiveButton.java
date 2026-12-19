@@ -2,7 +2,7 @@ package net.zic.ascension.common.gui.elements.introspection.skill_display;
 
 import net.zic.ascension.api.ascension.core.skill.toggleable.ToggleableSkills;
 import net.zic.ascension.api.ascension.core.skill.SkillInstance;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -95,8 +95,7 @@ public class TogglePassiveButton extends BetterButton {
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick
@@ -127,7 +126,7 @@ public class TogglePassiveButton extends BetterButton {
                             ? "gui.ascension.introspection.toggle_passive.disable"
                             : "gui.ascension.introspection.toggle_passive.enable"
             ));
-            getUiFrame().setTooltip(tooltip);
+            tooltip.show(mouseX, mouseY);
         }
     }
 }

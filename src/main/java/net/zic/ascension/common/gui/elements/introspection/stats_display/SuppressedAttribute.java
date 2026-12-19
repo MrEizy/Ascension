@@ -1,14 +1,14 @@
 package net.zic.ascension.common.gui.elements.introspection.stats_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
 import net.lucent.easygui.gui.events.EasyEvents;
 import net.lucent.easygui.gui.events.type.EasyEvent;
 import net.lucent.easygui.gui.events.type.EasyMouseEvent;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
@@ -66,11 +66,11 @@ public class SuppressedAttribute extends RenderableElement {
         label.setText(Component.literal("100%"));
         label.setTextColor(0xFFFFFFFF);
         label.setScaleToFit(true);
-        label.getPositioning().setX(11);
+        label.setX(11);
         label.setWidth(34);
         label.setHeight(6);
-        label.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        label.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
+        label.setTextPositioningX(PositioningRule.CENTER);
+        label.setTextPositioningY(PositioningRule.CENTER);
         addChild(label);
 
         addEventListener(EasyEvents.MOUSE_UP_EVENT, this::onMouseUp);
@@ -174,8 +174,7 @@ public class SuppressedAttribute extends RenderableElement {
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick

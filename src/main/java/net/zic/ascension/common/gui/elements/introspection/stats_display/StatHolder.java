@@ -1,10 +1,9 @@
 package net.zic.ascension.common.gui.elements.introspection.stats_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
-import net.lucent.easygui.gui.layout.positioning.rules.PositioningRules;
-import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -28,9 +27,9 @@ public class StatHolder extends RenderableElement {
         super(frame);
         setWidth(100);
         setHeight(113);
-        getPositioning().setPositioningRule(PositioningRules.CENTER);
-        getPositioning().setX(-getWidth() / 2);
-        getPositioning().setY(-getHeight() / 2);
+        setPositioningRule(PositioningRule.CENTER);
+        setX(-getWidth() / 2);
+        setY(-getHeight() / 2);
 
         addStat(frame, AscensionCraft.prefix("vitality"), AscensionStats.VITALITY.get(), 0);
         addStat(frame, AscensionCraft.prefix("agility"), AscensionStats.AGILITY.get(), 20);
@@ -43,9 +42,9 @@ public class StatHolder extends RenderableElement {
         recoveryLabel.setScaleToFit(true);
         recoveryLabel.setWidth(80);
         recoveryLabel.setHeight(7);
-        recoveryLabel.getPositioning().setX(10);
-        recoveryLabel.getPositioning().setY(80);
-        recoveryLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
+        recoveryLabel.setX(10);
+        recoveryLabel.setY(80);
+        recoveryLabel.setTextPositioningX(PositioningRule.CENTER);
         addChild(recoveryLabel);
 
         healthRegenerationValue = addRecoveryRate(
@@ -69,8 +68,8 @@ public class StatHolder extends RenderableElement {
 
     private void addStat(UIFrame frame, Identifier statId, Stat stat, int y) {
         StatsDisplay display = new StatsDisplay(frame, statId, stat, stat.getName());
-        display.getPositioning().setX(10);
-        display.getPositioning().setY(y);
+        display.setX(10);
+        display.setY(y);
         addChild(display);
     }
 
@@ -81,8 +80,8 @@ public class StatHolder extends RenderableElement {
         nameLabel.setScaleToFit(true);
         nameLabel.setWidth(45);
         nameLabel.setHeight(7);
-        nameLabel.getPositioning().setX(10);
-        nameLabel.getPositioning().setY(y);
+        nameLabel.setX(10);
+        nameLabel.setY(y);
         addChild(nameLabel);
 
         EasyLabel valueLabel = new EasyLabel(frame);
@@ -91,9 +90,9 @@ public class StatHolder extends RenderableElement {
         valueLabel.setScaleToFit(true);
         valueLabel.setWidth(35);
         valueLabel.setHeight(7);
-        valueLabel.getPositioning().setX(55);
-        valueLabel.getPositioning().setY(y);
-        valueLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
+        valueLabel.setX(55);
+        valueLabel.setY(y);
+        valueLabel.setTextPositioningX(PositioningRule.CENTER);
         addChild(valueLabel);
         return valueLabel;
     }
@@ -122,8 +121,7 @@ public class StatHolder extends RenderableElement {
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick

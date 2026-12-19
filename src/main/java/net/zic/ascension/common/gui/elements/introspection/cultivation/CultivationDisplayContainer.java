@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.cultivation;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.zic.ascension.AscensionCraft;
@@ -28,18 +28,18 @@ public class CultivationDisplayContainer extends RenderableElement {
         this.owner = owner;
         setWidth(234);
         setHeight(140);
-        getPositioning().setX(-getWidth() / 2);
-        getPositioning().setY(-getHeight() / 2);
+        setX(-getWidth() / 2);
+        setY(-getHeight() / 2);
 
         PathDisplayContainer pathDisplay = new PathDisplayContainer(frame, owner);
-        pathDisplay.getPositioning().setX(0);
-        pathDisplay.getPositioning().setY(0);
+        pathDisplay.setX(0);
+        pathDisplay.setY(0);
         addChild(pathDisplay);
         pages.put(Page.PATHS, pathDisplay);
 
         TechniqueDisplayContainer techniqueDisplay = new TechniqueDisplayContainer(frame, owner);
-        techniqueDisplay.getPositioning().setX(0);
-        techniqueDisplay.getPositioning().setY(0);
+        techniqueDisplay.setX(0);
+        techniqueDisplay.setY(0);
         addChild(techniqueDisplay);
         pages.put(Page.TECHNIQUES, techniqueDisplay);
 
@@ -74,8 +74,8 @@ public class CultivationDisplayContainer extends RenderableElement {
                 page,
                 Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, texturePath)
         );
-        button.getPositioning().setX(x);
-        button.getPositioning().setY(5);
+        button.setX(x);
+        button.setY(5);
         addChild(button);
         return button;
     }

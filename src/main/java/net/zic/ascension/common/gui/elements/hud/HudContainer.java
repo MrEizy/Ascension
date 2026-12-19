@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.hud;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,18 +27,18 @@ public class HudContainer extends RenderableElement {
         setHeight(HUD_TEXTURE.getHeight());
 
         HealthBar healthBar = new HealthBar(frame);
-        healthBar.getPositioning().setX(5);
-        healthBar.getPositioning().setY(5);
+        healthBar.setX(5);
+        healthBar.setY(5);
         addChild(healthBar);
 
         QiBar qiBar = new QiBar(frame);
-        qiBar.getPositioning().setX(5);
-        qiBar.getPositioning().setY(19);
+        qiBar.setX(5);
+        qiBar.setY(19);
         addChild(qiBar);
 
         StaminaBar staminaBar = new StaminaBar(frame);
-        staminaBar.getPositioning().setX(5);
-        staminaBar.getPositioning().setY(33);
+        staminaBar.setX(5);
+        staminaBar.setY(33);
         addChild(staminaBar);
     }
 

@@ -1,7 +1,8 @@
 package net.zic.ascension.common.gui.elements.introspection.technique_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
@@ -50,12 +51,12 @@ public class TechniqueDisplayContainer extends RenderableElement {
         super(frame);
         setWidth(BACKGROUND.getWidth());
         setHeight(BACKGROUND.getHeight());
-        getPositioning().setX(-getWidth() / 2);
-        getPositioning().setY(-getHeight() / 2);
+        setX(-getWidth() / 2);
+        setY(-getHeight() / 2);
 
         techniqueOptions = new TechniqueOptionsScrollBox(frame);
-        techniqueOptions.getPositioning().setX(6);
-        techniqueOptions.getPositioning().setY(43);
+        techniqueOptions.setX(6);
+        techniqueOptions.setY(43);
         addChild(techniqueOptions);
 
         selectedTechniqueLabel = createTopLabel(frame, 31);
@@ -68,13 +69,13 @@ public class TechniqueDisplayContainer extends RenderableElement {
                 Component.translatable("gui.ascension.introspection.technique"),
                 Component.translatable("gui.ascension.introspection.data_unavailable")
         );
-        techniqueInformation.getPositioning().setX(123);
-        techniqueInformation.getPositioning().setY(46);
+        techniqueInformation.setX(123);
+        techniqueInformation.setY(46);
         addChild(techniqueInformation);
 
         BackButton backButton = new BackButton(frame, owner);
-        backButton.getPositioning().setX(5);
-        backButton.getPositioning().setY(5);
+        backButton.setX(5);
+        backButton.setY(5);
         addChild(backButton);
 
         refreshSynchronizedState();
@@ -86,10 +87,10 @@ public class TechniqueDisplayContainer extends RenderableElement {
         label.setWidth(78);
         label.setHeight(8);
         label.setScaleToFit(true);
-        label.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        label.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
-        label.getPositioning().setX(131);
-        label.getPositioning().setY(y);
+        label.setTextPositioningX(PositioningRule.CENTER);
+        label.setTextPositioningY(PositioningRule.CENTER);
+        label.setX(131);
+        label.setY(y);
         label.setText(Component.translatable("gui.ascension.introspection.none"));
         return label;
     }
@@ -205,8 +206,7 @@ public class TechniqueDisplayContainer extends RenderableElement {
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick

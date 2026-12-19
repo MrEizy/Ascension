@@ -2,13 +2,13 @@ package net.zic.ascension.common.gui.elements.general;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.events.EasyEvents;
 import net.lucent.easygui.gui.events.type.EasyEvent;
 import net.lucent.easygui.gui.events.type.EasyMouseEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.MouseButtonEvent;
-import org.joml.Vector2f;
+import org.joml.Vector2i;
 
 /**
  * Vertical scroll bar for a {@link ScrollBox}. The element itself is the track,
@@ -42,7 +42,7 @@ public class ScrollBar extends RenderableElement {
             return;
         }
         int maximum = target.getMaxYScroll();
-        if (maximum <= 0 || !isPointBounded(mouseEvent.getMouseX(), mouseEvent.getMouseY())) {
+        if (maximum <= 0 || !isPointBounded((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY())) {
             return;
         }
 
@@ -104,7 +104,7 @@ public class ScrollBar extends RenderableElement {
     }
 
     private float toLocalY(EasyMouseEvent mouseEvent) {
-        Vector2f local = globalToLocalPoint((float) mouseEvent.getMouseX(), (float) mouseEvent.getMouseY());
+        Vector2i local = getTransform().localPoint(new Vector2i((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY()));
         return local.y;
     }
 

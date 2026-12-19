@@ -1,6 +1,6 @@
 package net.zic.ascension.common.gui.elements.introspection.stats_display;
 
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.zic.ascension.common.gui.elements.general.BetterButton;

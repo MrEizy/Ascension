@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.skill_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -29,8 +29,8 @@ public class SkillBarContainer extends RenderableElement {
                 .orElse(6);
         for (int slot = 0; slot < maxSlots; slot++) {
             SkillSlotButton button = new SkillSlotButton(frame, owner, slot);
-            button.getPositioning().setX(2);
-            button.getPositioning().setY(slot * 9);
+            button.setX(2);
+            button.setY(slot * 9);
             addChild(button);
         }
     }

@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.skill_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.ChatFormatting;
@@ -62,17 +62,17 @@ public class SkillDisplayContainer extends RenderableElement {
         super(frame);
         setWidth(BACKGROUND.getWidth());
         setHeight(BACKGROUND.getHeight());
-        getPositioning().setX(-getWidth() / 2);
-        getPositioning().setY(-getHeight() / 2 + 8);
+        setX(-getWidth() / 2);
+        setY(-getHeight() / 2 + 8);
 
         BackButton backButton = new BackButton(frame, owner);
-        backButton.getPositioning().setX(5);
-        backButton.getPositioning().setY(5);
+        backButton.setX(5);
+        backButton.setY(5);
         addChild(backButton);
 
         skillOptions = new SkillOptionsScrollBox(frame);
-        skillOptions.getPositioning().setX(6);
-        skillOptions.getPositioning().setY(43);
+        skillOptions.setX(6);
+        skillOptions.setY(43);
         addChild(skillOptions);
 
         TextInputField searchField = new TextInputField(
@@ -83,13 +83,13 @@ public class SkillDisplayContainer extends RenderableElement {
                 32,
                 this::onSearchChanged
         );
-        searchField.getPositioning().setX(6);
-        searchField.getPositioning().setY(28);
+        searchField.setX(6);
+        searchField.setY(28);
         addChild(searchField);
 
         ScrollBar skillScrollBar = new ScrollBar(frame, skillOptions, 10, skillOptions.getHeight());
-        skillScrollBar.getPositioning().setX(98);
-        skillScrollBar.getPositioning().setY(43);
+        skillScrollBar.setX(98);
+        skillScrollBar.setY(43);
         addChild(skillScrollBar);
 
         selectedSkillInformation = new DescriptionDisplayContainer(
@@ -99,18 +99,18 @@ public class SkillDisplayContainer extends RenderableElement {
                 Component.translatable("gui.ascension.introspection.skills"),
                 Component.translatable("gui.ascension.introspection.data_unavailable")
         );
-        selectedSkillInformation.getPositioning().setX(121);
-        selectedSkillInformation.getPositioning().setY(49);
+        selectedSkillInformation.setX(121);
+        selectedSkillInformation.setY(49);
         addChild(selectedSkillInformation);
 
         masteryBar = new SkillMasteryBar(frame, this);
-        masteryBar.getPositioning().setX(218);
-        masteryBar.getPositioning().setY(57);
+        masteryBar.setX(218);
+        masteryBar.setY(57);
         addChild(masteryBar);
 
         skillBar = new SkillBarContainer(frame, this);
-        skillBar.getPositioning().setX(3);
-        skillBar.getPositioning().setY(154);
+        skillBar.setX(3);
+        skillBar.setY(154);
         skillBar.setActive(false);
         addChild(skillBar);
 
@@ -325,8 +325,7 @@ public class SkillDisplayContainer extends RenderableElement {
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick
