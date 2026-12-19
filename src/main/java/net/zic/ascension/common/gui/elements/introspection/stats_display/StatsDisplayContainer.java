@@ -1,7 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.stats_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -27,12 +27,12 @@ public class StatsDisplayContainer extends RenderableElement {
         super(frame);
         setWidth(BACKGROUND.getWidth());
         setHeight(BACKGROUND.getHeight());
-        getPositioning().setX(-getWidth() / 2);
-        getPositioning().setY(-getHeight() / 2);
+        setX(-getWidth() / 2);
+        setY(-getHeight() / 2);
 
         BackButton backButton = new BackButton(frame, owner);
-        backButton.getPositioning().setX(5);
-        backButton.getPositioning().setY(5);
+        backButton.setX(5);
+        backButton.setY(5);
         addChild(backButton);
 
         addChild(new StatHolder(frame));
@@ -84,8 +84,8 @@ public class StatsDisplayContainer extends RenderableElement {
                         textureHeight
                 )
         );
-        display.getPositioning().setX(x);
-        display.getPositioning().setY(y);
+        display.setX(x);
+        display.setY(y);
         addChild(display);
     }
 
@@ -113,8 +113,8 @@ public class StatsDisplayContainer extends RenderableElement {
                 )
         );
 
-        display.getPositioning().setX(x);
-        display.getPositioning().setY(y);
+        display.setX(x);
+        display.setY(y);
         addChild(display);
     }
 

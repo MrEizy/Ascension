@@ -1,9 +1,9 @@
 package net.zic.ascension.common.gui.elements.hud;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
-import net.lucent.easygui.gui.layout.positioning.rules.PositioningRules;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureData;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -37,10 +37,10 @@ public class QiBar extends RenderableElement {
             addChild(label);
             label.setWidth(60);
             label.setHeight(getHeight());
-            label.getPositioning().setXPositioningRule(PositioningRules.CENTER);
-            label.getPositioning().setX(-label.getWidth() / 2);
-            label.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-            label.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
+            label.setPositioningRuleX(PositioningRule.CENTER);
+            label.setX(-label.getWidth() / 2);
+            label.setTextPositioningX(PositioningRule.CENTER);
+            label.setTextPositioningY(PositioningRule.CENTER);
             label.setTextColor(-1);
             label.setScaleToFit(true);
         }

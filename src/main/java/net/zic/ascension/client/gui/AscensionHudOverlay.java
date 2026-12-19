@@ -1,9 +1,9 @@
 package net.zic.ascension.client.gui;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
-import net.lucent.easygui.gui.overaly.EasyOverlayLayer;
-import net.lucent.easygui.gui.overaly.EasyOverlayType;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.overlay.EasyOverlayLayer;
+import net.lucent.easygui.gui.overlay.EasyOverlayType;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;

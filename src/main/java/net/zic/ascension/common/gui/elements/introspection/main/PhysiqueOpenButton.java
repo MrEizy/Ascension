@@ -1,6 +1,7 @@
 package net.zic.ascension.common.gui.elements.introspection.main;
 
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
@@ -36,14 +37,14 @@ public class PhysiqueOpenButton extends BetterButton {
 
         titleLabel = new EasyLabel(frame);
         titleLabel.setText(Component.empty());
-        titleLabel.getPositioning().setX(2);
-        titleLabel.getPositioning().setY(2);
+        titleLabel.setX(2);
+        titleLabel.setY(2);
         titleLabel.setWidth(85);
         titleLabel.setHeight(8);
         titleLabel.setScaleToFit(true);
         titleLabel.setTextColor(0xFFFFFFFF);
-        titleLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        titleLabel.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
+        titleLabel.setTextPositioningX(PositioningRule.CENTER);
+        titleLabel.setTextPositioningY(PositioningRule.CENTER);
         addChild(titleLabel);
 
         refreshTitle();

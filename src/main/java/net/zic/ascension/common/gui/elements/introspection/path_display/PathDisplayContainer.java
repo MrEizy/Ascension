@@ -1,7 +1,8 @@
 package net.zic.ascension.common.gui.elements.introspection.path_display;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
@@ -48,12 +49,12 @@ public class PathDisplayContainer extends RenderableElement {
         super(frame);
         setWidth(BACKGROUND.getWidth());
         setHeight(BACKGROUND.getHeight());
-        getPositioning().setX(-getWidth() / 2);
-        getPositioning().setY(-getHeight() / 2);
+        setX(-getWidth() / 2);
+        setY(-getHeight() / 2);
 
         pathOptions = new PathOptionsScrollBox(frame);
-        pathOptions.getPositioning().setX(6);
-        pathOptions.getPositioning().setY(43);
+        pathOptions.setX(6);
+        pathOptions.setY(43);
         addChild(pathOptions);
 
         selectedPathLabel = new EasyLabel(frame);
@@ -61,10 +62,10 @@ public class PathDisplayContainer extends RenderableElement {
         selectedPathLabel.setWidth(78);
         selectedPathLabel.setHeight(8);
         selectedPathLabel.setScaleToFit(true);
-        selectedPathLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        selectedPathLabel.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
-        selectedPathLabel.getPositioning().setX(131);
-        selectedPathLabel.getPositioning().setY(16);
+        selectedPathLabel.setTextPositioningX(PositioningRule.CENTER);
+        selectedPathLabel.setTextPositioningY(PositioningRule.CENTER);
+        selectedPathLabel.setX(131);
+        selectedPathLabel.setY(16);
         selectedPathLabel.setText(Component.translatable("gui.ascension.introspection.none"));
         addChild(selectedPathLabel);
 
@@ -75,23 +76,23 @@ public class PathDisplayContainer extends RenderableElement {
                 Component.translatable("gui.ascension.introspection.cultivation"),
                 Component.translatable("gui.ascension.introspection.data_unavailable")
         );
-        pathInformation.getPositioning().setX(123);
-        pathInformation.getPositioning().setY(46);
+        pathInformation.setX(123);
+        pathInformation.setY(46);
         addChild(pathInformation);
 
         progressBar = new PathProgressBar(frame);
-        progressBar.getPositioning().setX(127);
-        progressBar.getPositioning().setY(31);
+        progressBar.setX(127);
+        progressBar.setY(31);
         addChild(progressBar);
 
         daoFoundationBar = new DaoFoundationBar(frame);
-        daoFoundationBar.getPositioning().setX(219);
-        daoFoundationBar.getPositioning().setY(46);
+        daoFoundationBar.setX(219);
+        daoFoundationBar.setY(46);
         addChild(daoFoundationBar);
 
         BackButton backButton = new BackButton(frame, owner);
-        backButton.getPositioning().setX(5);
-        backButton.getPositioning().setY(5);
+        backButton.setX(5);
+        backButton.setY(5);
         addChild(backButton);
 
         refreshSynchronizedState();
@@ -222,8 +223,7 @@ public class PathDisplayContainer extends RenderableElement {
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick

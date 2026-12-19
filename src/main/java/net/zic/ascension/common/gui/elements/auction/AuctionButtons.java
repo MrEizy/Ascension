@@ -2,7 +2,7 @@ package net.zic.ascension.common.gui.elements.auction;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.events.type.EasyEvent;
 import net.lucent.easygui.gui.events.type.EasyMouseEvent;
 import net.lucent.easygui.gui.textures.ITextureData;
@@ -60,8 +60,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
         }
 
         @Override
@@ -80,7 +80,7 @@ final class AuctionButtons {
             }
             if (isHovered()) {
                 tooltip.setText(tooltipText);
-                getUiFrame().setTooltip(tooltip);
+                tooltip.show(mouseX, mouseY);
             }
         }
     }
@@ -100,8 +100,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
         }
 
         @Override
@@ -116,7 +116,7 @@ final class AuctionButtons {
             }
             if (isHovered()) {
                 tooltip.setText(Component.literal("Back"));
-                getUiFrame().setTooltip(tooltip);
+                tooltip.show(mouseX, mouseY);
             }
         }
     }
@@ -135,8 +135,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y, int width, int height) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
             setWidth(width);
             setHeight(height);
         }
@@ -150,7 +150,7 @@ final class AuctionButtons {
         public void render(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
             if (isHovered() && tooltip != null) {
                 tooltip.setText(tooltipText);
-                getUiFrame().setTooltip(tooltip);
+                tooltip.show(mouseX, mouseY);
             }
         }
     }
@@ -175,8 +175,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
         }
 
         @Override
@@ -185,7 +185,7 @@ final class AuctionButtons {
             MouseButtonEvent buttonEvent = mouseEvent.getMouseEvent();
             if (buttonEvent == null || buttonEvent.button() != InputConstants.MOUSE_BUTTON_LEFT) return;
 
-            boolean shouldClick = isPressed() && isPointBounded(mouseEvent.getMouseX(), mouseEvent.getMouseY());
+            boolean shouldClick = isPressed() && isPointBounded((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY());
             setPressed(false);
             if (shouldClick) action.accept(buttonEvent.modifiers());
         }
@@ -199,7 +199,7 @@ final class AuctionButtons {
             if (isHovered() || isPressed()) hover.render(graphics); else normal.render(graphics);
             if (isHovered()) {
                 tooltip.setText(tooltipText);
-                getUiFrame().setTooltip(tooltip);
+                tooltip.show(mouseX, mouseY);
             }
         }
     }
@@ -219,8 +219,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
         }
 
         @Override
@@ -258,8 +258,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y, int width, int height) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
             setWidth(width);
             setHeight(height);
         }
@@ -329,8 +329,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y, int width, int height) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
             setWidth(width);
             setHeight(height);
         }
@@ -362,8 +362,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y, int width, int height) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
             setWidth(width);
             setHeight(height);
         }
@@ -390,8 +390,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y, int width, int height) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
             setWidth(width);
             setHeight(height);
         }
@@ -419,8 +419,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
         }
 
         @Override
@@ -439,7 +439,7 @@ final class AuctionButtons {
 
             if (isHovered()) {
                 tooltip.setText(Component.literal("Claim"));
-                getUiFrame().setTooltip(tooltip);
+                tooltip.show(mouseX, mouseY);
             }
         }
     }
@@ -453,8 +453,8 @@ final class AuctionButtons {
         }
 
         void place(int x, int y, int width, int height) {
-            getPositioning().setX(x);
-            getPositioning().setY(y);
+            setX(x);
+            setY(y);
             setWidth(width);
             setHeight(height);
         }

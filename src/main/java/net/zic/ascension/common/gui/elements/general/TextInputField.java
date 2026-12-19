@@ -2,7 +2,7 @@ package net.zic.ascension.common.gui.elements.general;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
 import net.lucent.easygui.gui.events.EasyEvents;
 import net.lucent.easygui.gui.events.type.EasyEvent;
 import net.lucent.easygui.gui.events.type.EasyMouseEvent;
@@ -47,7 +47,7 @@ public class TextInputField extends RenderableElement {
         this.changeListener = changeListener;
         setWidth(width);
         setHeight(height);
-        setShouldCull(true);
+        setCullable(true);
 
         //targeted so only the visible, hovered field can be selected
         addEventListener(EasyEvents.MOUSE_DOWN_EVENT, this::onMouseDown);
@@ -115,7 +115,7 @@ public class TextInputField extends RenderableElement {
         if (!(event instanceof EasyMouseEvent mouseEvent) || !isLeftButton(mouseEvent)) {
             return;
         }
-        if (isPointBounded(mouseEvent.getMouseX(), mouseEvent.getMouseY())) {
+        if (isPointBounded((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY())) {
             setSelected(true);
         }
     }
@@ -124,7 +124,7 @@ public class TextInputField extends RenderableElement {
         if (!selected || !(event instanceof EasyMouseEvent mouseEvent)) {
             return;
         }
-        if (!isPointBounded(mouseEvent.getMouseX(), mouseEvent.getMouseY())) {
+        if (!isPointBounded((int) mouseEvent.getMouseX(), (int) mouseEvent.getMouseY())) {
             selected = false;
         }
     }
@@ -132,11 +132,6 @@ public class TextInputField extends RenderableElement {
     private static boolean isLeftButton(EasyMouseEvent mouseEvent) {
         MouseButtonEvent buttonEvent = mouseEvent.getMouseEvent();
         return buttonEvent != null && buttonEvent.button() == InputConstants.MOUSE_BUTTON_LEFT;
-    }
-
-    @Override
-    public void createCullRegion(GuiGraphicsExtractor graphics) {
-        graphics.enableScissor(0, 0, getWidth(), getHeight());
     }
 
     @Override

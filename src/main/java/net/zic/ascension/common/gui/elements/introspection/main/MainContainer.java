@@ -1,7 +1,8 @@
 package net.zic.ascension.common.gui.elements.introspection.main;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.lucent.easygui.gui.elements.built_in.EasyLabel;
 import net.lucent.easygui.gui.textures.ITextureData;
 import net.lucent.easygui.gui.textures.TextureDataSubsection;
@@ -54,8 +55,8 @@ public class MainContainer extends RenderableElement {
         super(frame);
         setWidth(BACKGROUND.getWidth());
         setHeight(BACKGROUND.getHeight());
-        getPositioning().setX(-getWidth() / 2);
-        getPositioning().setY(-getHeight() / 2);
+        setX(-getWidth() / 2);
+        setY(-getHeight() / 2);
 
         usernameLabel = new EasyLabel(frame);
         usernameLabel.setText(Component.empty());
@@ -63,15 +64,15 @@ public class MainContainer extends RenderableElement {
         usernameLabel.setWidth(67);
         usernameLabel.setHeight(8);
         usernameLabel.setScaleToFit(true);
-        usernameLabel.setTextPositioningX(EasyLabel.TextPositionRule.CENTER);
-        usernameLabel.setTextPositioningY(EasyLabel.TextPositionRule.CENTER);
-        usernameLabel.getPositioning().setX(7);
-        usernameLabel.getPositioning().setY(12);
+        usernameLabel.setTextPositioningX(PositioningRule.CENTER);
+        usernameLabel.setTextPositioningY(PositioningRule.CENTER);
+        usernameLabel.setX(7);
+        usernameLabel.setY(12);
         addChild(usernameLabel);
 
         playerViewer = new PlayerViewer(frame);
-        playerViewer.getPositioning().setX(14);
-        playerViewer.getPositioning().setY(32);
+        playerViewer.setX(14);
+        playerViewer.setY(32);
         addChild(playerViewer);
 
         PlayerRotationButton leftRotation = new PlayerRotationButton(
@@ -79,8 +80,8 @@ public class MainContainer extends RenderableElement {
                 playerViewer,
                 PlayerRotationButton.Direction.LEFT
         );
-        leftRotation.getPositioning().setX(13);
-        leftRotation.getPositioning().setY(118);
+        leftRotation.setX(13);
+        leftRotation.setY(118);
         addChild(leftRotation);
 
         PlayerRotationButton rightRotation = new PlayerRotationButton(
@@ -88,8 +89,8 @@ public class MainContainer extends RenderableElement {
                 playerViewer,
                 PlayerRotationButton.Direction.RIGHT
         );
-        rightRotation.getPositioning().setX(50);
-        rightRotation.getPositioning().setY(118);
+        rightRotation.setX(50);
+        rightRotation.setY(118);
         addChild(rightRotation);
 
         informationDisplay = new DescriptionDisplayContainer(
@@ -99,28 +100,28 @@ public class MainContainer extends RenderableElement {
                 Component.empty(),
                 Component.empty()
         );
-        informationDisplay.getPositioning().setX(94);
-        informationDisplay.getPositioning().setY(51);
+        informationDisplay.setX(94);
+        informationDisplay.setY(51);
         addChild(informationDisplay);
 
         physiqueButton = new PhysiqueOpenButton(frame, this);
-        physiqueButton.getPositioning().setX(112);
-        physiqueButton.getPositioning().setY(18);
+        physiqueButton.setX(112);
+        physiqueButton.setY(18);
         addChild(physiqueButton);
 
         ToggleSuppressed foundationButton = new ToggleSuppressed(frame, 216,5);
         addChild(foundationButton);
 
         bloodlineButton = new BloodlineOpenButton(frame, this);
-        bloodlineButton.getPositioning().setX(112);
-        bloodlineButton.getPositioning().setY(35);
+        bloodlineButton.setX(112);
+        bloodlineButton.setY(35);
         addChild(bloodlineButton);
 
         medicinalCondition = new MedicinalConditionDisplay(
                 frame, () -> informationPanel == InformationPanel.DEFAULT
         );
-        medicinalCondition.getPositioning().setX(98);
-        medicinalCondition.getPositioning().setY(57);
+        medicinalCondition.setX(98);
+        medicinalCondition.setY(57);
         addChild(medicinalCondition);
 
         showDefaultInformation();
@@ -320,8 +321,7 @@ public class MainContainer extends RenderableElement {
     }
 
     @Override
-    public void renderTick(
-            GuiGraphicsExtractor graphics,
+    public void tick(
             int mouseX,
             int mouseY,
             float partialTick

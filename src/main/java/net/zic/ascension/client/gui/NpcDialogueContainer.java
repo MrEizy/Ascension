@@ -1,8 +1,8 @@
 package net.zic.ascension.client.gui;
 
 import net.lucent.easygui.gui.RenderableElement;
-import net.lucent.easygui.gui.UIFrame;
-import net.lucent.easygui.gui.layout.positioning.rules.PositioningRules;
+import net.lucent.easygui.gui.frame.UIFrame;
+import net.lucent.easygui.gui.layout.PositioningRule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -46,9 +46,9 @@ public final class NpcDialogueContainer extends RenderableElement {
                 : NpcDialogueStyle.COMPACT_CHOICE_Y + (rows - 1) * NpcDialogueStyle.COMPACT_CHOICE_STEP_Y
                 + NpcDialogueStyle.BUTTON_HEIGHT;
         setHeight(Math.max(NpcDialogueStyle.PANEL_Y + NpcDialogueStyle.PANEL_HEIGHT, actionsBottom));
-        getPositioning().setPositioningRule(PositioningRules.CENTER);
-        getPositioning().setX(-NpcDialogueStyle.PANEL_WIDTH / 2);
-        getPositioning().setY(frame.getHeight() / 2 - getHeight() - NpcDialogueStyle.BOTTOM_MARGIN);
+        setPositioningRule(PositioningRule.CENTER);
+        setX(-NpcDialogueStyle.PANEL_WIDTH / 2);
+        setY(frame.getHeight() / 2 - getHeight() - NpcDialogueStyle.BOTTOM_MARGIN);
 
         for (int i = 0; i < choices.size(); i++) {
             Choice choice = choices.get(i);
@@ -57,8 +57,8 @@ public final class NpcDialogueContainer extends RenderableElement {
             int x = wide ? NpcDialogueStyle.WIDE_CHOICE_X : (i % 2) * NpcDialogueStyle.COMPACT_CHOICE_STEP_X;
             int y = wide ? wideChoicesY + i * NpcDialogueStyle.WIDE_CHOICE_STEP
                     : NpcDialogueStyle.COMPACT_CHOICE_Y + (i / 2) * NpcDialogueStyle.COMPACT_CHOICE_STEP_Y;
-            button.getPositioning().setX(x);
-            button.getPositioning().setY(y);
+            button.setX(x);
+            button.setY(y);
             addChild(button);
         }
     }
