@@ -19,13 +19,12 @@ group = mod_group_id
 
 // This is the repositories block in your build.gradle. NOT the one in publishing, or in buildscript. If it does not exist already, create it.
 repositories {
-    maven { url 'https://jitpack.io/' }
-    mavenCentral()
+    maven { url = 'https://jitpack.io/' }
     maven { url = "https://api.modrinth.com/maven" }
     maven { url = "https://maven.theillusivec4.top/" }
     maven {
         name = 'Favouriteless Maven'
-        url 'https://maven.favouriteless.dev/releases'
+        url = 'https://maven.favouriteless.dev/releases'
     }
     maven {
         // location of the maven that hosts JEI files since January 2023
@@ -250,7 +249,7 @@ publishing {
     }
     repositories {
         maven {
-            url "file://${project.projectDir}/repo"
+            url = "file://${project.projectDir}/repo"
         }
     }
 }
