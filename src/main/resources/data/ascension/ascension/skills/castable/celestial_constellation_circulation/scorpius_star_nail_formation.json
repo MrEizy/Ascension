@@ -73,13 +73,6 @@
         },
         "on_enter": [
           {
-            "type": "ascension:particles",
-            "particle": "minecraft:witch",
-            "count": 10,
-            "spread": 0.4,
-            "speed": 0.03
-          },
-          {
             "type": "ascension:sound",
             "sound": "minecraft:block.chain.hit",
             "volume": 0.6,
@@ -145,24 +138,9 @@
             "duration": 30,
             "potency": 1,
             "definition": "#star_nail_drag"
-          },
-          {
-            "type": "ascension:particles",
-            "particle": "minecraft:end_rod",
-            "count": 4,
-            "spread": 0.25,
-            "speed": 0.01
           }
         ],
-        "on_exit": [
-          {
-            "type": "ascension:particles",
-            "particle": "minecraft:smoke",
-            "count": 8,
-            "spread": 0.3,
-            "speed": 0.02
-          }
-        ],
+        "on_exit": [],
         "visual": "ascension:skill/castable/celestial_constellation_circulation/scorpius_star_nail_formation/visual/field_visual"
       }
     },
@@ -302,23 +280,6 @@
       "type": "ascension:network",
       "action": "apply",
       "definition": "#network",
-      "subject": "position"
-    },
-    {
-      "type": "ascension:particles",
-      "particle": "minecraft:end_rod",
-      "count": {
-        "base": 42,
-        "per_mastery": 14.0
-      },
-      "spread": {
-        "base": 1.5,
-        "per_mastery": 0.4
-      },
-      "speed": {
-        "base": 0.04,
-        "per_mastery": 0.01
-      },
       "subject": "position"
     },
     {

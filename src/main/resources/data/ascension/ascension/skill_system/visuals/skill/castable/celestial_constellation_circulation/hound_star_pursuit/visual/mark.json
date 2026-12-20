@@ -1,27 +1,30 @@
 {
   "elements": [
     {
-      "type": "ascension:entity_overlay",
+      "type": "ascension:sprite",
+      "offset": [
+        0,
+        1.15,
+        0
+      ],
       "tint": [
-        70,
-        125,
+        180,
+        220,
         255,
-        18
+        220
       ],
       "secondary_tint": [
-        220,
-        235,
         255,
-        54
+        245,
+        210,
+        245
       ],
-      "line_width": 1.2,
-      "filled": true,
-      "no_depth": false,
-      "radius": 0.72,
-      "height": 2.0,
-      "segments": 20,
-      "pulse": 0.04,
-      "pulse_speed": 0.18
+      "width": 1.65,
+      "height": 1.65,
+      "spin": 0,
+      "pulse": 0.045,
+      "pulse_speed": 0.19,
+      "texture": "ascension:vfx/constellation/hound"
     },
     {
       "type": "ascension:sprite",
@@ -31,48 +34,23 @@
         0
       ],
       "tint": [
-        95,
-        165,
+        180,
+        220,
         255,
-        175
+        220
       ],
       "secondary_tint": [
         255,
-        225,
-        130,
-        240
+        245,
+        210,
+        245
       ],
-      "width": 1.04,
-      "height": 1.04,
-      "pulse": 0.08,
-      "pulse_speed": 0.25,
-      "spin": 1.5,
-      "texture": "ascension:vfx/orb_01"
-    },
-    {
-      "type": "ascension:ring",
-      "rotation": [
-        0,
-        0,
-        90
-      ],
-      "tint": [
-        125,
-        185,
-        255,
-        125
-      ],
-      "secondary_tint": [
-        255,
-        240,
-        175,
-        210
-      ],
-      "line_width": 1.4,
-      "no_depth": false,
-      "radius": 0.68,
-      "segments": 22,
-      "spin": -1.0
+      "width": 0.38,
+      "height": 0.38,
+      "spin": 0,
+      "pulse": 0.045,
+      "pulse_speed": 0.19,
+      "texture": "ascension:vfx/constellation/star"
     },
     {
       "type": "ascension:particles",

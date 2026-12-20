@@ -1444,7 +1444,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.hound_star_pursuit.name", "Canis Major: Hound-Star Pursuit");
         add("ascension.skill.hound_star_pursuit.desc", "Fix a Hound-Star mark upon a quarry; repeated marks make evasive movement increasingly demanding");
         add("ascension.skill.aquila_crossing.name", "Aquila Crossing");
-        add("ascension.skill.aquila_crossing.desc", "Follow a projected celestial line and cross rapidly toward the point held in your sight");
+        add("ascension.skill.aquila_crossing.desc", "Hold to ascend briefly and cross the heavens in successive astral steps toward your gaze");
         add("ascension.skill.scorpius_star_nail_formation.name", "Scorpius Star-Nail Formation");
         add("ascension.skill.scorpius_star_nail_formation.desc", "Plant three stellar anchors around a chosen point.");
         add("ascension.skill.sagittarius_heaven_piercing_arc.name", "Sagittarius Heaven-Piercing Arc");

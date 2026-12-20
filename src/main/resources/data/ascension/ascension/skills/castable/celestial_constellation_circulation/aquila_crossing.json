@@ -1,5 +1,5 @@
 {
-  "type": "ascension:active",
+  "type": "ascension:active_advanced",
   "name": {
     "translate": "ascension.skill.aquila_crossing.name"
   },
@@ -7,110 +7,208 @@
     "translate": "ascension.skill.aquila_crossing.desc"
   },
   "target": {
-    "type": "ascension:look_position",
-    "range": {
-      "base": 8,
-      "per_mastery": 4.0
-    },
-    "include_fluids": false,
-    "fallback_to_maximum_range": true
+    "type": "ascension:self"
   },
   "actions": [
     {
-      "type": "ascension:visual",
-      "duration": {
-        "base": 18,
-        "per_mastery": 6.0
+      "type": "ascension:blink_chain",
+      "rise": 3,
+      "rise_speed": 1.2,
+      "distance": {
+        "start": 8,
+        "per_mastery": 2,
+        "max": 16
       },
-      "follow": true,
-      "subject": "caster",
-      "visual": "ascension:skill/castable/celestial_constellation_circulation/aquila_crossing/visual/crossing"
-    },
-    {
-      "type": "ascension:particles",
-      "particle": "minecraft:cloud",
-      "count": {
-        "base": 14,
-        "per_mastery": 4.0
+      "teleports": {
+        "start": 2,
+        "per_mastery": 0.5,
+        "floor": true,
+        "max": 4
       },
-      "spread": {
-        "base": 0.4,
-        "per_mastery": 0.1
-      },
-      "speed": {
-        "base": 0.05,
-        "per_mastery": 0.01
-      },
-      "subject": "caster"
-    },
-    {
-      "type": "ascension:sound",
-      "sound": "minecraft:entity.phantom.flap",
-      "volume": {
-        "base": 0.7,
-        "per_mastery": 0.1
-      },
-      "pitch": {
-        "base": 1.5,
-        "per_mastery": 0.15
-      },
-      "subject": "caster"
-    },
-    {
-      "type": "ascension:move",
-      "mode": "target_position",
-      "subject": "caster",
-      "maximum_distance": {
-        "base": 8,
-        "per_mastery": 4.0
-      },
-      "stopping_distance": 0.6,
-      "vertical_offset": 0,
-      "collision": "stop_before_collision",
-      "preserve_velocity": false
-    },
-    {
-      "type": "ascension:particles",
-      "particle": "minecraft:end_rod",
-      "count": {
-        "base": 22,
-        "per_mastery": 8.0
-      },
-      "spread": {
-        "base": 0.55,
-        "per_mastery": 0.15
-      },
-      "speed": {
-        "base": 0.06,
-        "per_mastery": 0.01
-      },
-      "subject": "position"
-    },
-    {
-      "type": "ascension:visual",
-      "duration": 18,
-      "subject": "position",
-      "visual": "ascension:skill/castable/celestial_constellation_circulation/aquila_crossing/visual/arrival"
+      "pause": 5,
+      "descend_ticks": 8,
+      "marker_height": 2,
+      "safe_landing_ticks": 80,
+      "on_launch": [
+        {
+          "type": "ascension:render",
+          "kind": "column",
+          "follow": false,
+          "duration": 12,
+          "fade_in": 1,
+          "fade_out": 8,
+          "size": {
+            "radius": 0.7,
+            "height": 3,
+            "width": 0.12
+          },
+          "style": {
+            "color": "#9DDCFF",
+            "alpha": 0.75,
+            "additive": true,
+            "air": true
+          },
+          "audience": {
+            "targets": "tracking"
+          },
+          "flow": {
+            "speed": 2,
+            "strength": 0.8,
+            "bands": 3,
+            "streaks": 6
+          }
+        },
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:entity.phantom.flap",
+          "volume": 0.7,
+          "pitch": 1.5
+        }
+      ],
+      "on_top": [
+        {
+          "type": "ascension:render",
+          "kind": "wave",
+          "follow": false,
+          "duration": 12,
+          "fade_in": 1,
+          "fade_out": 8,
+          "size": {
+            "radius": 2.5
+          },
+          "style": {
+            "color": "#B8C9FF",
+            "alpha": 0.75,
+            "additive": true,
+            "air": true
+          },
+          "audience": {
+            "targets": "tracking"
+          },
+          "wave_speed": 6
+        }
+      ],
+      "marker": [
+        {
+          "shape": {
+            "type": "sphere_volume",
+            "radius": 0.18,
+            "points": 2,
+            "placement": "random",
+            "frame": "world"
+          },
+          "emitter": {
+            "particle": "minecraft:end_rod"
+          }
+        }
+      ],
+      "on_teleport": [
+        {
+          "type": "ascension:render",
+          "kind": "dome",
+          "follow": false,
+          "duration": 10,
+          "fade_in": 1,
+          "fade_out": 8,
+          "size": {
+            "radius": 1.1
+          },
+          "style": {
+            "color": "#8AAEFF",
+            "alpha": 0.5,
+            "additive": true,
+            "hemisphere": false
+          },
+          "audience": {
+            "targets": "tracking"
+          }
+        },
+        {
+          "type": "ascension:sound",
+          "sound": "minecraft:entity.enderman.teleport",
+          "volume": 0.55,
+          "pitch": 1.6
+        }
+      ],
+      "on_arrive": [
+        {
+          "type": "ascension:render",
+          "kind": "wave",
+          "follow": false,
+          "duration": 14,
+          "fade_in": 1,
+          "fade_out": 8,
+          "size": {
+            "radius": 3
+          },
+          "style": {
+            "color": "#C9E8FF",
+            "alpha": 0.75,
+            "additive": true,
+            "air": true
+          },
+          "audience": {
+            "targets": "tracking"
+          },
+          "wave_speed": 7
+        },
+        {
+          "type": "ascension:screen_fx",
+          "targets": "caster",
+          "duration": 7,
+          "fade_in": 1,
+          "fade_out": 6,
+          "fov_delta": 2.0
+        }
+      ],
+      "on_end": [
+        {
+          "type": "ascension:render",
+          "kind": "ring",
+          "follow": false,
+          "duration": 10,
+          "fade_in": 1,
+          "fade_out": 8,
+          "size": {
+            "radius": 0.9,
+            "width": 0.08
+          },
+          "style": {
+            "color": "#A6DFFF",
+            "alpha": 0.75,
+            "additive": true,
+            "air": true
+          },
+          "audience": {
+            "targets": "tracking"
+          }
+        }
+      ]
     }
   ],
   "cost": [
     {
       "resource": "ascension:qi",
       "amount": {
-        "base": 12,
-        "per_mastery": 2.0
+        "base": 0.3,
+        "per_mastery": 0.05
       }
     },
     {
       "resource": "ascension:stamina",
       "amount": {
-        "base": 8,
-        "per_mastery": 1.0
+        "base": 0.2,
+        "per_mastery": 0.025
       }
     }
   ],
   "cooldown": {
     "base": 140,
     "per_mastery": -30.0
+  },
+  "require_targets": false,
+  "cast": {
+    "mode": "channel",
+    "maximum_ticks": 100
   }
 }
