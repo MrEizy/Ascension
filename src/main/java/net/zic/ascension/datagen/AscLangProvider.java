@@ -1458,7 +1458,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.golden_bell_of_living_law.name", "Golden Bell of Living Law");
         add("ascension.skill.golden_bell_of_living_law.desc", "Manifest a durable Golden Bell that absorbs incoming damage.");
         add("ascension.skill.guardian_dharma_idol.name", "Guardian Dharma Idol");
-        add("ascension.skill.guardian_dharma_idol.desc", "Manifest a guardian Dharma.");
+        add("ascension.skill.guardian_dharma_idol.desc", "Manifest a guardian Dharma that follows you, intercepts incoming damage, and retaliates against attackers until its stability is exhausted.");
         add("ascension.skill.samsaras_witness.name", "Samsara's Witness");
         add("ascension.skill.samsaras_witness.desc", "The burdens witnessed along the six roads settle into an clarity of soul and body");
         add("ascension.skill.soul_reaping.name", "Soul Reaping");
