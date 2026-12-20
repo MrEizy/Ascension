@@ -84,9 +84,11 @@ public final class DamageTrace {
         if (!ENABLED) return;
         Entity attacker = event.getSource().getEntity();
         LivingEntity target = event.getEntity();
-        AscConsole.log("Damage post {} -> {}\n{}\n{}",
+        AscConsole.log("Damage post {} -> {}\n{}\n{}\n{}\n{}",
                 attacker == null ? "environment" : attacker.getScoreboardName(), target.getScoreboardName(),
                 formatValue("Reported health damage", event.getDamage()),
+                formatValue("Applied authority multiplier", event.getAuthorityMultiplier()),
+                formatValue("Authority-adjusted damage", event.getAuthorityAdjustedDamage()),
                 formatValue("Current target health", target.getHealth()));
     }
 

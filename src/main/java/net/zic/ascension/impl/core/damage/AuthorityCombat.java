@@ -72,6 +72,7 @@ public final class AuthorityCombat {
             }
             trace.value("Authority ratio " + channels, ratio);
         }
+        event.setAuthorityMultiplier(ratio);
         if (ratio == 1.0D) return;
 
         int count = factorCount(ratio);
