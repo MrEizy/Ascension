@@ -35,32 +35,31 @@
       "no_depth": false
     },
     {
-      "type": "ascension:ring",
-      "position": "each_point",
-      "rotation": [
-        90,
+      "type": "ascension:sprite",
+      "offset": [
+        0,
         0,
         0
       ],
       "tint": [
-        100,
-        175,
+        180,
+        220,
         255,
-        150
+        220
       ],
       "secondary_tint": [
         255,
-        230,
-        145,
-        235
+        245,
+        210,
+        245
       ],
-      "line_width": 1.8,
-      "no_depth": false,
-      "radius": 0.34,
-      "segments": 20,
-      "spin": 2.2,
-      "pulse": 0.08,
-      "pulse_speed": 0.3
+      "width": 0.45,
+      "height": 0.45,
+      "spin": 0,
+      "pulse": 0.045,
+      "pulse_speed": 0.19,
+      "texture": "ascension:vfx/constellation/star",
+      "position": "each_point"
     }
   ]
 }

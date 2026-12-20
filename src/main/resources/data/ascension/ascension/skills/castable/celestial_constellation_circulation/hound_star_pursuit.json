@@ -96,14 +96,44 @@
       "visual": "ascension:skill/castable/celestial_constellation_circulation/hound_star_pursuit/visual/link"
     },
     {
-      "type": "ascension:visual",
+      "type": "ascension:render",
+      "kind": "ring",
+      "follow": true,
       "duration": {
         "base": 240,
         "per_mastery": 80.0
       },
-      "follow": true,
+      "fade_in": 1,
+      "fade_out": 8,
+      "size": {
+        "radius": 0.65,
+        "width": 0.075
+      },
+      "style": {
+        "color": "#B6DBFF",
+        "alpha": 0.75,
+        "additive": true,
+        "air": true
+      },
+      "audience": {
+        "targets": "tracking"
+      },
       "subject": "target",
-      "visual": "ascension:skill/castable/celestial_constellation_circulation/hound_star_pursuit/visual/mark"
+      "offset": [
+        0,
+        0.15,
+        0
+      ],
+      "pulse": {
+        "speed": 1.5,
+        "amplitude": 0.08
+      },
+      "flow": {
+        "speed": 1.2,
+        "strength": 0.7,
+        "bands": 2,
+        "streaks": 4
+      }
     },
     {
       "type": "ascension:effect",
@@ -117,23 +147,6 @@
       },
       "definition": "#hound_star_mark",
       "subject": "target"
-    },
-    {
-      "type": "ascension:particles",
-      "particle": "minecraft:end_rod",
-      "count": {
-        "base": 24,
-        "per_mastery": 8.0
-      },
-      "spread": {
-        "base": 0.55,
-        "per_mastery": 0.1
-      },
-      "speed": {
-        "base": 0.04,
-        "per_mastery": 0.01
-      },
-      "subject": "position"
     },
     {
       "type": "ascension:sound",

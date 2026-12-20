@@ -19,49 +19,30 @@
       "history": 28
     },
     {
-      "type": "ascension:afterimage",
-      "tint": [
-        110,
-        170,
-        255,
-        8
-      ],
-      "secondary_tint": [
-        255,
-        235,
-        165,
-        130
-      ],
-      "height": 0.55,
-      "width": 0.55,
-      "history": 22
-    },
-    {
-      "type": "ascension:ring",
-      "rotation": [
-        90,
+      "type": "ascension:sprite",
+      "offset": [
+        0,
         0,
         0
       ],
       "tint": [
-        165,
-        210,
+        180,
+        220,
         255,
-        190
+        220
       ],
       "secondary_tint": [
         255,
-        240,
-        150,
+        245,
+        210,
         245
       ],
-      "line_width": 2.0,
-      "no_depth": false,
-      "radius": 0.36,
-      "segments": 20,
-      "spin": 5.0,
-      "pulse": 0.1,
-      "pulse_speed": 0.35
+      "width": 0.65,
+      "height": 0.65,
+      "spin": 0,
+      "pulse": 0.045,
+      "pulse_speed": 0.19,
+      "texture": "ascension:vfx/constellation/star"
     },
     {
       "type": "ascension:particles",

@@ -36,25 +36,30 @@
     },
     {
       "type": "ascension:sprite",
-      "position": "each_point",
+      "offset": [
+        0,
+        0,
+        0
+      ],
       "tint": [
-        130,
-        200,
+        180,
+        220,
         255,
-        170
+        220
       ],
       "secondary_tint": [
         255,
-        235,
-        145,
-        240
+        245,
+        210,
+        245
       ],
-      "width": 0.96,
-      "height": 0.96,
-      "spin": 4.0,
-      "pulse": 0.12,
-      "pulse_speed": 0.4,
-      "texture": "ascension:vfx/impact_ring_01"
+      "width": 2.2,
+      "height": 2.2,
+      "spin": 0,
+      "pulse": 0.045,
+      "pulse_speed": 0.19,
+      "texture": "ascension:vfx/constellation/sagittarius",
+      "position": "each_point"
     }
   ]
 }
