@@ -40,6 +40,7 @@ import java.util.UUID;
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public final class PassiveTriggerService {
     public static final Identifier DAMAGE = AscensionCraft.prefix("trigger/damage");
+    public static final Identifier AUTHORITY_ADJUSTED_DAMAGE = AscensionCraft.prefix("trigger/authority_adjusted_damage");
     public static final Identifier RESOURCE_REQUESTED = AscensionCraft.prefix("trigger/resource_requested");
     public static final Identifier RESOURCE_APPLIED = AscensionCraft.prefix("trigger/resource_applied");
     public static final Identifier RESOURCE_BEFORE = AscensionCraft.prefix("trigger/resource_before");

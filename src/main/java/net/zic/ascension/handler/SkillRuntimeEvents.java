@@ -63,7 +63,10 @@ public final class SkillRuntimeEvents {
         Map<Identifier, Double> variables = Map.of(PassiveTriggerService.DAMAGE, event.getDamage());
         if (attacker != null && attacker != event.getEntity()) {
             PassiveCombatService.applyLifesteal(event);
-            PassiveTriggerService.trigger(attacker, PassiveTrigger.Event.DAMAGE_DEALT, event.getEntity(), variables, event.getSource());
+            Map<Identifier, Double> dealtVariables = Map.of(
+                    PassiveTriggerService.DAMAGE, event.getDamage(),
+                    PassiveTriggerService.AUTHORITY_ADJUSTED_DAMAGE, event.getAuthorityAdjustedDamage());
+            PassiveTriggerService.trigger(attacker, PassiveTrigger.Event.DAMAGE_DEALT, event.getEntity(), dealtVariables, event.getSource());
         }
         PassiveTriggerService.trigger(event.getEntity(), PassiveTrigger.Event.DAMAGE_TAKEN, attacker, variables);
     }

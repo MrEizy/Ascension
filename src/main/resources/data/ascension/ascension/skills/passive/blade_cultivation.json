@@ -24,7 +24,7 @@
               {
                 "source": {
                   "type": "ascension:context",
-                  "key": "ascension:trigger/damage"
+                  "key": "ascension:trigger/authority_adjusted_damage"
                 },
                 "operation": "multiply",
                 "scale": 0.35
