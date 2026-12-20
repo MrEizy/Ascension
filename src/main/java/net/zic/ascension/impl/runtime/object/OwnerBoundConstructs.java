@@ -224,6 +224,14 @@ public final class OwnerBoundConstructs {
                     && attacker != event.getEntity()
                     ? attacker
                     : null;
+            if (responseTarget != null && definition.movement().isPresent()) {
+                OwnerBoundConstructDefinition.Movement movement = definition.movement().get();
+                Vec3 direction = responseTarget.position().subtract(event.getEntity().position());
+                direction = new Vec3(direction.x, 0.0D, direction.z).normalize();
+                construct.interceptOffset = direction.scale(Math.min(movement.interceptDistance(),
+                        responseTarget.position().distanceTo(event.getEntity().position()) * 0.5D));
+                construct.interceptUntil = level.getGameTime() + movement.interceptDuration();
+            }
             execute(
                     level,
                     construct,
@@ -262,7 +270,7 @@ public final class OwnerBoundConstructs {
             Entity entity = level.getEntity(construct.ownerId());
             OwnerBoundConstructDefinition definition = SkillDefinitions.resolveStored(OwnerBoundConstructDefinition.class, construct.skillId(), construct.definitionId(), CoreRegistries.CONSTRUCT_REGISTRY, level.registryAccess());
             Removal removal = null;
-            if (!(entity instanceof ServerPlayer owner) || owner.isRemoved()) {
+            if (!(entity instanceof ServerPlayer owner) || owner.isRemoved() || definition != null && definition.movement().isPresent() && !owner.isAlive()) {
                 removal = Removal.EXPLICIT;
             } else if (definition == null) {
                 removal = Removal.EXPLICIT;
@@ -292,8 +300,27 @@ public final class OwnerBoundConstructs {
             Instance construct,
             OwnerBoundConstructDefinition definition
     ) {
-        construct.setPosition(resolvePosition(owner, definition));
-        syncVisual(level, construct, definition, false);
+        Vec3 destination = resolvePosition(owner, definition);
+        if (definition.movement().isEmpty()) {
+            construct.setPosition(destination);
+            syncVisual(level, construct, definition, false);
+            return;
+        }
+
+        OwnerBoundConstructDefinition.Movement movement = definition.movement().get();
+        boolean intercepting = level.getGameTime() < construct.interceptUntil;
+        if (intercepting) {
+            destination = owner.position().add(construct.interceptOffset).add(0.0D, definition.offset().y, 0.0D);
+        }
+        Vec3 delta = destination.subtract(construct.position());
+        double distance = delta.length();
+        if (distance > movement.recallDistance()) {
+            construct.setPosition(destination);
+        } else if (distance > 0.0001D) {
+            double speed = movement.followSpeed() * (intercepting ? 2.5D : 1.0D);
+            construct.setPosition(construct.position().add(delta.scale(Math.min(1.0D, speed / distance))));
+        }
+        syncVisual(level, construct, definition, level.getGameTime() % 2L == 0L);
     }
 
     private static void finish(
@@ -500,7 +527,7 @@ public final class OwnerBoundConstructs {
                 List.of(),
                 expiresAt,
                 stage,
-                RuntimeVisualState.OWNER_RELATIVE
+                definition.movement().isPresent() ? 0 : RuntimeVisualState.OWNER_RELATIVE
                         | (definition.rotateWithOwner() ? RuntimeVisualState.ROTATE_WITH_OWNER : 0),
                 progress,
                 construct.runtimeId().getMostSignificantBits(),
@@ -556,6 +583,8 @@ public final class OwnerBoundConstructs {
         private Identifier visualId;
         private int visualStage;
         private double syncedStability;
+        private Vec3 interceptOffset = Vec3.ZERO;
+        private long interceptUntil;
 
         private Instance(
                 ResourceKey<Level> dimension,
