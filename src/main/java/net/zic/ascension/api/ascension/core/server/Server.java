@@ -1,4 +1,4 @@
-package net.zic.ascension.api.ascension.core.ecs;
+package net.zic.ascension.api.ascension.core.server;
 
 /**
  * A Server which operates on Components, it has a list of required components

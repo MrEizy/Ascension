@@ -1,4 +1,4 @@
-package net.zic.ascension.api.ascension.core.ecs;
+package net.zic.ascension.api.ascension.core.component;
 
 /**
  * per-origin state of a component. Saving and syncing is handled by the owning {@link Component}

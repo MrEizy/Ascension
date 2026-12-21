@@ -1,7 +1,7 @@
-package net.zic.ascension.api.ascension.core.ecs;
+package net.zic.ascension.api.ascension.core.component;
 
 import net.minecraft.resources.Identifier;
-import net.zic.ascension.api.ascension.datapack.ecs.ComponentType;
+import net.zic.ascension.api.ascension.datapack.component.ComponentType;
 
 /**
  * A component is the fundamental data unit that datapacks/other mods build (almost) everything out of (eventually)
