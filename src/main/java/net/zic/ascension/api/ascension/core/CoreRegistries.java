@@ -16,8 +16,8 @@ import net.zic.ascension.api.ascension.core.progression.ProgressActionCondition;
 import net.zic.ascension.api.ascension.core.resource.ResourceDefinition;
 import net.zic.ascension.api.ascension.core.skill.Skill;
 import net.zic.ascension.api.ascension.core.technique.Technique;
-import net.zic.ascension.api.ascension.core.component.Component;
-import net.zic.ascension.api.ascension.datapack.component.ComponentType;
+import net.zic.ascension.api.ascension.core.component.EcsComponent;
+import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
 import net.zic.ascension.api.ascension.core.tribulation.Tribulation;
 import net.zic.ascension.api.ascension.datapack.bloodline.BloodlineType;
 import net.zic.ascension.api.ascension.datapack.golden_core.GoldenCoreType;
@@ -44,82 +44,85 @@ import net.zic.zenithlib.registry.RegistryHelper;
 
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public final class CoreRegistries {
-    public static final RegistryHelper.DataPackRegistry<Component> COMPONENT_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "components", () -> ComponentType.COMPONENT_CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<Physique<?>> PHYSIQUE_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "physiques", () -> PhysiqueType.PHYSIQUE_CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<Bloodline<?>> BLOODLINE_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "bloodlines", () -> BloodlineType.BLOODLINE_CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<Technique<?>> TECHNIQUE_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "techniques", () -> TechniqueType.TECHNIQUE_CODEC
-    );
+    public static final RegistryHelper.DataPackRegistry<EcsComponent<?>> COMPONENT_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "components", () -> EcsComponentType.COMPONENT_CODEC);
+    public static final RegistryHelper.DataPackRegistry<Physique<?>> PHYSIQUE_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "physiques", () -> PhysiqueType.PHYSIQUE_CODEC);
+    public static final RegistryHelper.DataPackRegistry<Bloodline<?>> BLOODLINE_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "bloodlines", () -> BloodlineType.BLOODLINE_CODEC);
+    public static final RegistryHelper.DataPackRegistry<Technique<?>> TECHNIQUE_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "techniques", () -> TechniqueType.TECHNIQUE_CODEC);
     public static final RegistryHelper.DataPackRegistry<Path<?>> PATH_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "paths", () -> PathType.PATH_CODEC
-    );
+            AscensionCraft.MOD_ID, "paths", () -> PathType.PATH_CODEC);
 
     public static final RegistryHelper.DataPackRegistry<Skill<?>> SKILL_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skills", () -> SkillType.SKILL_CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<ResourceDefinition> RESOURCE_DEFINITION_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/resources", () -> ResourceDefinition.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<SkillEffectDefinition> SKILL_EFFECT_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/effects", () -> SkillEffectDefinition.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<VirtualProjectileDefinition> VIRTUAL_PROJECTILE_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/runtime/projectiles", () -> VirtualProjectileDefinition.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<NormalProjectileDefinition> NORMAL_PROJECTILE_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/projectile_integrations", () -> NormalProjectileDefinition.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<AreaFieldDefinition> AREA_FIELD_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/runtime/fields", () -> AreaFieldDefinition.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<AnchorNetworkDefinition> ANCHOR_NETWORK_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/runtime/anchor_networks", () -> AnchorNetworkDefinition.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<OwnerBoundConstructDefinition> CONSTRUCT_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/runtime/constructs", () -> OwnerBoundConstructDefinition.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<BarrierDefinition> BARRIER_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/runtime/barriers", () -> BarrierDefinition.CODEC
-    );
+            AscensionCraft.MOD_ID, "skills", () -> SkillType.SKILL_CODEC);
+    public static final RegistryHelper.DataPackRegistry<ResourceDefinition> RESOURCE_DEFINITION_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/resources", () -> ResourceDefinition.CODEC);
+    public static final RegistryHelper.DataPackRegistry<SkillEffectDefinition> SKILL_EFFECT_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/effects", () -> SkillEffectDefinition.CODEC);
+    public static final RegistryHelper.DataPackRegistry<VirtualProjectileDefinition> VIRTUAL_PROJECTILE_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/runtime/projectiles", () -> VirtualProjectileDefinition.CODEC);
+    public static final RegistryHelper.DataPackRegistry<NormalProjectileDefinition> NORMAL_PROJECTILE_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/projectile_integrations",
+                    () -> NormalProjectileDefinition.CODEC);
+    public static final RegistryHelper.DataPackRegistry<AreaFieldDefinition> AREA_FIELD_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/runtime/fields", () -> AreaFieldDefinition.CODEC);
+    public static final RegistryHelper.DataPackRegistry<AnchorNetworkDefinition> ANCHOR_NETWORK_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/runtime/anchor_networks", () -> AnchorNetworkDefinition.CODEC);
+    public static final RegistryHelper.DataPackRegistry<OwnerBoundConstructDefinition> CONSTRUCT_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/runtime/constructs",
+                    () -> OwnerBoundConstructDefinition.CODEC);
+    public static final RegistryHelper.DataPackRegistry<BarrierDefinition> BARRIER_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/runtime/barriers", () -> BarrierDefinition.CODEC);
     public static final RegistryHelper.DataPackRegistry<BeamDefinition> BEAM_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/runtime/beams", () -> BeamDefinition.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<RuntimeVisualDefinition> RUNTIME_VISUAL_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/visuals", () -> RuntimeVisualDefinition.CODEC
-    );
-    // Qi Coatings, the looks Qi Coating passives put on their owner (QiCoatingManager).
-    public static final RegistryHelper.DataPackRegistry<QiCoatingDefinition> QI_COATING_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/qi_coatings", () -> QiCoatingDefinition.CODEC
-    );
-    // The elements the Qi Coating skills can be switched to, each naming its path and its body and weapon looks.
-    public static final RegistryHelper.DataPackRegistry<QiCoatingElement> QI_COATING_ELEMENT_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/qi_coating_elements", () -> QiCoatingElement.CODEC
-    );
-    // The mode sets of cultivation manuals; ascension:default is the set every manual gets.
-    public static final RegistryHelper.DataPackRegistry<ModeSet> CULTIVATION_MODE_SET_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/cultivation_modes", () -> ModeSet.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<StaggerDefinition> STAGGER_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "skill_system/stagger", () -> StaggerDefinition.CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<ProgressAction> PROGRESS_ACTION_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "progress_actions", () -> ProgressActionType.PROGRESS_ACTION_CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<ProgressActionCondition> PROGRESS_ACTION_CONDITION_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "progress_action_conditions", () -> ProgressActionConditionType.PROGRESS_ACTION_CONDITION_CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<Tribulation<?>> TRIBULATION_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "tribulations", () -> TribulationType.TRIBULATION_CODEC
-    );
-    public static final RegistryHelper.DataPackRegistry<GoldenCore<?>> GOLDEN_CORE_REGISTRY = RegistryHelper.dataPackRegistry(
-            AscensionCraft.MOD_ID, "golden_cores", () -> GoldenCoreType.GOLDEN_CORE_CODEC
-    );
+            AscensionCraft.MOD_ID, "skill_system/runtime/beams", () -> BeamDefinition.CODEC);
+    public static final RegistryHelper.DataPackRegistry<RuntimeVisualDefinition> RUNTIME_VISUAL_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/visuals", () -> RuntimeVisualDefinition.CODEC);
+    // Qi Coatings, the looks Qi Coating passives put on their owner
+    // (QiCoatingManager).
+    public static final RegistryHelper.DataPackRegistry<QiCoatingDefinition> QI_COATING_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/qi_coatings", () -> QiCoatingDefinition.CODEC);
+    // The elements the Qi Coating skills can be switched to, each naming its path
+    // and its body and weapon looks.
+    public static final RegistryHelper.DataPackRegistry<QiCoatingElement> QI_COATING_ELEMENT_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/qi_coating_elements", () -> QiCoatingElement.CODEC);
+    // The mode sets of cultivation manuals; ascension:default is the set every
+    // manual gets.
+    public static final RegistryHelper.DataPackRegistry<ModeSet> CULTIVATION_MODE_SET_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/cultivation_modes", () -> ModeSet.CODEC);
+    public static final RegistryHelper.DataPackRegistry<StaggerDefinition> STAGGER_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "skill_system/stagger", () -> StaggerDefinition.CODEC);
+    public static final RegistryHelper.DataPackRegistry<ProgressAction> PROGRESS_ACTION_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "progress_actions", () -> ProgressActionType.PROGRESS_ACTION_CODEC);
+    public static final RegistryHelper.DataPackRegistry<ProgressActionCondition> PROGRESS_ACTION_CONDITION_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "progress_action_conditions",
+                    () -> ProgressActionConditionType.PROGRESS_ACTION_CONDITION_CODEC);
+    public static final RegistryHelper.DataPackRegistry<Tribulation<?>> TRIBULATION_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "tribulations", () -> TribulationType.TRIBULATION_CODEC);
+    public static final RegistryHelper.DataPackRegistry<GoldenCore<?>> GOLDEN_CORE_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "golden_cores", () -> GoldenCoreType.GOLDEN_CORE_CODEC);
 
     private CoreRegistries() {
     }
@@ -160,7 +163,8 @@ public final class CoreRegistries {
         register(event, GOLDEN_CORE_REGISTRY);
     }
 
-    private static <T> void register(DataPackRegistryEvent.NewRegistry event, RegistryHelper.DataPackRegistry<T> registry) {
+    private static <T> void register(DataPackRegistryEvent.NewRegistry event,
+            RegistryHelper.DataPackRegistry<T> registry) {
         event.dataPackRegistry(registry.key(), registry.codec().get(), registry.codec().get());
     }
 }

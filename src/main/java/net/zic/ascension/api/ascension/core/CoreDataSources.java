@@ -16,41 +16,37 @@ import net.zic.ascension.api.rpg_engine.source.data_source.DataSource;
 
 public class CoreDataSources {
 
-    public static final DeferredRegister<DataSource<?>> DATA_SOURCES =
-            DeferredRegister.create(RPGEngineRegistries.DATA_SOURCE_REGISTRY, AscensionCraft.MOD_ID);
-
+    public static final DeferredRegister<DataSource<?>> DATA_SOURCES = DeferredRegister
+            .create(RPGEngineRegistries.DATA_SOURCE_REGISTRY, AscensionCraft.MOD_ID);
     public static final DeferredHolder<DataSource<?>, PhysiqueDataSource> PHYSIQUE_DATA_SOURCE = DATA_SOURCES.register(
             "physique_data_source",
-            PhysiqueDataSource::new
-    );
-    public static final DeferredHolder<DataSource<?>,BloodlineDataSource> BLOODLINE_DATA_SOURCE = DATA_SOURCES.register(
-            "bloodline_data_source",
-            BloodlineDataSource::new
-    );
-    public static final DeferredHolder<DataSource<?>, TechniqueDataSource> TECHNIQUE_DATA_SOURCE = DATA_SOURCES.register(
-            "technique_data_source",
-            TechniqueDataSource::new
-    );
+            PhysiqueDataSource::new);
+    public static final DeferredHolder<DataSource<?>, BloodlineDataSource> BLOODLINE_DATA_SOURCE = DATA_SOURCES
+            .register(
+                    "bloodline_data_source",
+                    BloodlineDataSource::new);
+    public static final DeferredHolder<DataSource<?>, TechniqueDataSource> TECHNIQUE_DATA_SOURCE = DATA_SOURCES
+            .register(
+                    "technique_data_source",
+                    TechniqueDataSource::new);
     public static final DeferredHolder<DataSource<?>, PathDataSource> PATH_DATA_SOURCE = DATA_SOURCES.register(
             "path_data_source",
-            PathDataSource::new
-    );
+            PathDataSource::new);
     public static final DeferredHolder<DataSource<?>, SkillDataSource> SKILL_DATA_SOURCE = DATA_SOURCES.register(
             "skill_data_source",
-            SkillDataSource::new
-    );
-    public static final DeferredHolder<DataSource<?>, PathBonusDataSource> PATH_BONUS_DATA_SOURCE = DATA_SOURCES.register(
-            "path_bonus_data_source",
-            PathBonusDataSource::new
-    );
-    public static final DeferredHolder<DataSource<?>, GoldenCoreDataSource> GOLDEN_CORE_DATA_SOURCE = DATA_SOURCES.register(
-            "golden_core_data_source",
-            GoldenCoreDataSource::new
-    );
-    public static void register(IEventBus eventBus){
+            SkillDataSource::new);
+    public static final DeferredHolder<DataSource<?>, PathBonusDataSource> PATH_BONUS_DATA_SOURCE = DATA_SOURCES
+            .register(
+                    "path_bonus_data_source",
+                    PathBonusDataSource::new);
+    public static final DeferredHolder<DataSource<?>, GoldenCoreDataSource> GOLDEN_CORE_DATA_SOURCE = DATA_SOURCES
+            .register(
+                    "golden_core_data_source",
+                    GoldenCoreDataSource::new);
+
+    public static void register(IEventBus eventBus) {
 
         DATA_SOURCES.register(eventBus);
     }
-
 
 }

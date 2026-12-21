@@ -1,0 +1,2 @@
+Okay, so we need to put the components in both impl/core and impl/datapack.
+the good news is the servers only live in impl/core (like, sure, we might have a registry (we need one *bad*, but get components working first))
