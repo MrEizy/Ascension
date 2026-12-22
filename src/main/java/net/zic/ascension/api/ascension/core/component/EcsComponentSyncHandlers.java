@@ -19,9 +19,12 @@ public class EcsComponentSyncHandlers {
     }
 
     // syncs only the dirty and removed techniques
-    public static class PartialPatchSyncHandler implements SyncHandler<EcsComponentHolder> {
+    public static class PartialPatchSyncHandler implements
+            SyncHandler<EcsComponentHolder> {
+
         @Override
-        public void decode(EcsComponentHolder existingEncodable, ByteBuf buf, RegistryAccess access) {
+        public void decode(EcsComponentHolder existingEncodable, ByteBuf buf,
+                RegistryAccess access) {
             existingEncodable.decodePartial(buf, access);
         }
 

@@ -21,35 +21,28 @@ import java.util.Optional;
  * always receives its own typed data.
  */
 public final class EcsComponentInstance<D extends EcsComponentData> {
-    private final Identifier componentId;
     private final EcsComponent<D> component;
     private final D data;
 
-    EcsComponentInstance(Identifier componentId, EcsComponent<D> component, D data) {
-        this.componentId = componentId;
+    EcsComponentInstance(EcsComponent<D> component, D data) {
         this.component = component;
         this.data = data;
     }
 
     // creates an instance with fresh data
-    public static <D extends EcsComponentData> EcsComponentInstance<D> create(Identifier componentId,
-            EcsComponent<D> component,
+    public static <D extends EcsComponentData> EcsComponentInstance<D> create(EcsComponent<D> component,
             RegistryAccess access) {
-        return new EcsComponentInstance<>(componentId, component, component.newData(access));
+        return new EcsComponentInstance<>(component, component.newData(access));
     }
 
     // creates a fresh instance by looking up the component, null if it does not
     // exist
     public static @Nullable EcsComponentInstance<?> create(Identifier componentId, RegistryAccess access) {
         EcsComponent<?> component = CoreRegistries.safeAccess(CoreRegistries.COMPONENT_REGISTRY, componentId, access);
-        return component == null ? null : create(componentId, component, access);
+        return component == null ? null : create(component, access);
     }
 
     // ──Getters────────────────────────────────────────────────────────
-    public Identifier getComponentId() {
-        return componentId;
-    }
-
     public EcsComponent<D> getComponent() {
         return component;
     }
@@ -90,7 +83,7 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
     // ──Serialization────────────────────────────────────────────────────────
 
     public void write(ValueOutput output, RegistryAccess access) {
-        NbtHelpers.writeIdentifier(output, "id", componentId);
+        NbtHelpers.writeIdentifier(output, "id", component.getComponentId());
         component.serializerHandler().write(data, output.child("data"), access);
     }
 
@@ -112,7 +105,7 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
         D data = dataInput.map(child -> component.serializerHandler().read(child, access)).orElse(null);
         if (data == null)
             data = component.newData(access);
-        return new EcsComponentInstance<>(componentId, component, data);
+        return new EcsComponentInstance<>(component, data);
     }
 
     // ──Sync────────────────────────────────────────────────────────
@@ -120,7 +113,7 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
     // the data is length prefixed so a component the client does not know can be
     // skipped
     public void encode(ByteBuf buf, RegistryAccess access) {
-        ByteBufHelpers.encodeIdentifier(componentId, buf);
+        ByteBufHelpers.encodeIdentifier(component.getComponentId(), buf);
         ByteBuf dataBuf = Unpooled.buffer();
         component.syncHandler().encode(data, dataBuf, access);
         buf.writeInt(dataBuf.readableBytes());
@@ -143,6 +136,6 @@ public final class EcsComponentInstance<D extends EcsComponentData> {
             EcsComponent<D> component, RegistryAccess access) {
         D data = component.newData(access);
         component.syncHandler().decode(data, buf, access);
-        return new EcsComponentInstance<>(componentId, component, data);
+        return new EcsComponentInstance<>(component, data);
     }
 }

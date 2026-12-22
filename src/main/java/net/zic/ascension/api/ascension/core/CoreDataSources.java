@@ -7,6 +7,7 @@ import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.api.ascension.core.bloodline.BloodlineDataSource;
 import net.zic.ascension.api.ascension.core.golden_core.data_source.GoldenCoreDataSource;
 import net.zic.ascension.api.ascension.core.path.PathDataSource;
+import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntityDataSource;
 import net.zic.ascension.api.ascension.core.path.bonus.data_source.PathBonusDataSource;
 import net.zic.ascension.api.ascension.core.physique.PhysiqueDataSource;
 import net.zic.ascension.api.ascension.core.skill.data_source.SkillDataSource;
@@ -18,6 +19,10 @@ public class CoreDataSources {
 
     public static final DeferredRegister<DataSource<?>> DATA_SOURCES = DeferredRegister
             .create(RPGEngineRegistries.DATA_SOURCE_REGISTRY, AscensionCraft.MOD_ID);
+    public static final DeferredHolder<DataSource<?>, EcsEntityDataSource> ECS_ENTITY_DATA_SOURCE = DATA_SOURCES
+            .register(
+                    "ecs_entity_data_source",
+                    EcsEntityDataSource::new);
     public static final DeferredHolder<DataSource<?>, PhysiqueDataSource> PHYSIQUE_DATA_SOURCE = DATA_SOURCES.register(
             "physique_data_source",
             PhysiqueDataSource::new);

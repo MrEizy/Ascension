@@ -18,6 +18,8 @@ import net.zic.ascension.api.ascension.core.skill.Skill;
 import net.zic.ascension.api.ascension.core.technique.Technique;
 import net.zic.ascension.api.ascension.core.component.EcsComponent;
 import net.zic.ascension.api.ascension.datapack.component.EcsComponentType;
+import net.zic.ascension.api.ascension.core.ecs_entity.EcsEntity;
+import net.zic.ascension.api.ascension.datapack.ecs_entity.EcsEntityType;
 import net.zic.ascension.api.ascension.core.tribulation.Tribulation;
 import net.zic.ascension.api.ascension.datapack.bloodline.BloodlineType;
 import net.zic.ascension.api.ascension.datapack.golden_core.GoldenCoreType;
@@ -47,6 +49,9 @@ public final class CoreRegistries {
     public static final RegistryHelper.DataPackRegistry<EcsComponent<?>> COMPONENT_REGISTRY = RegistryHelper
             .dataPackRegistry(
                     AscensionCraft.MOD_ID, "components", () -> EcsComponentType.COMPONENT_CODEC);
+    public static final RegistryHelper.DataPackRegistry<EcsEntity> ECS_ENTITY_REGISTRY = RegistryHelper
+            .dataPackRegistry(
+                    AscensionCraft.MOD_ID, "ecs_entites", () -> EcsEntityType.ECS_ENTITY_CODEC);
     public static final RegistryHelper.DataPackRegistry<Physique<?>> PHYSIQUE_REGISTRY = RegistryHelper
             .dataPackRegistry(
                     AscensionCraft.MOD_ID, "physiques", () -> PhysiqueType.PHYSIQUE_CODEC);

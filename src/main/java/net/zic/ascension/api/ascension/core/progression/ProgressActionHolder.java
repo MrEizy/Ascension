@@ -14,26 +14,30 @@ import java.util.function.Predicate;
 /**
  * Holds a list of conditions + list of actions for that condition
  */
-public record ProgressActionHolder(UUID holderId, List<Pair<ProgressActionConditionReference, List<ProgressActionReference>>> listeners) {
+public record ProgressActionHolder(UUID holderId,
+        List<Pair<ProgressActionConditionReference, List<ProgressActionReference>>> listeners) {
 
-
-    public static ProgressActionHolder from(List<Pair<ProgressActionConditionReference, List<ProgressActionReference>>> listeners){
-        return new ProgressActionHolder(UUID.randomUUID(),listeners);
+    public static ProgressActionHolder from(
+            List<Pair<ProgressActionConditionReference, List<ProgressActionReference>>> listeners) {
+        return new ProgressActionHolder(UUID.randomUUID(), listeners);
     }
 
-    public void run(OriginSource source, Identifier contextIdentifier, Object contextData, ProgressDirection direction,String salt){
-        for(Pair<ProgressActionConditionReference, List<ProgressActionReference>> listener : listeners){
+    public void run(OriginSource source, Identifier contextIdentifier, Object contextData, ProgressDirection direction,
+            String salt) {
+        for (Pair<ProgressActionConditionReference, List<ProgressActionReference>> listener : listeners) {
             ProgressActionConditionReference condition = listener.getFirst();
-            if(condition.resolve(source.getRegistryAccess()) == null) continue;
-            if(!condition.resolve(source.getRegistryAccess()).test(
+            if (condition.resolve(source.getRegistryAccess()) == null)
+                continue;
+            if (!condition.resolve(source.getRegistryAccess()).test(
                     source,
                     contextIdentifier,
                     contextData,
                     direction,
-                    salt
-            )) continue;
-            for(ProgressActionReference action : listener.getSecond()){
-                if(action.resolve(source.getRegistryAccess()) == null) continue;
+                    salt))
+                continue;
+            for (ProgressActionReference action : listener.getSecond()) {
+                if (action.resolve(source.getRegistryAccess()) == null)
+                    continue;
 
                 action.resolve(source.getRegistryAccess()).run(
                         holderId,
@@ -41,28 +45,33 @@ public record ProgressActionHolder(UUID holderId, List<Pair<ProgressActionCondit
                         contextIdentifier,
                         contextData,
                         direction,
-                        salt
-                );
+                        salt);
             }
         }
     }
 
     /**
-     * Runs only the actions {@code filter} accepts, still behind their conditions. Used to re-apply one kind of action (the
-     * foundation scaled stats, when a foundation tier changes) without re-running the rest (skill grants and so on).
+     * Runs only the actions {@code filter} accepts, still behind their conditions.
+     * Used to re-apply one kind of action (the
+     * foundation scaled stats, when a foundation tier changes) without re-running
+     * the rest (skill grants and so on).
      */
-    public void runMatching(Predicate<ProgressAction> filter, OriginSource source, Identifier contextIdentifier, Object contextData,
-                            ProgressDirection direction, String salt){
-        for(Pair<ProgressActionConditionReference, List<ProgressActionReference>> listener : listeners){
+    public void runMatching(Predicate<ProgressAction> filter, OriginSource source, Identifier contextIdentifier,
+            Object contextData,
+            ProgressDirection direction, String salt) {
+        for (Pair<ProgressActionConditionReference, List<ProgressActionReference>> listener : listeners) {
             ProgressActionCondition condition = listener.getFirst().resolve(source.getRegistryAccess());
-            if(condition == null) continue;
+            if (condition == null)
+                continue;
             boolean tested = false;
-            for(ProgressActionReference reference : listener.getSecond()){
+            for (ProgressActionReference reference : listener.getSecond()) {
                 ProgressAction action = reference.resolve(source.getRegistryAccess());
-                if(action == null || !filter.test(action)) continue;
-                //the condition is only tested once a matching action is found
-                if(!tested){
-                    if(!condition.test(source, contextIdentifier, contextData, direction, salt)) break;
+                if (action == null || !filter.test(action))
+                    continue;
+                // the condition is only tested once a matching action is found
+                if (!tested) {
+                    if (!condition.test(source, contextIdentifier, contextData, direction, salt))
+                        break;
                     tested = true;
                 }
                 action.run(holderId, source, contextIdentifier, contextData, direction, salt);
@@ -70,15 +79,12 @@ public record ProgressActionHolder(UUID holderId, List<Pair<ProgressActionCondit
         }
     }
 
-    public static final Codec<ProgressActionReference> ACTION_REFERENCE_CODEC =
-            Codec.either(
-                    Identifier.CODEC,
-                    ProgressActionType.PROGRESS_ACTION_CODEC
-            ).xmap(
+    public static final Codec<ProgressActionReference> ACTION_REFERENCE_CODEC = Codec.either(
+            Identifier.CODEC,
+            ProgressActionType.PROGRESS_ACTION_CODEC).xmap(
                     either -> either.map(
                             ProgressActionReference.RegistryReference::new,
-                            ProgressActionReference.InPlace::new
-                    ),
+                            ProgressActionReference.InPlace::new),
                     wrapper -> {
                         if (wrapper instanceof ProgressActionReference.RegistryReference(Identifier id)) {
                             return Either.left(id);
@@ -89,17 +95,13 @@ public record ProgressActionHolder(UUID holderId, List<Pair<ProgressActionCondit
                         }
 
                         throw new IllegalStateException("Unknown ProgressActionReference type");
-                    }
-            );
-    public static final Codec<ProgressActionConditionReference> CONDITION_REFERENCE_CODEC =
-            Codec.either(
-                    Identifier.CODEC,
-                    ProgressActionConditionType.PROGRESS_ACTION_CONDITION_CODEC
-            ).xmap(
-                    either-> either.map(
+                    });
+    public static final Codec<ProgressActionConditionReference> CONDITION_REFERENCE_CODEC = Codec.either(
+            Identifier.CODEC,
+            ProgressActionConditionType.PROGRESS_ACTION_CONDITION_CODEC).xmap(
+                    either -> either.map(
                             ProgressActionConditionReference.RegistryReference::new,
-                            ProgressActionConditionReference.InPlace::new
-                    ),
+                            ProgressActionConditionReference.InPlace::new),
                     wrapper -> {
                         if (wrapper instanceof ProgressActionConditionReference.RegistryReference(Identifier id)) {
                             return Either.left(id);
@@ -110,15 +112,11 @@ public record ProgressActionHolder(UUID holderId, List<Pair<ProgressActionCondit
                         }
 
                         throw new IllegalStateException("Unknown ProgressActionConditionReference type");
-                    }
-            );
-    public static final Codec<ProgressActionHolder>
-            PROGRESS_HOLDER_CODEC = Codec.pair(
-                CONDITION_REFERENCE_CODEC.fieldOf("condition").codec(),
-                ACTION_REFERENCE_CODEC.listOf().fieldOf("actions").codec()
-            ).listOf()
+                    });
+    public static final Codec<ProgressActionHolder> PROGRESS_HOLDER_CODEC = Codec.pair(
+            CONDITION_REFERENCE_CODEC.fieldOf("condition").codec(),
+            ACTION_REFERENCE_CODEC.listOf().fieldOf("actions").codec()).listOf()
             .xmap(
                     ProgressActionHolder::from,
-                    ProgressActionHolder::listeners
-            );;
+                    ProgressActionHolder::listeners);
 }

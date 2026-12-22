@@ -3,32 +3,36 @@ package net.zic.ascension.api.ascension.core.component;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.Identifier;
-import net.zic.zenithlib.network.ByteBufHelpers;
 import org.jspecify.annotations.Nullable;
+import net.zic.zenithlib.network.ByteBufHelpers;
+import net.zic.ascension.api.rpg_engine.source.data_source.util.SerializerHandler;
+import net.zic.ascension.api.rpg_engine.source.data_source.util.SyncHandler;
 
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.HashMap;
 import java.util.Set;
 
 public class EcsComponentHolder {
-    private final Identifier parentId;
-    private final Map<Identifier, EcsComponentInstance<?>> components = new HashMap<>();
+    public static final SyncHandler<EcsComponentHolder> FULL_PATCH_SYNC_HANDLER = new EcsComponentSyncHandlers.FullPatchSyncHandler();
+    public static final SyncHandler<EcsComponentHolder> PARTIAL_PATCH_SYNC_HANDLER = new EcsComponentSyncHandlers.PartialPatchSyncHandler();
+
+    private final Map<Identifier, EcsComponentInstance<?>> components = new HashMap<Identifier, EcsComponentInstance<?>>();
 
     // sync state, only the dirty and removed components are sent in a partial patch
-    private final Set<Identifier> dirtyComponents = new HashSet<>();
-    private final Set<Identifier> removedComponents = new HashSet<>();
+    private final Set<Identifier> dirtyComponents = new HashSet<Identifier>();
+    private final Set<Identifier> removedComponents = new HashSet<Identifier>();
 
-    public EcsComponentHolder(Identifier parentId) {
-        this.parentId = parentId;
+    public Map<Identifier, EcsComponentInstance<?>> getComponentMap() {
+        return components;
     }
 
     public boolean addComponent(EcsComponentInstance<?> instance) {
-        if (instance == null || hasComponent(instance.getComponentId())) {
+        if (instance == null || hasComponent(instance.getComponent().getComponentId())) {
             return false;
         }
-        Identifier component = instance.getComponentId();
+        Identifier component = instance.getComponent().getComponentId();
         components.put(component, instance);
         removedComponents.remove(component);
         dirtyComponents.add(component);
@@ -36,7 +40,7 @@ public class EcsComponentHolder {
     }
 
     public boolean replaceComponents(Set<Identifier> previous, EcsComponentInstance<?> replacement) {
-        if (replacement == null || previous.isEmpty() || hasComponent(replacement.getComponentId())
+        if (replacement == null || previous.isEmpty() || hasComponent(replacement.getComponent().getComponentId())
                 || !components.keySet().containsAll(previous)) {
             return false;
         }
@@ -52,10 +56,6 @@ public class EcsComponentHolder {
         dirtyComponents.remove(component);
         removedComponents.add(component);
         return true;
-    }
-
-    public Identifier parentId() {
-        return parentId;
     }
 
     public boolean hasComponent(Identifier component) {
@@ -101,7 +101,7 @@ public class EcsComponentHolder {
 
     // ──Sync────────────────────────────────────────────────────────
 
-    void encodeFull(ByteBuf buf, RegistryAccess access) {
+    public void encodeFull(ByteBuf buf, RegistryAccess access) {
         buf.writeInt(components.size());
         for (EcsComponentInstance<?> instance : components.values()) {
             instance.encode(buf, access);
@@ -109,7 +109,7 @@ public class EcsComponentHolder {
         clearSyncState();
     }
 
-    void encodePartial(ByteBuf buf, RegistryAccess access) {
+    public void encodePartial(ByteBuf buf, RegistryAccess access) {
         buf.writeInt(dirtyComponents.size());
         for (Identifier component : dirtyComponents) {
             components.get(component).encode(buf, access);
@@ -118,15 +118,9 @@ public class EcsComponentHolder {
         clearSyncState();
     }
 
-    void decodeFull(ByteBuf buf, RegistryAccess access) {
+    public void decodeFull(ByteBuf buf, RegistryAccess access) {
         components.clear();
         decodeInstances(buf, access);
-        clearSyncState();
-    }
-
-    void decodePartial(ByteBuf buf, RegistryAccess access) {
-        decodeInstances(buf, access);
-        ByteBufHelpers.decodeArray(buf, ByteBufHelpers::decodeIdentifier).forEach(components::remove);
         clearSyncState();
     }
 
@@ -135,12 +129,22 @@ public class EcsComponentHolder {
         for (int i = 0; i < size; i++) {
             EcsComponentInstance<?> instance = EcsComponentInstance.decode(buf, access);
             if (instance != null)
-                components.put(instance.getComponentId(), instance);
+                components.put(instance.getComponent().getComponentId(), instance);
         }
+    }
+
+    public void decodePartial(ByteBuf buf, RegistryAccess access) {
+        decodeInstances(buf, access);
+        ByteBufHelpers.decodeArray(buf, ByteBufHelpers::decodeIdentifier).forEach(components::remove);
+        clearSyncState();
     }
 
     void clearSyncState() {
         dirtyComponents.clear();
         removedComponents.clear();
+    }
+
+    public SyncHandler<EcsComponentHolder> syncHandler(boolean fullPatch) {
+        return fullPatch ? FULL_PATCH_SYNC_HANDLER : PARTIAL_PATCH_SYNC_HANDLER;
     }
 }
