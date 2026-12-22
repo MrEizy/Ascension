@@ -18,16 +18,10 @@ import java.util.List;
  * @param the data this ecsEntity creates and runs on
  */
 public class EcsEntity {
-    private final Identifier ecsEntityId;
     private final List<EcsComponent<?>> components;
 
-    public EcsEntity(Identifier ecsEntityId, List<EcsComponent<?>> components) {
+    public EcsEntity(List<EcsComponent<?>> components) {
         this.components = components;
-        this.ecsEntityId = ecsEntityId;
-    }
-
-    public Identifier getEcsEntityId() {
-        return ecsEntityId;
     }
 
     public List<EcsComponent<?>> getComponents() {

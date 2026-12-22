@@ -22,6 +22,10 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
         return LoadPriority.HIGH;
     }
 
+    // TODO: so imo the correct thing to do here is send out an event
+    // which is like, "hey... This entity id was added/removed to/from this source",
+    // and then Systems can subscribe to that event, and find the added Technique,
+    // and do stuff :+1:
     @Override
     public void onAdded(OriginSource source, EcsEntityHolder holder) {
         Map<Identifier, EcsEntityInstance> ecsEntitys = holder.getEcsEntitySnapshot();
@@ -44,12 +48,10 @@ public class EcsEntityDataSource implements DataSource<EcsEntityHolder> {
 
     @Override
     public void preFinishedLoading(OriginSource source, EcsEntityHolder holder) {
-
     }
 
     @Override
     public void finishedLoading(OriginSource source, EcsEntityHolder holder) {
-
     }
 
     @Override

@@ -31,6 +31,9 @@ public final class EcsEntityInstance {
         this.componentHolder = componentHolder;
     }
 
+    // TODO: make a way to add/remove components.
+    // It needs to update both the componentHolder and the ecsEntity's list
+
     // creates an instance with fresh data
     public static EcsEntityInstance create(Identifier ecsEntityId, EcsEntity ecsEntity,
             RegistryAccess access) {
