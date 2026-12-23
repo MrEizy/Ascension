@@ -20,6 +20,7 @@ public final class AscensionSkillConditionTypes {
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> ALL_OF = TYPES.add("all_of", SkillConditions.AllOf.CODEC);
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> ANY_OF = TYPES.add("any_of", SkillConditions.AnyOf.CODEC);
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> NOT = TYPES.add("not", SkillConditions.Not.CODEC);
+    public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> SKILL_ENABLED = TYPES.add("skill_enabled", SkillConditions.SkillEnabled.CODEC);
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> REQUIREMENT = TYPES.add("requirement", SkillConditions.Requirement.CODEC);
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> HEALTH = TYPES.add("health", SkillConditions.Health.CODEC);
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> RESOURCE = TYPES.add("resource", SkillConditions.Resource.CODEC);

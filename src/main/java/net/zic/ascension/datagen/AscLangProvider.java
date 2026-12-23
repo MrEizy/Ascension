@@ -444,6 +444,15 @@ public class AscLangProvider extends LanguageProvider {
         add("item.ascension.frost_silver_chakram", "Frost Silver Chakram");
         add("item.ascension.spiritual_stone_chakram", "Spiritual Stone Chakram");
 
+        add("ascension.item.soul_implement.sword", "Soul Sword");
+        add("ascension.item.soul_implement.blade", "Soul Blade");
+        add("ascension.item.soul_implement.spear", "Soul Spear");
+        add("ascension.item.soul_implement.axe", "Soul Axe");
+        add("ascension.item.soul_implement.mace", "Soul Mace");
+        add("ascension.item.soul_implement.fist", "Soul Gauntlet");
+        add("ascension.item.soul_implement.scythe", "Soul Scythe");
+        add("ascension.item.soul_implement.bow", "Soul Bow");
+
 
 
         //Enchantments
@@ -2372,7 +2381,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.skyward_pulse.name", "Skyward Pulse");
         add("ascension.skill.soul_forged_meditation.desc", "Temper soul force until intent itself takes on the edge, weight, and permanence of a weapon.");
         add("ascension.skill.soul_forged_meditation.name", "Soul-Forged Meditation");
-        add("ascension.skill.soul_implement.desc", "Manifest a temporary spiritual sword in your empty main hand. Cast again to dismiss it.");
+        add("ascension.skill.soul_implement.desc", "Manifest a temporary spiritual weapon in your empty main hand, shaped by your weapon cultivation. Cast again to dismiss it.");
         add("ascension.skill.soul_implement.name", "Soul Implement");
         add("ascension.skill.soul_needle.desc", "Compress soul force into a needle-thin spiritual attack.");
         add("ascension.skill.soul_needle.name", "Soul Needle");

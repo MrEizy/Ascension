@@ -30,9 +30,9 @@
             "id": "minecraft:diamond_sword",
             "count": 1,
             "components": {
-              "minecraft:item_model": "ascension:soul_implement",
+              "minecraft:item_model": "ascension:soul_implement/sword",
               "minecraft:custom_name": {
-                "text": "Soul Implement",
+                "translate": "ascension.item.soul_implement.sword",
                 "color": "light_purple",
                 "italic": false
               },
@@ -43,7 +43,385 @@
             "base": 400,
             "per_mastery": 80,
             "maximum": 960
-          }
+          },
+          "modifiers": [
+            {
+              "attribute": "minecraft:attack_damage",
+              "id": "ascension:manifestation/weapon_damage",
+              "amount": {
+                "base": 0,
+                "per_mastery": 0.25,
+                "terms": [
+                  {
+                    "source": {
+                      "type": "ascension:path_realm_multiplier",
+                      "path": "ascension:weapon/sword",
+                      "bonus_per_major_realm": 0.35,
+                      "bonus_per_minor_realm": 0.1
+                    },
+                    "operation": "add",
+                    "scale": 4,
+                    "offset": -4
+                  }
+                ],
+                "minimum": 0,
+                "maximum": 12
+              }
+            }
+          ],
+          "variants": [
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/blade_cultivation"
+              },
+              "item": {
+                "id": "ascension:diamond_blade",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/blade",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.blade",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 0,
+                    "per_mastery": 0.25,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/blade",
+                          "bonus_per_major_realm": 0.35,
+                          "bonus_per_minor_realm": 0.1
+                        },
+                        "operation": "add",
+                        "scale": 4,
+                        "offset": -4
+                      }
+                    ],
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/spear_cultivation"
+              },
+              "item": {
+                "id": "minecraft:diamond_spear",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/spear",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.spear",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 0,
+                    "per_mastery": 0.25,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/spear",
+                          "bonus_per_major_realm": 0.35,
+                          "bonus_per_minor_realm": 0.1
+                        },
+                        "operation": "add",
+                        "scale": 4,
+                        "offset": -4
+                      }
+                    ],
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/axe_cultivation"
+              },
+              "item": {
+                "id": "minecraft:diamond_axe",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/axe",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.axe",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 0,
+                    "per_mastery": 0.25,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/axe",
+                          "bonus_per_major_realm": 0.35,
+                          "bonus_per_minor_realm": 0.1
+                        },
+                        "operation": "add",
+                        "scale": 4,
+                        "offset": -4
+                      }
+                    ],
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/mace_cultivation"
+              },
+              "item": {
+                "id": "minecraft:mace",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/mace",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.mace",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 0,
+                    "per_mastery": 0.25,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/mace",
+                          "bonus_per_major_realm": 0.35,
+                          "bonus_per_minor_realm": 0.1
+                        },
+                        "operation": "add",
+                        "scale": 4,
+                        "offset": -4
+                      }
+                    ],
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/fist_cultivation"
+              },
+              "item": {
+                "id": "ascension:cloth_fist_wraps",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/fist",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.fist",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 3,
+                    "per_mastery": 0.25,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/fist",
+                          "bonus_per_major_realm": 0.35,
+                          "bonus_per_minor_realm": 0.1
+                        },
+                        "operation": "add",
+                        "scale": 4,
+                        "offset": -4
+                      }
+                    ],
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/scythe_cultivation"
+              },
+              "item": {
+                "id": "ascension:diamond_scythe",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/scythe",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.scythe",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 0,
+                    "per_mastery": 0.25,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/scythe",
+                          "bonus_per_major_realm": 0.35,
+                          "bonus_per_minor_realm": 0.1
+                        },
+                        "operation": "add",
+                        "scale": 4,
+                        "offset": -4
+                      }
+                    ],
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/bow_cultivation"
+              },
+              "item": {
+                "id": "minecraft:bow",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/bow",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.bow",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "enchantments": [
+                {
+                  "enchantment": "minecraft:power",
+                  "level": {
+                    "base": 1,
+                    "per_mastery": 0.15,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/bow",
+                          "bonus_per_major_realm": 0.2,
+                          "bonus_per_minor_realm": 0.08
+                        },
+                        "operation": "add",
+                        "scale": 3,
+                        "offset": -3
+                      }
+                    ],
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                }
+              ]
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/sword_cultivation"
+              },
+              "item": {
+                "id": "minecraft:diamond_sword",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/sword",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.sword",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 0,
+                    "per_mastery": 0.25,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/sword",
+                          "bonus_per_major_realm": 0.35,
+                          "bonus_per_minor_realm": 0.1
+                        },
+                        "operation": "add",
+                        "scale": 4,
+                        "offset": -4
+                      }
+                    ],
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
