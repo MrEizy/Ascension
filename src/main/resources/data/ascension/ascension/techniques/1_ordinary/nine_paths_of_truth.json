@@ -1,7 +1,19 @@
 {
   "type": "ascension:realm_refinement_technique",
-  "refinement_realm": 0,
-  "refinement_minor_limit": 8,
+  "refinements": [
+    {
+      "realm": 0,
+      "minor_limit": 8
+    },
+    {
+      "realm": 1,
+      "minor_limit": 26
+    },
+    {
+      "realm": 2,
+      "minor_limit": 35
+    }
+  ],
   "name": {
     "translate": "ascension.technique.nine_paths_of_truth.name"
   },
