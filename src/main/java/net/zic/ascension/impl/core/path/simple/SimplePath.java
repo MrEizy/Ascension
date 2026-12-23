@@ -202,7 +202,8 @@ public class SimplePath implements Path<SimplePathData> {
 
     @Override
     public int getMaxMinorRealm(SimplePathData data, int majorRealm) {
-        return data.getCurrentMajorRealm() < 0 ? 0 : getMaxMinorRealm(majorRealm);
+        return data.getCurrentMajorRealm() < 0 ? 0 : Math.max(getMaxMinorRealm(majorRealm),
+                majorRealm < data.realms.size() ? data.realms.get(majorRealm).refinementLimit() : 0);
     }
 
     @Override
@@ -218,7 +219,7 @@ public class SimplePath implements Path<SimplePathData> {
     public Realm getNextRealm(SimplePathData data) {
         int majorRealm = data.getCurrentMajorRealm();
         int minorRealm = currentMinorRealm(data);
-        return minorRealm == getMaxMinorRealm(data,majorRealm) && !data.isLimitBroken() ?
+        return minorRealm >= getMaxMinorRealm(data,majorRealm) && !data.isLimitBroken() ?
                 Realm.of(majorRealm+1,0) : Realm.of(majorRealm,minorRealm+1);
     }
 
@@ -348,6 +349,11 @@ public class SimplePath implements Path<SimplePathData> {
 
     //──Realm Change Logic────────────────────────────────────────────────────────
 
+    public void extendRefinement(PathInstance<SimplePathData> instance, int realm, int limit) {
+        SimplePathData data = instance.getData();
+        if (realm >= 0 && realm < data.realms.size()) data.realms.get(realm).extendRefinement(limit);
+    }
+
     public void limitBreakRealm(OriginSource source, PathInstance<SimplePathData> instance, int realm, Identifier limitBreakSource){
         SimplePathData data = instance.getData();
         if(realm >= data.realms.size()) return;
@@ -417,9 +423,7 @@ public class SimplePath implements Path<SimplePathData> {
         int minorRealm = currentMinorRealm(data);
         Identifier tribulation = getTribulationId(majorRealm,minorRealm);
         if(tribulation == null){
-            if(currentRealm(data).isLimitBroken()){
-                changeRealm(source,instance,Realm.of(majorRealm,minorRealm+1));
-            }else  changeRealm(source,instance,Realm.getNext(Realm.of(majorRealm,minorRealm),this));
+            changeRealm(source, instance, getNextRealm(data));
         }else if(getTribulationMode(majorRealm,minorRealm) == TribulationMode.AUTO){
             startTribulation(source,instance,tribulation,entitySource,null);
         }
@@ -451,13 +455,36 @@ public class SimplePath implements Path<SimplePathData> {
         }
     }
 
+    private List<Realm> refinementRange(SimplePathData data, Realm a, Realm b) {
+        if (data.realms.stream().noneMatch(realm -> realm.refinementLimit() > 0)
+                && data.cachedRealms.stream().noneMatch(realm -> realm.refinementLimit() > 0))
+            return Realm.getRange(a, b, this);
+        Realm start = a.compareTo(b) <= 0 ? a : b;
+        Realm end = a.compareTo(b) <= 0 ? b : a;
+        List<Realm> result = new java.util.ArrayList<>();
+        for (int major = start.majorRealm(); major <= end.majorRealm(); major++) {
+            int first = major == start.majorRealm() ? start.minorRealm() : 0;
+            int last = major == end.majorRealm() ? end.minorRealm() : getMaxMinorRealm(major);
+            if (major != end.majorRealm()) {
+                MajorRealm held = major < data.realms.size() ? data.realms.get(major) : null;
+                if (held == null && major - data.realms.size() < data.cachedRealms.size())
+                    held = data.cachedRealms.get(major - data.realms.size());
+                if (held != null && held.refinementLimit() > 0)
+                    last = Math.max(last, held.getCurrentRealm());
+                last = Math.max(first, last);
+            }
+            for (int minor = first; minor <= last; minor++) result.add(Realm.of(major, minor));
+        }
+        return result;
+    }
+
     @Override
     public void changeRealm(OriginSource source, PathInstance<SimplePathData> instance, Realm newRealm) {
         SimplePathData data = instance.getData();
 
         boolean fromStart = data.getCurrentMajorRealm() < 0;
         Realm oldRealm = fromStart ? Realm.of(0,0) :  Realm.of(data.getCurrentMajorRealm(),currentMinorRealm(data));
-        List<Realm> traversedRealms = Realm.getRange(oldRealm,newRealm,this);
+        List<Realm> traversedRealms = refinementRange(data, oldRealm, newRealm);
 
 
         ProgressDirection direction= ProgressDirection.UP;
@@ -480,7 +507,7 @@ public class SimplePath implements Path<SimplePathData> {
                     completeTribulationForRealm(data,previousRealm,source);
                     addNewMajorRealm(data);
 
-                    if(currentRealm(data).isLimitBroken()){
+                    if(currentRealm(data).isLimitBroken() && currentRealm(data).refinementLimit() == 0){
 
                         //this only happens when simulating from a cached majorRealm
                         //we are basically telling it to simulate extra realms
@@ -517,7 +544,7 @@ public class SimplePath implements Path<SimplePathData> {
                 }else{
                     removeTribulationForRealm(data,realm,source);
                     data.realms.removeLast();
-                    if(currentRealm(data).isLimitBroken() && currentRealm(data).getCurrentRealm() > currentRealm(data).definition().getMaxRealm()){
+                    if(currentRealm(data).isLimitBroken() && currentRealm(data).refinementLimit() == 0 && currentRealm(data).getCurrentRealm() > currentRealm(data).definition().getMaxRealm()){
                         //the realm we have loaded has extra realms we need to include
                         for(int minorRealm = currentRealm(data).definition().getMaxRealm()+1;
                             minorRealm <= currentRealm(data).getCurrentRealm();
@@ -543,7 +570,7 @@ public class SimplePath implements Path<SimplePathData> {
         while(!data.realms.isEmpty()){
             MajorRealm realm = data.realms.removeFirst();
             data.cachedRealms.add(realm);
-            if(realm.definition().getMaxRealm() < realm.getCurrentRealm() && !realm.isLimitBroken()) {
+            if(Math.max(realm.definition().getMaxRealm(), realm.refinementLimit()) < realm.getCurrentRealm() && !realm.isLimitBroken()) {
                 //limit broken realm is no longer limit broken so return cultivation to this realm
                 data.realms.clear();
                 realm.setCurrentRealm(0);
@@ -559,7 +586,7 @@ public class SimplePath implements Path<SimplePathData> {
         MajorRealm finalRealm = data.cachedRealms.getLast();
         //logic is already in place to handle limit broken from cached inside handleRealm change
         //so we just need to tell it to go to the max of the realm and ensure it is limit broken
-        int minorRealm = finalRealm.definition().getMaxRealm() < finalRealm.getCurrentRealm() ? finalRealm.definition().getMaxRealm() : finalRealm.getCurrentRealm();
+        int minorRealm = Math.min(Math.max(finalRealm.definition().getMaxRealm(), finalRealm.refinementLimit()), finalRealm.getCurrentRealm());
         changeRealm(source,instance,Realm.of(data.cachedRealms.size()-1,minorRealm));
 
         data.cachedRealms.clear();
@@ -629,6 +656,7 @@ public class SimplePath implements Path<SimplePathData> {
             for(ValueInput realmInput : realmsInput){
                 MajorRealm realm = MajorRealm.of(getRealmDefinition(data.getCurrentMajorRealm()+1));
                 realm.setCurrentRealm(realmInput.getIntOr("minor_realm",0));
+                realm.extendRefinement(realmInput.getIntOr("refinement_limit",0));
                 data.realms.add(realm);
             }
             ValueInput.ValueInputList completedTribulationsInput = input.childrenListOrEmpty("completed_tribulations");
@@ -656,6 +684,7 @@ public class SimplePath implements Path<SimplePathData> {
             for(MajorRealm majorRealm : data.realms){
                 ValueOutput majorRealmOutput = realmsOutput.addChild();
                 majorRealmOutput.putInt("minor_realm",majorRealm.getCurrentRealm());
+                if (majorRealm.refinementLimit() > 0) majorRealmOutput.putInt("refinement_limit", majorRealm.refinementLimit());
             }
             ValueOutput.ValueOutputList completedTribulationsOutput = output.childrenList("completed_tribulations");
             for(Realm realm : data.completedTribulations.keySet()){

@@ -1,5 +1,19 @@
 {
-  "type": "ascension:simple_technique",
+  "type": "ascension:realm_refinement_technique",
+  "refinements": [
+    {
+      "realm": 0,
+      "minor_limit": 8
+    },
+    {
+      "realm": 1,
+      "minor_limit": 26
+    },
+    {
+      "realm": 2,
+      "minor_limit": 35
+    }
+  ],
   "name": {
     "translate": "ascension.technique.nine_paths_of_truth.name"
   },
@@ -8,7 +22,6 @@
   },
   "path": "ascension:foundation/essence",
   "max_realm": 2,
-  "max_minor_realm": 2,
   "on_added": [
     {
       "type": "ascension:grant_skills",
@@ -51,6 +64,22 @@
   },
   "item_tooltip": {
     "theme": "ascension:technique_manual",
+    "theme_overrides": {
+      "colors": {
+        "accent": "#C5DDB0FF",
+        "border_top": "#E6D5A3FF",
+        "border_bottom": "#3B6854FF",
+        "background": "#0B1813EE",
+        "text": "#EDF0DFFF",
+        "muted": "#8FA99AFF"
+      },
+      "background_style": {
+        "pattern": "stars",
+        "color": "accent",
+        "alpha": 8,
+        "spacing": 9
+      }
+    },
     "template": "ascension:default_cultivation_technique",
     "rank": "ascension:ordinary"
   }

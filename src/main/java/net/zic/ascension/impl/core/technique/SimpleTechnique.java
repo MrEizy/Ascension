@@ -89,7 +89,7 @@ public class SimpleTechnique implements Technique<SimpleTechnique.Data> {
         return getCultivationLimit(path.getPathId(), path.getPath());
     }
 
-    private @Nullable Realm getCultivationLimit(Identifier pathId, Path<?> path) {
+    public @Nullable Realm getCultivationLimit(Identifier pathId, Path<?> path) {
         if (maxRealm.isEmpty() || !cultivationPaths.contains(pathId)) return null;
         int major = maxRealm.get();
         if (major >= path.getMaxMajorRealm()) return null;
@@ -200,8 +200,8 @@ public class SimpleTechnique implements Technique<SimpleTechnique.Data> {
         Realm after = clamp(current, limit);
         if (java.util.Objects.equals(before, after)) return;
 
-        int beforeMinor = stages(before, pathDefinition);
-        int afterMinor = stages(after, pathDefinition);
+        int beforeMinor = stages(before, pathDefinition, instance);
+        int afterMinor = stages(after, pathDefinition, instance);
         int beforeMajor = before == null ? 0 : before.majorRealm();
         int afterMajor = after == null ? 0 : after.majorRealm();
         for (Map.Entry<Identifier, TechniqueRealmStatRate> entry : statsPerRealm.entrySet()) {
@@ -229,11 +229,13 @@ public class SimpleTechnique implements Technique<SimpleTechnique.Data> {
         return limit != null && realm.compareTo(limit) > 0 ? limit : realm;
     }
 
-    private static int stages(@Nullable Realm realm, Path<?> path) {
+    private static int stages(@Nullable Realm realm, Path<?> path, @Nullable PathInstance<?> instance) {
         if (realm == null) return 0;
         int count = realm.minorRealm();
         for (int major = 0; major < realm.majorRealm(); major++) {
             count += path.getMaxMinorRealm(major) + 1;
+            if (instance != null && instance.getData() instanceof net.zic.ascension.impl.core.path.simple.SimplePathData data)
+                count += data.completedMinorRealm(major);
         }
         return count;
     }

@@ -12,6 +12,10 @@ public class MajorRealm implements CompositeRealm {
 
     private final MajorRealmDefinition definition;
     private int currentRealm;
+    private int refinementLimit;
+
+    public int refinementLimit() { return refinementLimit; }
+    public void extendRefinement(int limit) { refinementLimit = Math.max(refinementLimit, limit); }
 
     private final Set<Identifier> limitBrokenSources = new HashSet<>();
 
@@ -55,6 +59,7 @@ public class MajorRealm implements CompositeRealm {
     public static MajorRealm of(MajorRealm realm){
         MajorRealm majorRealm = new MajorRealm(realm.definition);
         majorRealm.currentRealm = realm.currentRealm;
+        majorRealm.refinementLimit = realm.refinementLimit;
         for(Identifier limitBrokenSource : realm.limitBrokenSources){
             majorRealm.setLimitBroken(true,limitBrokenSource);
         }
@@ -64,12 +69,14 @@ public class MajorRealm implements CompositeRealm {
         MajorRealm majorRealm = MajorRealm.of(definition);
 
         majorRealm.currentRealm = buf.readInt();
+        majorRealm.refinementLimit = buf.readInt();
         majorRealm.limitBrokenSources.addAll(ByteBufHelpers.decodeArray(buf,ByteBufHelpers::decodeIdentifier));
         return  majorRealm;
     }
 
     public void encode(ByteBuf buf){
         buf.writeInt(currentRealm);
+        buf.writeInt(refinementLimit);
         ByteBufHelpers.encodeCollection(limitBrokenSources,buf,ByteBufHelpers::encodeIdentifier);
     }
 

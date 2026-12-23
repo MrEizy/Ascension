@@ -35,6 +35,9 @@ public class AscensionTechniqueTypes {
             EvolutionTechniqueType::new
     );
 
+    public static final DeferredHolder<TechniqueType, TechniqueType> REALM_REFINEMENT_TECHNIQUE_TYPE = TECHNIQUE_TYPES.register(
+            "realm_refinement_technique", RealmRefinementTechniqueType::new);
+
     public static void register(IEventBus eventBus){
 
         TECHNIQUE_TYPES.register(eventBus);

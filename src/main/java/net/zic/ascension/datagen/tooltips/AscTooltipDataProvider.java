@@ -201,7 +201,9 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
                                 ZenithTooltipColor.TEXT,
                                 typewriter(760, 80)
                         ))
-                        .add(dynamic(id("technique_max_realm"))))
+                        .add(dynamic(id("technique_max_realm")))
+                        .add(divider().withInset(2))
+                        .add(dynamic(id("technique_refinements"))))
                 .page(page(translated("ascension.tooltip.technique.gains"))
                         .add(header(translated("ascension.tooltip.technique.gains"), ZenithTooltipColor.ACCENT))
                         .add(dynamic(id("technique_progression_gains"))));

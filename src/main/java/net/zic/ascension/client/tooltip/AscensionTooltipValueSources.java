@@ -14,6 +14,9 @@ import net.zic.ascension.api.ascension.core.CoreRegistries;
 import net.zic.ascension.api.ascension.core.bloodline.Bloodline;
 import net.zic.ascension.api.ascension.core.path.Path;
 import net.zic.ascension.api.ascension.core.path.PathInstance;
+import net.zic.ascension.api.ascension.core.path.realm.Realm;
+import net.zic.ascension.impl.core.path.simple.SimplePath;
+import net.zic.ascension.impl.core.technique.RealmRefinementTechnique;
 import net.zic.ascension.api.ascension.core.path.bonus.PathBonus;
 import net.zic.ascension.api.ascension.core.progression.ProgressAction;
 import net.zic.ascension.api.ascension.core.progression.ProgressActionDescription;
@@ -80,6 +83,7 @@ public final class AscensionTooltipValueSources {
     public static final Identifier TECHNIQUE_PROGRESSION_GAINS = AscensionCraft.prefix("technique_progression_gains");
     public static final Identifier TECHNIQUE_METADATA = AscensionCraft.prefix("technique_metadata");
     public static final Identifier TECHNIQUE_PATH_BADGES = AscensionCraft.prefix("technique_path_badges");
+    public static final Identifier TECHNIQUE_REFINEMENTS = AscensionCraft.prefix("technique_refinements");
     public static final Identifier TECHNIQUE_MAX_REALM = AscensionCraft.prefix("technique_max_realm");
     public static final Identifier ALCHEMY_TECHNIQUE_REFINEMENT = AscensionCraft.prefix("alchemy_technique_refinement");
 
@@ -139,6 +143,7 @@ public final class AscensionTooltipValueSources {
         ZenithTooltipSources.registerElement(TECHNIQUE_PROGRESSION_GAINS, AscensionTooltipValueSources::techniqueProgressionElements);
         ZenithTooltipSources.registerElement(TECHNIQUE_METADATA, AscensionTooltipValueSources::techniqueMetadataElements);
         ZenithTooltipSources.registerElement(TECHNIQUE_PATH_BADGES, context -> badges(TECHNIQUE_PATH_BADGES, context, ZenithTooltipColor.ACCENT));
+        ZenithTooltipSources.registerElement(TECHNIQUE_REFINEMENTS, AscensionTooltipValueSources::techniqueRefinementElements);
         ZenithTooltipSources.registerElement(TECHNIQUE_MAX_REALM, AscensionTooltipValueSources::techniqueMaximumRealmElements);
         ZenithTooltipSources.registerElement(ALCHEMY_TECHNIQUE_REFINEMENT, AscensionTooltipValueSources::alchemyTechniqueElements);
         ZenithTooltipSources.registerElement(BLOODLINE_PURITY_GAINS, AscensionTooltipValueSources::bloodlinePurityElements);
@@ -435,45 +440,63 @@ public final class AscensionTooltipValueSources {
                 ZenithTooltipText.resolved(Component.translatable("ascension.tooltip.technique.paths")),
                 ZenithTooltipText.resolved(paths),
                 ZenithTooltipColor.ACCENT, ZenithTooltipColor.TEXT));
-        if (definition.getMaxRealm().isPresent()) {
-            int major = definition.getMaxRealm().get();
-            int minor = definition.getMaxMinorRealm().orElseGet(() -> {
-                Path<?> path = CoreRegistries.safeAccess(CoreRegistries.PATH_REGISTRY,
-                        definition.getCultivationPaths().getFirst(), access);
-                return path != null && major < path.getMaxMajorRealm() ? path.getMaxMinorRealm(major) : 0;
-            });
-            Component limit = Component.translatable("ascension.tooltip.technique.realm_limit",
-                    major + 1, minor + 1);
-            result.add(new RowElement(
-                    ZenithTooltipText.resolved(Component.translatable("ascension.tooltip.technique.maximum_realm")),
-                    ZenithTooltipText.resolved(limit), ZenithTooltipColor.ACCENT, ZenithTooltipColor.TEXT));
-        }
+        result.addAll(techniqueMaximumRealmElements(context));
+        result.addAll(techniqueRefinementElements(context));
         return List.copyOf(result);
     }
 
     private static List<ZenithTooltipElement> techniqueMaximumRealmElements(ZenithTooltipContext context) {
         Optional<SimpleTechnique> technique = context.subject(SimpleTechnique.class);
-        if (technique.isEmpty() || technique.get().getMaxRealm().isEmpty() || context.registryAccess().isEmpty()) {
-            return List.of();
-        }
-
+        if (technique.isEmpty() || context.registryAccess().isEmpty()) return List.of();
         SimpleTechnique definition = technique.orElseThrow();
-        int major = definition.getMaxRealm().orElseThrow();
-        int minor = definition.getMaxMinorRealm().orElseGet(() -> {
-            if (definition.getCultivationPaths().isEmpty()) {
-                return 0;
+        RegistryAccess access = context.registryAccess().orElseThrow();
+        List<ZenithTooltipElement> result = new ArrayList<>();
+        for (Identifier pathId : definition.getCultivationPaths()) {
+            Path<?> path = CoreRegistries.safeAccess(CoreRegistries.PATH_REGISTRY, pathId, access);
+            if (path == null) continue;
+            Realm limit = definition.getCultivationLimit(pathId, path);
+            if (limit == null) continue;
+            Component label = Component.translatable("ascension.tooltip.technique.maximum_realm");
+            if (definition.getCultivationPaths().size() > 1) {
+                label = Component.empty().append(label).append(" (").append(pathName(pathId, access)).append(")");
             }
-            Path<?> path = CoreRegistries.safeAccess(CoreRegistries.PATH_REGISTRY,
-                    definition.getCultivationPaths().getFirst(), context.registryAccess().orElseThrow());
-            return path != null && major < path.getMaxMajorRealm() ? path.getMaxMinorRealm(major) : 0;
-        });
+            result.add(new RowElement(ZenithTooltipText.resolved(label),
+                    ZenithTooltipText.resolved(Component.translatable("ascension.tooltip.technique.realm_limit",
+                            limit.majorRealm() + 1, limit.minorRealm() + 1)),
+                    ZenithTooltipColor.ACCENT, ZenithTooltipColor.TEXT));
+        }
+        return List.copyOf(result);
+    }
 
-        return List.of(new RowElement(
-                ZenithTooltipText.resolved(Component.translatable("ascension.tooltip.technique.maximum_realm")),
-                ZenithTooltipText.resolved(Component.translatable("ascension.tooltip.technique.realm_limit", major + 1, minor + 1)),
-                ZenithTooltipColor.ACCENT,
-                ZenithTooltipColor.TEXT
-        ));
+    private static List<ZenithTooltipElement> techniqueRefinementElements(ZenithTooltipContext context) {
+        Optional<SimpleTechnique> subject = context.subject(SimpleTechnique.class);
+        if (subject.isEmpty() || !(subject.get() instanceof RealmRefinementTechnique technique)
+                || context.registryAccess().isEmpty()) return List.of();
+        RegistryAccess access = context.registryAccess().orElseThrow();
+        List<ZenithTooltipElement> rows = new ArrayList<>();
+        for (Identifier pathId : technique.getCultivationPaths()) {
+            Path<?> path = CoreRegistries.safeAccess(CoreRegistries.PATH_REGISTRY, pathId, access);
+            if (!(path instanceof SimplePath)) continue;
+            Realm limit = technique.getCultivationLimit(pathId, path);
+            technique.refinements().stream()
+                    .sorted(Comparator.comparingInt(RealmRefinementTechnique.Refinement::realm))
+                    .forEach(refinement -> {
+                        int major = refinement.realm();
+                        if (major >= path.getMaxMajorRealm() || (limit != null && major > limit.majorRealm())
+                                || refinement.minorLimit() <= path.getMaxMinorRealm(major)) return;
+                        Component label = path.getMajorRealmName(major);
+                        if (technique.getCultivationPaths().size() > 1) {
+                            label = Component.empty().append(pathName(pathId, access)).append(": ").append(label);
+                        }
+                        rows.add(new RowElement(ZenithTooltipText.resolved(label),
+                                ZenithTooltipText.resolved(Component.translatable("ascension.tooltip.technique.refinement_stages",
+                                        refinement.minorLimit() + 1)),
+                                ZenithTooltipColor.TEXT, ZenithTooltipColor.ACCENT));
+                    });
+        }
+        if (rows.isEmpty()) return List.of();
+        rows.addFirst(headerRow(Component.translatable("ascension.tooltip.technique.refinements")));
+        return List.copyOf(rows);
     }
 
     private static List<ZenithTooltipElement> techniqueProgressionElements(
