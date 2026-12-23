@@ -1,6 +1,13 @@
 package net.zic.ascension.impl.core.technique;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.Identifier;
+import net.zic.ascension.api.ascension.core.path.Path;
+import net.zic.ascension.api.ascension.core.path.realm.Realm;
+import org.jspecify.annotations.Nullable;
+
+import java.util.List;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.zic.ascension.AscensionCraft;
@@ -18,19 +25,35 @@ import net.zic.ascension.impl.datapack.technique.AscensionTechniqueTypes;
 
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public class RealmRefinementTechnique extends SimpleTechnique {
-    private final int refinementRealm;
-    private final int refinementMinorLimit;
+    public record Refinement(int realm, int minorLimit) {
+        public static final Codec<Refinement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.intRange(0, 1000).fieldOf("realm").forGetter(Refinement::realm),
+                Codec.intRange(0, 1000).fieldOf("minor_limit").forGetter(Refinement::minorLimit)
+        ).apply(instance, Refinement::new));
+    }
 
-    public RealmRefinementTechnique(SimpleTechnique base, int refinementRealm, int refinementMinorLimit) {
+    private final List<Refinement> refinements;
+
+    public RealmRefinementTechnique(SimpleTechnique base, List<Refinement> refinements) {
         super(base.getName(null), base.getDescription(null), base.getOnAddedActions(), base.getRealmStatGrowth(),
                 base.getStatsPerRealm(), base.getCultivationPaths(), base.getMaxRealm(), base.getMaxMinorRealm(),
                 base.itemTooltip(), base.requirements());
-        this.refinementRealm = refinementRealm;
-        this.refinementMinorLimit = refinementMinorLimit;
+        this.refinements = List.copyOf(refinements);
     }
 
-    public int refinementRealm() { return refinementRealm; }
-    public int refinementMinorLimit() { return refinementMinorLimit; }
+    public List<Refinement> refinements() { return refinements; }
+
+    @Override
+    protected @Nullable Realm getCultivationLimit(Identifier pathId, Path<?> path) {
+        Realm limit = super.getCultivationLimit(pathId, path);
+        if (limit == null || !(path instanceof SimplePath)) return limit;
+        for (Refinement refinement : refinements) {
+            if (refinement.realm() == limit.majorRealm()) {
+                return Realm.of(limit.majorRealm(), Math.max(limit.minorRealm(), refinement.minorLimit()));
+            }
+        }
+        return limit;
+    }
 
     @Override
     public TechniqueType getType() { return AscensionTechniqueTypes.REALM_REFINEMENT_TECHNIQUE_TYPE.get(); }
@@ -44,9 +67,14 @@ public class RealmRefinementTechnique extends SimpleTechnique {
     private void apply(OriginSource source, Identifier path) {
         if (!getCultivationPaths().contains(path)) return;
         PathInstance<?> instance = AscensionOriginSourceHelper.getPathInstance(source, path);
-        if (instance == null || instance.getCurrentMajorRealm() != refinementRealm) return;
+        if (instance == null) return;
         PathInstance<SimplePathData> simple = instance.as(SimplePath.class);
-        if (simple != null) ((SimplePath) simple.getPath()).extendRefinement(simple, refinementRealm, refinementMinorLimit);
+        if (simple == null) return;
+        for (Refinement refinement : refinements) {
+            if (instance.getCurrentMajorRealm() == refinement.realm()) {
+                ((SimplePath) simple.getPath()).extendRefinement(simple, refinement.realm(), refinement.minorLimit());
+            }
+        }
     }
 
     private static void refresh(OriginSource source, Identifier path) {
