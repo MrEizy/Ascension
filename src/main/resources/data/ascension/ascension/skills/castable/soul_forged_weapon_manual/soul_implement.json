@@ -1,54 +1,78 @@
 {
-  "type": "ascension:active",
-  "name": {"translate": "ascension.skill.soul_implement.name"},
-  "description": {"translate": "ascension.skill.soul_implement.desc"},
+  "type": "ascension:active_advanced",
+  "name": {
+    "translate": "ascension.skill.soul_implement.name"
+  },
+  "description": {
+    "translate": "ascension.skill.soul_implement.desc"
+  },
   "target": {
-    "type": "ascension:ray",
-    "range": 7.0,
-    "width": 0.7,
-    "filter": {
-      "relations": [
-        "neutral",
-        "hostile"
-      ]
-    }
+    "type": "ascension:self"
   },
   "actions": [
     {
-      "type": "ascension:damage",
-      "base": {
-        "base": 10.0,
-        "per_mastery": 1.5
+      "type": "ascension:conditional",
+      "condition": {
+        "type": "ascension:holding_manifested_item",
+        "id": "ascension:soul_implement"
       },
-      "stats": {
-        "ascension:spirit": 0.24,
-        "ascension:strength": 0.12
-      },
-      "minimum": 1.0,
-      "maximum": 70.0,
-      "classifications": [
-        "ascension:skill",
-        "ascension:melee",
-        "ascension:soul",
-        "ascension:weapon"
+      "if_true": [
+        {
+          "type": "ascension:remove_manifested_item",
+          "id": "ascension:soul_implement"
+        }
       ],
-      "path": "ascension:foundation/soul",
-      "subject": "target"
+      "if_false": [
+        {
+          "type": "ascension:manifest_item",
+          "id": "ascension:soul_implement",
+          "item": {
+            "id": "minecraft:diamond_sword",
+            "count": 1,
+            "components": {
+              "minecraft:item_model": "ascension:soul_implement",
+              "minecraft:custom_name": {
+                "text": "Soul Implement",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:unbreakable": {}
+            }
+          },
+          "duration": {
+            "base": 400,
+            "per_mastery": 80,
+            "maximum": 960
+          }
+        }
+      ]
     },
     {
-      "type": "ascension:particles",
-      "particle": "minecraft:soul_fire_flame",
-      "count": 16,
-      "spread": 0.4,
-      "speed": 0.05,
-      "subject": "target"
+      "type": "ascension:render",
+      "kind": "wave",
+      "subject": "caster",
+      "follow": false,
+      "duration": 18,
+      "fade_in": 1,
+      "fade_out": 8,
+      "size": {
+        "radius": 1.5
+      },
+      "style": {
+        "color": "#B6A0F5",
+        "air": true
+      },
+      "wave_speed": 9.0,
+      "audience": {
+        "targets": "tracking"
+      }
     },
     {
       "type": "ascension:sound",
-      "sound": "minecraft:entity.player.attack.sweep",
-      "volume": 0.6,
-      "pitch": 1.0,
-      "subject": "target"
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.7,
+      "pitch": 0.8,
+      "subject": "caster"
     }
   ],
   "cost": {
@@ -56,8 +80,31 @@
     "amount": 9.0
   },
   "cooldown": {
-    "base": 76,
-    "per_mastery": -4,
-    "minimum": 48
-  }
+    "base": 20
+  },
+  "cast_requirements": [
+    {
+      "condition": {
+        "type": "ascension:any_of",
+        "conditions": [
+          {
+            "type": "ascension:holding_manifested_item",
+            "id": "ascension:soul_implement"
+          },
+          {
+            "type": "ascension:empty_main_hand"
+          }
+        ]
+      },
+      "message": {
+        "text": "Empty your main hand to manifest a soul weapon."
+      }
+    }
+  ],
+  "on_remove": [
+    {
+      "type": "ascension:remove_manifested_item",
+      "id": "ascension:soul_implement"
+    }
+  ]
 }

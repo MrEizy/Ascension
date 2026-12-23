@@ -3,6 +3,7 @@ package net.zic.ascension.impl.datapack.skill;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.impl.core.skill.castable.ItemManifestations;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillAction;
 import net.zic.ascension.api.ascension.datapack.CodecType;
 import net.zic.ascension.api.ascension.datapack.ExtensionTypeRegistry;
@@ -71,6 +72,8 @@ public final class AscensionSkillActionTypes {
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> RENDER = TYPES.add("render", FxActions.Render.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> BLINK_CHAIN = TYPES.add("blink_chain", FxActions.BlinkChain.CODEC);
 
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> MANIFEST_ITEM = TYPES.add("manifest_item", ItemManifestations.Manifest.CODEC);
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> REMOVE_MANIFESTED_ITEM = TYPES.add("remove_manifested_item", ItemManifestations.Remove.CODEC);
 
     private AscensionSkillActionTypes() {
     }

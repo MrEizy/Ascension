@@ -1,7 +1,11 @@
 {
-  "type": "ascension:active",
-  "name": {"translate": "ascension.skill.soul_weapon_immolation.name"},
-  "description": {"translate": "ascension.skill.soul_weapon_immolation.desc"},
+  "type": "ascension:active_advanced",
+  "name": {
+    "translate": "ascension.skill.soul_weapon_immolation.name"
+  },
+  "description": {
+    "translate": "ascension.skill.soul_weapon_immolation.desc"
+  },
   "target": {
     "type": "ascension:radial",
     "radius": 6.0,
@@ -17,17 +21,40 @@
   "require_targets": false,
   "actions": [
     {
+      "type": "ascension:remove_manifested_item",
+      "id": "ascension:soul_implement"
+    },
+    {
+      "type": "ascension:render",
+      "kind": "wave",
+      "subject": "caster",
+      "follow": false,
+      "duration": 18,
+      "fade_in": 1,
+      "fade_out": 8,
+      "size": {
+        "radius": 6
+      },
+      "style": {
+        "color": "#C4A0FF",
+        "air": true
+      },
+      "wave_speed": 9.0,
+      "audience": {
+        "targets": "tracking"
+      }
+    },
+    {
       "type": "ascension:damage",
       "base": {
-        "base": 15.0,
-        "per_mastery": 2.0
+        "base": 22,
+        "per_mastery": 3
       },
       "stats": {
         "ascension:spirit": 0.3,
         "ascension:strength": 0.12
       },
       "minimum": 1.0,
-      "maximum": 105.0,
       "classifications": [
         "ascension:skill",
         "ascension:area",
@@ -67,5 +94,16 @@
     "base": 220,
     "per_mastery": -10,
     "minimum": 140
-  }
+  },
+  "cast_requirements": [
+    {
+      "condition": {
+        "type": "ascension:holding_manifested_item",
+        "id": "ascension:soul_implement"
+      },
+      "message": {
+        "text": "Manifest and hold your Soul Implement first."
+      }
+    }
+  ]
 }

@@ -3,6 +3,7 @@ package net.zic.ascension.impl.datapack.skill;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.impl.core.skill.castable.ItemManifestations;
 import net.zic.ascension.api.ascension.core.skill.castable.SkillCondition;
 import net.zic.ascension.api.ascension.datapack.CodecType;
 import net.zic.ascension.api.ascension.datapack.ExtensionTypeRegistry;
@@ -28,6 +29,9 @@ public final class AscensionSkillConditionTypes {
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> RANDOM = TYPES.add("random", SkillConditions.Random.CODEC);
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> HAS_QI_COATING_ELEMENT = TYPES.add("has_qi_coating_element", SkillConditions.HasQiCoatingElement.CODEC);
     public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> HOLDING_ITEM = TYPES.add("holding_item", FxConditions.HoldingItem.CODEC);
+
+    public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> HOLDING_MANIFESTED_ITEM = TYPES.add("holding_manifested_item", ItemManifestations.Holding.CODEC);
+    public static final DeferredHolder<CodecType<SkillCondition>, CodecType<SkillCondition>> EMPTY_MAIN_HAND = TYPES.add("empty_main_hand", ItemManifestations.EmptyHand.CODEC);
 
     private AscensionSkillConditionTypes() {
     }

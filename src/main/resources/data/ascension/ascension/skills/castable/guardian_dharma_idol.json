@@ -70,7 +70,7 @@
               "path": "ascension:foundation/soul",
               "technique": "ascension:3_heaven/guardian_dharma_manual",
               "base": {
-                "base": 1.0,
+                "base": 2,
                 "terms": [
                   {
                     "source": {
@@ -78,17 +78,16 @@
                       "key": "ascension:construct_intercepted",
                       "fallback": 0.0
                     },
-                    "scale": 0.35
+                    "scale": 0.45
                   }
                 ],
                 "mastery": 1.5
               },
               "stats": {
-                "ascension:spirit": 0.08,
+                "ascension:spirit": 0.12,
                 "ascension:strength": 0.12
               },
-              "minimum": 1.0,
-              "maximum": 45.0
+              "minimum": 1.0
             },
             {
               "type": "ascension:stagger",
