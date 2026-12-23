@@ -10,6 +10,8 @@ import net.zic.ascension.api.ascension.core.qi_coating.QiCoatingChannel;
 import net.zic.ascension.api.ascension.core.requirement.RequirementHolder;
 import net.zic.ascension.api.ascension.core.resource.ResourceTransactionService;
 import net.zic.ascension.api.ascension.core.skill.castable.SkillCondition;
+import net.zic.ascension.api.ascension.core.skill.toggleable.ToggleableSkills;
+import net.zic.ascension.api.ascension.core.source.AscensionOriginSourceHelper;
 import net.zic.ascension.api.ascension.core.skill.castable.action.ActionSubject;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillActionContext;
 import net.zic.ascension.api.ascension.datapack.CodecType;
@@ -96,6 +98,22 @@ public final class SkillConditions {
         public boolean test(SkillActionContext context) {
             return context != null && context.caster() != null
                     && QiCoatingSelectionService.resolve(context.caster(), channel).isPresent();
+        }
+    }
+
+    public record SkillEnabled(Identifier skill) implements SkillCondition {
+        public static final MapCodec<SkillEnabled> CODEC = Identifier.CODEC.fieldOf("skill").xmap(SkillEnabled::new, SkillEnabled::skill);
+
+        @Override
+        public CodecType<SkillCondition> getType() {
+            return AscensionSkillConditionTypes.SKILL_ENABLED.get();
+        }
+
+        @Override
+        public boolean test(SkillActionContext context) {
+            if (context == null) return false;
+            var source = context.originSource();
+            return source != null && ToggleableSkills.isEnabled(AscensionOriginSourceHelper.getSkill(source, skill));
         }
     }
 

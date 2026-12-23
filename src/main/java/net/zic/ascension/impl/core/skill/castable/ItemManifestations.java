@@ -3,12 +3,20 @@ package net.zic.ascension.impl.core.skill.castable;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.item.ItemTossEvent;
@@ -23,6 +31,8 @@ import net.zic.ascension.api.ascension.datapack.CodecType;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.impl.datapack.skill.AscensionSkillActionTypes;
 import net.zic.ascension.impl.datapack.skill.AscensionSkillConditionTypes;
+
+import java.util.List;
 
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public final class ItemManifestations {
@@ -55,11 +65,63 @@ public final class ItemManifestations {
         return data(stack).getStringOr(KEY, "").equals(id.toString()) && valid(player, stack);
     }
 
-    public record Manifest(Identifier id, ItemStack item, ScaledValue duration) implements SkillAction {
+    public record ScaledModifier(Identifier attribute, Identifier id, ScaledValue amount) {
+        public static final MapCodec<ScaledModifier> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Identifier.CODEC.fieldOf("attribute").forGetter(ScaledModifier::attribute),
+                Identifier.CODEC.fieldOf("id").forGetter(ScaledModifier::id),
+                ScaledValue.COMPACT_CODEC.fieldOf("amount").forGetter(ScaledModifier::amount)
+        ).apply(i, ScaledModifier::new));
+
+        public void apply(ItemStack stack, SkillActionContext context) {
+            var attributeHolder = BuiltInRegistries.ATTRIBUTE.get(attribute).orElse(null);
+            if (attributeHolder == null) return;
+            double value = amount.resolve(context.scaledValueContext());
+            if (!Double.isFinite(value) || value == 0.0D) return;
+            var builder = ItemAttributeModifiers.builder();
+            for (var entry : stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers()) {
+                if (entry.attribute().equals(attributeHolder) && entry.modifier().id().equals(id)) continue;
+                builder.add(entry.attribute(), entry.modifier(), entry.slot());
+            }
+            builder.add(attributeHolder, new AttributeModifier(id, value, AttributeModifier.Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND);
+            stack.set(DataComponents.ATTRIBUTE_MODIFIERS, builder.build());
+        }
+    }
+
+    public record ScaledEnchantment(Identifier enchantment, ScaledValue level) {
+        public static final MapCodec<ScaledEnchantment> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Identifier.CODEC.fieldOf("enchantment").forGetter(ScaledEnchantment::enchantment),
+                ScaledValue.COMPACT_CODEC.fieldOf("level").forGetter(ScaledEnchantment::level)
+        ).apply(i, ScaledEnchantment::new));
+
+        public void apply(ItemStack stack, SkillActionContext context) {
+            var holder = context.level().registryAccess().lookup(Registries.ENCHANTMENT)
+                    .flatMap(registry -> registry.get(ResourceKey.create(Registries.ENCHANTMENT, enchantment)))
+                    .orElse(null);
+            if (holder == null) return;
+            int value = (int) Math.clamp(Math.round(level.resolve(context.scaledValueContext())), 0L, 255L);
+            EnchantmentHelper.updateEnchantments(stack, mutable -> mutable.set(holder, value));
+        }
+    }
+
+    public record Variant(SkillCondition condition, ItemStackTemplate item, List<ScaledModifier> modifiers,
+                          List<ScaledEnchantment> enchantments) {
+        public static final MapCodec<Variant> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                SkillCondition.CODEC.fieldOf("condition").forGetter(Variant::condition),
+                ItemStackTemplate.CODEC.fieldOf("item").forGetter(Variant::item),
+                ScaledModifier.CODEC.codec().listOf().optionalFieldOf("modifiers", List.of()).forGetter(Variant::modifiers),
+                ScaledEnchantment.CODEC.codec().listOf().optionalFieldOf("enchantments", List.of()).forGetter(Variant::enchantments)
+        ).apply(i, Variant::new));
+    }
+
+    public record Manifest(Identifier id, ItemStackTemplate item, ScaledValue duration, List<Variant> variants,
+                           List<ScaledModifier> modifiers, List<ScaledEnchantment> enchantments) implements SkillAction {
         public static final MapCodec<Manifest> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Identifier.CODEC.fieldOf("id").forGetter(Manifest::id),
-                ItemStack.CODEC.fieldOf("item").forGetter(Manifest::item),
-                ScaledValue.CODEC.fieldOf("duration").forGetter(Manifest::duration)
+                ItemStackTemplate.CODEC.fieldOf("item").forGetter(Manifest::item),
+                ScaledValue.CODEC.fieldOf("duration").forGetter(Manifest::duration),
+                Variant.CODEC.codec().listOf().optionalFieldOf("variants", List.of()).forGetter(Manifest::variants),
+                ScaledModifier.CODEC.codec().listOf().optionalFieldOf("modifiers", List.of()).forGetter(Manifest::modifiers),
+                ScaledEnchantment.CODEC.codec().listOf().optionalFieldOf("enchantments", List.of()).forGetter(Manifest::enchantments)
         ).apply(i, Manifest::new));
 
         @Override
@@ -71,8 +133,12 @@ public final class ItemManifestations {
         @Override
         public void apply(SkillActionContext context) {
             if (!(context.caster() instanceof ServerPlayer player) || !player.getMainHandItem().isEmpty()) return;
-            ItemStack stack = item.copy();
+            Variant variant = variants.stream().filter(entry -> entry.condition().test(context)).findFirst().orElse(null);
+            ItemStack stack = (variant == null ? item : variant.item()).create();
+            if (stack.isEmpty()) return;
             stack.setCount(1);
+            for (ScaledModifier modifier : variant == null ? modifiers : variant.modifiers()) modifier.apply(stack, context);
+            for (ScaledEnchantment enchantment : variant == null ? enchantments : variant.enchantments()) enchantment.apply(stack, context);
             CompoundTag tag = data(stack);
             tag.putString(KEY, id.toString());
             tag.putString(OWNER, player.getUUID().toString());

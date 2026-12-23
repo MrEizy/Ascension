@@ -15,9 +15,12 @@ import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.RangeSelectItemModel;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
+import net.minecraft.client.renderer.item.properties.conditional.IsUsingItem;
 import net.minecraft.client.renderer.item.properties.conditional.HasComponent;
 import net.zic.ascension.common.item.components.AscensionComponents;
 import net.minecraft.client.renderer.item.properties.numeric.Count;
+import net.minecraft.client.renderer.item.properties.numeric.UseDuration;
+import net.minecraft.client.renderer.item.properties.select.DisplayContext;
 import net.minecraft.client.renderer.item.properties.numeric.CompassAngle;
 import net.minecraft.client.renderer.item.properties.numeric.CompassAngleState;
 import net.minecraft.client.data.models.model.ItemModelUtils;
@@ -47,6 +50,7 @@ import net.zic.ascension.common.item.weapons.ChakramTier;
 import net.zic.ascension.datagen.model.AscSteleModels;
 import org.jspecify.annotations.NullMarked;
 
+import java.util.List;
 import java.util.Optional;
 
 @NullMarked
@@ -144,6 +148,8 @@ public class AscModelProvider extends ModelProvider {
         }) {
             scytheModel(itemModels, scythe);
         }
+
+        soulImplementModels(itemModels);
 
         // Chakrams
         itemModels.generateFlatItem(ModItems.COPPER_CHAKRAM.get(), ModelTemplates.FLAT_ITEM);
@@ -293,11 +299,11 @@ public class AscModelProvider extends ModelProvider {
         spiritualStoneClusterModel2(blockModels);
         blockModels.blockStateOutput.accept(
                 MultiVariantGenerator.dispatch(ModBlocks.ALCHEMY_FURNACE.get(),
-                                BlockModelGenerators.plainVariant(AscensionCraft.prefix("block/alchemy_furnace")))
+                        BlockModelGenerators.plainVariant(AscensionCraft.prefix("block/alchemy_furnace")))
                         .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         blockModels.blockStateOutput.accept(
                 MultiVariantGenerator.dispatch(ModBlocks.INSIGHT_ALCHEMY_FURNACE.get(),
-                                BlockModelGenerators.plainVariant(AscensionCraft.prefix("block/alchemy_furnace")))
+                        BlockModelGenerators.plainVariant(AscensionCraft.prefix("block/alchemy_furnace")))
                         .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
 
         //Fluids
@@ -614,6 +620,51 @@ public class AscModelProvider extends ModelProvider {
         blockModels.blockStateOutput.accept(blockState);
     }
 
+    // Imma be fr, this took a while to find 'cause I got lost in the neoforge documentation...
+    private void soulImplementModels(ItemModelGenerators itemModels) {
+        for (String form : List.of("sword", "blade", "axe", "mace", "fist")) {
+            soulImplementItem(itemModels, form, soulImplementModel(itemModels, form, ModelTemplates.FLAT_HANDHELD_ITEM));
+        }
+
+        ModelTemplate scytheTemplate = ExtendedModelTemplateBuilder.builder()
+                .parent(AscensionCraft.prefix("item/handheld_scythe"))
+                .requiredTextureSlot(TextureSlot.LAYER0)
+                .build();
+        soulImplementItem(itemModels, "scythe", soulImplementModel(itemModels, "scythe", scytheTemplate));
+
+        ModelTemplate spearTemplate = ExtendedModelTemplateBuilder.builder()
+                .parent(Identifier.fromNamespaceAndPath("minecraft", "item/spear_in_hand"))
+                .requiredTextureSlot(TextureSlot.LAYER0)
+                .build();
+        ItemModel.Unbaked spear = soulImplementModel(itemModels, "spear", ModelTemplates.FLAT_ITEM);
+        ItemModel.Unbaked spearInHand = soulImplementModel(itemModels, "spear_in_hand", spearTemplate);
+        soulImplementItem(itemModels, "spear", ItemModelUtils.select(new DisplayContext(), spearInHand,
+                List.of(ItemModelUtils.when(List.of(ItemDisplayContext.GUI, ItemDisplayContext.GROUND,
+                        ItemDisplayContext.FIXED, ItemDisplayContext.ON_SHELF), spear))));
+
+        ModelTemplate bowTemplate = ExtendedModelTemplateBuilder.builder()
+                .parent(Identifier.fromNamespaceAndPath("minecraft", "item/bow"))
+                .requiredTextureSlot(TextureSlot.LAYER0)
+                .build();
+        ItemModel.Unbaked bow = soulImplementModel(itemModels, "bow", bowTemplate);
+        ItemModel.Unbaked pulling0 = soulImplementModel(itemModels, "bow_pulling_0", bowTemplate);
+        ItemModel.Unbaked pulling1 = soulImplementModel(itemModels, "bow_pulling_1", bowTemplate);
+        ItemModel.Unbaked pulling2 = soulImplementModel(itemModels, "bow_pulling_2", bowTemplate);
+        soulImplementItem(itemModels, "bow", ItemModelUtils.conditional(new IsUsingItem(),
+                ItemModelUtils.rangeSelect(new UseDuration(false), 0.05F, pulling0,
+                        ItemModelUtils.override(pulling1, 0.65F), ItemModelUtils.override(pulling2, 0.9F)), bow));
+    }
+
+    private ItemModel.Unbaked soulImplementModel(ItemModelGenerators itemModels, String form, ModelTemplate template) {
+        Identifier model = AscensionCraft.prefix("item/soul_implement/" + form);
+        return ItemModelUtils.plainModel(template.create(model,
+                TextureMapping.layer0(new Material(model)), itemModels.modelOutput));
+    }
+
+    private void soulImplementItem(ItemModelGenerators itemModels, String form, ItemModel.Unbaked model) {
+        itemModels.itemModelOutput.register(AscensionCraft.prefix("soul_implement/" + form),
+                new ClientItem(model, ClientItem.Properties.DEFAULT, null));
+    }
 
     private void scytheHandheldModel(ItemModelGenerators itemModels) {
         ExtendedModelTemplateBuilder.builder()
@@ -647,7 +698,7 @@ public class AscModelProvider extends ModelProvider {
                 .requiredTextureSlot(TextureSlot.LAYER0)
                 .build();
         template.create(model, new TextureMapping().put(TextureSlot.LAYER0,
-                        new Material(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/scythes/" + name))),
+                new Material(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/scythes/" + name))),
                 itemModels.modelOutput);
         itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(model),
                 new ClientItem.Properties(true, false, 1.95F));
