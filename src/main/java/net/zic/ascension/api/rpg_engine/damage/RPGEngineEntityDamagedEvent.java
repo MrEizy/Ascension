@@ -88,7 +88,7 @@ public abstract class RPGEngineEntityDamagedEvent extends LivingEvent {
         private final double authorityMultiplier;
 
         public Post(LivingDamageEvent.Post event, RPGEngineDamageSource source) {
-            this(event, source, 1.0D);
+            this(event, source, Double.NaN);
         }
 
         public Post(LivingDamageEvent.Post event, RPGEngineDamageSource source, double authorityMultiplier) {
@@ -102,7 +102,10 @@ public abstract class RPGEngineEntityDamagedEvent extends LivingEvent {
         }
 
         public double getAuthorityAdjustedDamage() {
-            return getDamage() / Math.max(1.0D, authorityMultiplier);
+            double damage = getDamage();
+            if (!Double.isFinite(authorityMultiplier) || authorityMultiplier <= 0.0D
+                    || !Double.isFinite(damage) || damage <= 0.0D) return 0.0D;
+            return damage / Math.max(1.0D, authorityMultiplier);
         }
 
         @Override
