@@ -1,5 +1,6 @@
 package net.zic.ascension.impl.core.skill.castable;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.component.DataComponents;
@@ -31,14 +32,19 @@ import net.zic.ascension.api.ascension.datapack.CodecType;
 import net.zic.ascension.api.ascension.value.ScaledValue;
 import net.zic.ascension.impl.datapack.skill.AscensionSkillActionTypes;
 import net.zic.ascension.impl.datapack.skill.AscensionSkillConditionTypes;
+import net.zic.ascension.impl.value.source.AscensionScaledValueSourceTypes;
+import net.zic.ascension.impl.value.source.ScaledValueSources;
 
 import java.util.List;
+import java.util.Optional;
 
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public final class ItemManifestations {
     private static final String KEY = "ascension_manifestation";
     private static final String OWNER = "ascension_manifestation_owner";
     private static final String EXPIRY = "ascension_manifestation_expiry";
+    private static final String PATH = "ascension_manifestation_path";
+    private static final String PROJECTILE_BONUS = "ascension_manifestation_projectile_bonus";
 
     private ItemManifestations() {
     }
@@ -63,6 +69,37 @@ public final class ItemManifestations {
 
     private static boolean matches(ServerPlayer player, ItemStack stack, Identifier id) {
         return data(stack).getStringOr(KEY, "").equals(id.toString()) && valid(player, stack);
+    }
+
+    public static double projectileBonus(ServerPlayer player, ItemStack weapon) {
+        if (weapon == null || !marked(weapon)) return 0.0D;
+        CompoundTag tag = data(weapon);
+        if (!tag.getStringOr(OWNER, "").equals(player.getUUID().toString())) return 0.0D;
+        double bonus = tag.getDoubleOr(PROJECTILE_BONUS, 0.0D);
+        return Double.isFinite(bonus) ? Math.max(0.0D, bonus) : 0.0D;
+    }
+
+    public record HeldPathRealmMultiplier(Identifier id, Optional<Identifier> fallbackPath,
+                                          double bonusPerMajorRealm, double bonusPerMinorRealm, double maximumBonus) implements ScaledValue.Source {
+        public static final MapCodec<HeldPathRealmMultiplier> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+                Identifier.CODEC.fieldOf("id").forGetter(HeldPathRealmMultiplier::id),
+                Identifier.CODEC.optionalFieldOf("fallback_path").forGetter(HeldPathRealmMultiplier::fallbackPath),
+                Codec.DOUBLE.optionalFieldOf("bonus_per_major_realm", 0.0D).forGetter(HeldPathRealmMultiplier::bonusPerMajorRealm),
+                Codec.DOUBLE.optionalFieldOf("bonus_per_minor_realm", 0.0D).forGetter(HeldPathRealmMultiplier::bonusPerMinorRealm),
+                Codec.DOUBLE.optionalFieldOf("maximum_bonus", Double.MAX_VALUE).forGetter(HeldPathRealmMultiplier::maximumBonus)
+        ).apply(i, HeldPathRealmMultiplier::new));
+
+        @Override
+        public CodecType<ScaledValue.Source> getType() { return AscensionScaledValueSourceTypes.HELD_MANIFESTATION_PATH_REALM_MULTIPLIER.get(); }
+
+        @Override
+        public double resolve(ScaledValue.Context context) {
+            if (!(context.sourceEntity() instanceof ServerPlayer player) || !matches(player, player.getMainHandItem(), id)) return 1.0D;
+            String storedPath = data(player.getMainHandItem()).getStringOr(PATH, "");
+            Identifier path = storedPath.isEmpty() ? fallbackPath.orElse(null) : Identifier.tryParse(storedPath);
+            return path == null ? 1.0D : new ScaledValueSources.PathRealmMultiplier(path, 0.0D,
+                    bonusPerMajorRealm, bonusPerMinorRealm, maximumBonus).resolve(context);
+        }
     }
 
     public record ScaledModifier(Identifier attribute, Identifier id, ScaledValue amount) {
@@ -104,24 +141,29 @@ public final class ItemManifestations {
     }
 
     public record Variant(SkillCondition condition, ItemStackTemplate item, List<ScaledModifier> modifiers,
-                          List<ScaledEnchantment> enchantments) {
+                          List<ScaledEnchantment> enchantments, Optional<Identifier> path, ScaledValue projectileBonus) {
         public static final MapCodec<Variant> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 SkillCondition.CODEC.fieldOf("condition").forGetter(Variant::condition),
                 ItemStackTemplate.CODEC.fieldOf("item").forGetter(Variant::item),
                 ScaledModifier.CODEC.codec().listOf().optionalFieldOf("modifiers", List.of()).forGetter(Variant::modifiers),
-                ScaledEnchantment.CODEC.codec().listOf().optionalFieldOf("enchantments", List.of()).forGetter(Variant::enchantments)
+                ScaledEnchantment.CODEC.codec().listOf().optionalFieldOf("enchantments", List.of()).forGetter(Variant::enchantments),
+                Identifier.CODEC.optionalFieldOf("path").forGetter(Variant::path),
+                ScaledValue.COMPACT_CODEC.optionalFieldOf("projectile_bonus", ScaledValue.constant(0.0D)).forGetter(Variant::projectileBonus)
         ).apply(i, Variant::new));
     }
 
-    public record Manifest(Identifier id, ItemStackTemplate item, ScaledValue duration, List<Variant> variants,
-                           List<ScaledModifier> modifiers, List<ScaledEnchantment> enchantments) implements SkillAction {
+    public record Manifest(Identifier id, ItemStackTemplate item, Optional<ScaledValue> duration, List<Variant> variants,
+                           List<ScaledModifier> modifiers, List<ScaledEnchantment> enchantments,
+                           Optional<Identifier> path, ScaledValue projectileBonus) implements SkillAction {
         public static final MapCodec<Manifest> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
                 Identifier.CODEC.fieldOf("id").forGetter(Manifest::id),
                 ItemStackTemplate.CODEC.fieldOf("item").forGetter(Manifest::item),
-                ScaledValue.CODEC.fieldOf("duration").forGetter(Manifest::duration),
+                ScaledValue.COMPACT_CODEC.optionalFieldOf("duration").forGetter(Manifest::duration),
                 Variant.CODEC.codec().listOf().optionalFieldOf("variants", List.of()).forGetter(Manifest::variants),
                 ScaledModifier.CODEC.codec().listOf().optionalFieldOf("modifiers", List.of()).forGetter(Manifest::modifiers),
-                ScaledEnchantment.CODEC.codec().listOf().optionalFieldOf("enchantments", List.of()).forGetter(Manifest::enchantments)
+                ScaledEnchantment.CODEC.codec().listOf().optionalFieldOf("enchantments", List.of()).forGetter(Manifest::enchantments),
+                Identifier.CODEC.optionalFieldOf("path").forGetter(Manifest::path),
+                ScaledValue.COMPACT_CODEC.optionalFieldOf("projectile_bonus", ScaledValue.constant(0.0D)).forGetter(Manifest::projectileBonus)
         ).apply(i, Manifest::new));
 
         @Override
@@ -142,7 +184,10 @@ public final class ItemManifestations {
             CompoundTag tag = data(stack);
             tag.putString(KEY, id.toString());
             tag.putString(OWNER, player.getUUID().toString());
-            tag.putLong(EXPIRY, now(player) + Math.clamp(Math.round(duration.resolve(context.scaledValueContext())), 1L, 72000L));
+            tag.putLong(EXPIRY, duration.map(value -> now(player) + Math.clamp(Math.round(value.resolve(context.scaledValueContext())), 1L, 72000L)).orElse(Long.MAX_VALUE));
+            (variant == null ? path : variant.path().or(() -> path)).ifPresent(value -> tag.putString(PATH, value.toString()));
+            double bonus = (variant == null ? projectileBonus : variant.projectileBonus()).resolve(context.scaledValueContext());
+            if (Double.isFinite(bonus) && bonus > 0.0D) tag.putDouble(PROJECTILE_BONUS, bonus);
             stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         }
