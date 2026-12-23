@@ -56,6 +56,12 @@ public final class SimplePathData implements PathData {
         return getCurrentMajorRealm() < 0 ? Realm.of(-1,0) : Realm.of(getCurrentMajorRealm(),getCurrentMinorRealm());
     }
 
+    public int completedMinorRealm(int major) {
+        if (major < 0 || major >= realms.size()) return 0;
+        MajorRealm realm = realms.get(major);
+        return realm.refinementLimit() > 0 ? Math.max(0, realm.getCurrentRealm() - realm.definition().getMaxRealm()) : 0;
+    }
+
     public boolean isLimitBroken(){
         if(getCurrentMajorRealm() < 0) return false;
         return realms.getLast().isLimitBroken();
