@@ -172,7 +172,7 @@ public final class CultivationCommand {
             context.getSource().sendFailure(Component.literal("Unknown path " + id));
             return 0;
         }
-        if (major >= path.getMaxMajorRealm() || minor > path.getMaxMinorRealm(major)) {
+        if (major >= path.getMaxMajorRealm()) {
             context.getSource().sendFailure(Component.literal("Invalid realm " + major + "." + minor + " for " + id));
             return 0;
         }
@@ -185,6 +185,13 @@ public final class CultivationCommand {
                 context.getSource().sendFailure(Component.literal(player.getName().getString() + " doesn't own path " + id));
                 continue;
             }
+
+            int maxMinor = Math.max(path.getMaxMinorRealm(major), data.getMaxMinorRealm(major));
+            if (minor > maxMinor) {
+                context.getSource().sendFailure(Component.literal("Invalid minor realm " + minor + " for " + player.getName().getString() + " (maximum: " + maxMinor + ")"));
+                continue;
+            }
+
             if (data.getData() instanceof SimplePathData simpleData) {
                 try {
                     data.handleRealmChange(Realm.of(major, minor), source);
