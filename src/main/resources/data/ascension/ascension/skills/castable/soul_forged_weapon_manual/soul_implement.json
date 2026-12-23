@@ -39,33 +39,46 @@
               "minecraft:unbreakable": {}
             }
           },
-          "duration": {
-            "base": 400,
-            "per_mastery": 80,
-            "maximum": 960
-          },
           "modifiers": [
             {
               "attribute": "minecraft:attack_damage",
               "id": "ascension:manifestation/weapon_damage",
               "amount": {
-                "base": 0,
-                "per_mastery": 0.25,
+                "base": 12,
                 "terms": [
+                  {
+                    "source": {
+                      "type": "ascension:stat",
+                      "stat": "ascension:spirit"
+                    },
+                    "scale": 1.2
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:stat",
+                      "stat": "ascension:strength"
+                    },
+                    "scale": 0.35
+                  },
                   {
                     "source": {
                       "type": "ascension:path_realm_multiplier",
                       "path": "ascension:weapon/sword",
-                      "bonus_per_major_realm": 0.35,
-                      "bonus_per_minor_realm": 0.1
+                      "bonus_per_major_realm": 0.65,
+                      "bonus_per_minor_realm": 0.15
                     },
-                    "operation": "add",
-                    "scale": 4,
-                    "offset": -4
+                    "operation": "multiply"
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:mastery"
+                    },
+                    "scale": 0.015,
+                    "offset": 0.985,
+                    "operation": "multiply"
                   }
                 ],
-                "minimum": 0,
-                "maximum": 12
+                "minimum": 0
               }
             }
           ],
@@ -93,26 +106,45 @@
                   "attribute": "minecraft:attack_damage",
                   "id": "ascension:manifestation/weapon_damage",
                   "amount": {
-                    "base": 0,
-                    "per_mastery": 0.25,
+                    "base": 12,
                     "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
                       {
                         "source": {
                           "type": "ascension:path_realm_multiplier",
                           "path": "ascension:weapon/blade",
-                          "bonus_per_major_realm": 0.35,
-                          "bonus_per_minor_realm": 0.1
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
                         },
-                        "operation": "add",
-                        "scale": 4,
-                        "offset": -4
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
                       }
                     ],
-                    "minimum": 0,
-                    "maximum": 12
+                    "minimum": 0
                   }
                 }
-              ]
+              ],
+              "path": "ascension:weapon/blade"
             },
             {
               "condition": {
@@ -137,26 +169,45 @@
                   "attribute": "minecraft:attack_damage",
                   "id": "ascension:manifestation/weapon_damage",
                   "amount": {
-                    "base": 0,
-                    "per_mastery": 0.25,
+                    "base": 12,
                     "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
                       {
                         "source": {
                           "type": "ascension:path_realm_multiplier",
                           "path": "ascension:weapon/spear",
-                          "bonus_per_major_realm": 0.35,
-                          "bonus_per_minor_realm": 0.1
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
                         },
-                        "operation": "add",
-                        "scale": 4,
-                        "offset": -4
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
                       }
                     ],
-                    "minimum": 0,
-                    "maximum": 12
+                    "minimum": 0
                   }
                 }
-              ]
+              ],
+              "path": "ascension:weapon/spear"
             },
             {
               "condition": {
@@ -181,26 +232,45 @@
                   "attribute": "minecraft:attack_damage",
                   "id": "ascension:manifestation/weapon_damage",
                   "amount": {
-                    "base": 0,
-                    "per_mastery": 0.25,
+                    "base": 12,
                     "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
                       {
                         "source": {
                           "type": "ascension:path_realm_multiplier",
                           "path": "ascension:weapon/axe",
-                          "bonus_per_major_realm": 0.35,
-                          "bonus_per_minor_realm": 0.1
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
                         },
-                        "operation": "add",
-                        "scale": 4,
-                        "offset": -4
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
                       }
                     ],
-                    "minimum": 0,
-                    "maximum": 12
+                    "minimum": 0
                   }
                 }
-              ]
+              ],
+              "path": "ascension:weapon/axe"
             },
             {
               "condition": {
@@ -225,26 +295,45 @@
                   "attribute": "minecraft:attack_damage",
                   "id": "ascension:manifestation/weapon_damage",
                   "amount": {
-                    "base": 0,
-                    "per_mastery": 0.25,
+                    "base": 12,
                     "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
                       {
                         "source": {
                           "type": "ascension:path_realm_multiplier",
                           "path": "ascension:weapon/mace",
-                          "bonus_per_major_realm": 0.35,
-                          "bonus_per_minor_realm": 0.1
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
                         },
-                        "operation": "add",
-                        "scale": 4,
-                        "offset": -4
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
                       }
                     ],
-                    "minimum": 0,
-                    "maximum": 12
+                    "minimum": 0
                   }
                 }
-              ]
+              ],
+              "path": "ascension:weapon/mace"
             },
             {
               "condition": {
@@ -269,26 +358,45 @@
                   "attribute": "minecraft:attack_damage",
                   "id": "ascension:manifestation/weapon_damage",
                   "amount": {
-                    "base": 3,
-                    "per_mastery": 0.25,
+                    "base": 16,
                     "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
                       {
                         "source": {
                           "type": "ascension:path_realm_multiplier",
                           "path": "ascension:weapon/fist",
-                          "bonus_per_major_realm": 0.35,
-                          "bonus_per_minor_realm": 0.1
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
                         },
-                        "operation": "add",
-                        "scale": 4,
-                        "offset": -4
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
                       }
                     ],
-                    "minimum": 0,
-                    "maximum": 12
+                    "minimum": 0
                   }
                 }
-              ]
+              ],
+              "path": "ascension:weapon/fist"
             },
             {
               "condition": {
@@ -313,26 +421,45 @@
                   "attribute": "minecraft:attack_damage",
                   "id": "ascension:manifestation/weapon_damage",
                   "amount": {
-                    "base": 0,
-                    "per_mastery": 0.25,
+                    "base": 12,
                     "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
                       {
                         "source": {
                           "type": "ascension:path_realm_multiplier",
                           "path": "ascension:weapon/scythe",
-                          "bonus_per_major_realm": 0.35,
-                          "bonus_per_minor_realm": 0.1
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
                         },
-                        "operation": "add",
-                        "scale": 4,
-                        "offset": -4
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
                       }
                     ],
-                    "minimum": 0,
-                    "maximum": 12
+                    "minimum": 0
                   }
                 }
-              ]
+              ],
+              "path": "ascension:weapon/scythe"
             },
             {
               "condition": {
@@ -375,7 +502,45 @@
                     "maximum": 5
                   }
                 }
-              ]
+              ],
+              "path": "ascension:weapon/bow",
+              "projectile_bonus": {
+                "base": 12,
+                "terms": [
+                  {
+                    "source": {
+                      "type": "ascension:stat",
+                      "stat": "ascension:spirit"
+                    },
+                    "scale": 1.2
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:stat",
+                      "stat": "ascension:strength"
+                    },
+                    "scale": 0.15
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:path_realm_multiplier",
+                      "path": "ascension:weapon/bow",
+                      "bonus_per_major_realm": 0.65,
+                      "bonus_per_minor_realm": 0.15
+                    },
+                    "operation": "multiply"
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:mastery"
+                    },
+                    "scale": 0.015,
+                    "offset": 0.985,
+                    "operation": "multiply"
+                  }
+                ],
+                "minimum": 0
+              }
             },
             {
               "condition": {
@@ -400,28 +565,48 @@
                   "attribute": "minecraft:attack_damage",
                   "id": "ascension:manifestation/weapon_damage",
                   "amount": {
-                    "base": 0,
-                    "per_mastery": 0.25,
+                    "base": 12,
                     "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
                       {
                         "source": {
                           "type": "ascension:path_realm_multiplier",
                           "path": "ascension:weapon/sword",
-                          "bonus_per_major_realm": 0.35,
-                          "bonus_per_minor_realm": 0.1
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
                         },
-                        "operation": "add",
-                        "scale": 4,
-                        "offset": -4
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
                       }
                     ],
-                    "minimum": 0,
-                    "maximum": 12
+                    "minimum": 0
                   }
                 }
-              ]
+              ],
+              "path": "ascension:weapon/sword"
             }
-          ]
+          ],
+          "path": "ascension:weapon/sword"
         }
       ]
     },

@@ -75,6 +75,8 @@ public final class AscensionSkillActionTypes {
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> MANIFEST_ITEM = TYPES.add("manifest_item", ItemManifestations.Manifest.CODEC);
     public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> REMOVE_MANIFESTED_ITEM = TYPES.add("remove_manifested_item", ItemManifestations.Remove.CODEC);
 
+    public static final DeferredHolder<CodecType<SkillAction>, CodecType<SkillAction>> APPLY_COOLDOWN = TYPES.add("apply_cooldown", SkillActions.ApplyCooldown.CODEC);
+
     private AscensionSkillActionTypes() {
     }
 

@@ -73,6 +73,7 @@ import net.zic.ascension.impl.runtime.weapon.WeaponVfxUtils;
 import net.zic.ascension.network.render.ClientboundRenderEffectPacket;
 import net.zic.ascension.network.render.RenderEffect;
 import net.zic.ascension.util.CultivationUtil;
+import net.zic.zenithlib.common.ZenithAttachments;
 
 import org.jspecify.annotations.NullMarked;
 
@@ -543,6 +544,32 @@ public final class SkillActions {
                     secondaryPath.orElse(path),
                     resolvedRate
             );
+        }
+    }
+
+    public record ApplyCooldown(Identifier skill, ScaledValue duration) implements SkillAction {
+        public static final MapCodec<ApplyCooldown> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Identifier.CODEC.fieldOf("skill").forGetter(ApplyCooldown::skill),
+                ScaledValue.COMPACT_CODEC.fieldOf("duration").forGetter(ApplyCooldown::duration)
+        ).apply(instance, ApplyCooldown::new));
+
+        @Override
+        public CodecType<SkillAction> getType() {
+            return AscensionSkillActionTypes.APPLY_COOLDOWN.get();
+        }
+
+        @Override
+        public ActionSubject subject() {
+            return ActionSubject.CASTER;
+        }
+
+        @Override
+        public void apply(SkillActionContext context) {
+            int ticks = (int) Math.clamp(Math.round(duration.resolve(context.scaledValueContext())), 0L, (long) Integer.MAX_VALUE);
+            var handler = context.caster().getData(ZenithAttachments.COOLDOWN_HANDLER);
+            if (ticks > 0 && (!handler.isOnCooldown(skill) || ticks > handler.getCooldown(skill))) {
+                handler.addCooldown(skill, ticks);
+            }
         }
     }
 

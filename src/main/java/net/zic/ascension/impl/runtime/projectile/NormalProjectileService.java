@@ -9,6 +9,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -25,6 +26,7 @@ import net.zic.ascension.api.ascension.core.skill.DefinitionRef;
 import net.zic.ascension.api.ascension.core.skill.SkillDefinitions.Resolved;
 import net.zic.ascension.api.ascension.core.skill.SkillDefinitions;
 import net.zic.ascension.impl.core.skill.passive.PassiveModifiers;
+import net.zic.ascension.impl.core.skill.castable.ItemManifestations;
 import net.zic.ascension.impl.core.skill.passive.PassiveSkillService;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillActionAttribution;
 import net.zic.ascension.api.ascension.core.skill.castable.action.SkillActionContext;
@@ -152,6 +154,10 @@ public final class NormalProjectileService {
         }
 
         double damage = Math.max(0.0D, incomingDamage);
+        if (damage > 0.0D && owner instanceof ServerPlayer player && projectile instanceof AbstractArrow arrow) {
+            double charge = Math.clamp(data.initialSpeed() / 3.0D, 0.0D, 1.0D);
+            damage += ItemManifestations.projectileBonus(player, arrow.getWeaponItem()) * charge;
+        }
         for (Identifier profileId : data.profiles()) {
             NormalProjectileDefinition definition = definition(projectile, profileId);
             if (definition == null) {

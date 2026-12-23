@@ -8,7 +8,23 @@
   },
   "target": {
     "type": "ascension:radial",
-    "radius": 6.0,
+    "radius": {
+      "base": 6,
+      "terms": [
+        {
+          "source": {
+            "type": "ascension:held_manifestation_path_realm_multiplier",
+            "id": "ascension:soul_implement",
+            "fallback_path": "ascension:weapon/sword",
+            "bonus_per_major_realm": 0.25,
+            "bonus_per_minor_realm": 0.075,
+            "maximum_bonus": 2
+          },
+          "operation": "multiply"
+        }
+      ],
+      "maximum": 18
+    },
     "maximum_targets": 0,
     "sort": "nearest",
     "filter": {
@@ -21,10 +37,6 @@
   "require_targets": false,
   "actions": [
     {
-      "type": "ascension:remove_manifested_item",
-      "id": "ascension:soul_implement"
-    },
-    {
       "type": "ascension:render",
       "kind": "wave",
       "subject": "caster",
@@ -33,7 +45,23 @@
       "fade_in": 1,
       "fade_out": 8,
       "size": {
-        "radius": 6
+        "radius": {
+          "base": 6,
+          "terms": [
+            {
+              "source": {
+                "type": "ascension:held_manifestation_path_realm_multiplier",
+                "id": "ascension:soul_implement",
+                "fallback_path": "ascension:weapon/sword",
+                "bonus_per_major_realm": 0.25,
+                "bonus_per_minor_realm": 0.075,
+                "maximum_bonus": 2
+              },
+              "operation": "multiply"
+            }
+          ],
+          "maximum": 18
+        }
       },
       "style": {
         "color": "#C4A0FF",
@@ -47,12 +75,12 @@
     {
       "type": "ascension:damage",
       "base": {
-        "base": 22,
-        "per_mastery": 3
+        "base": 30,
+        "per_mastery": 4
       },
       "stats": {
-        "ascension:spirit": 0.3,
-        "ascension:strength": 0.12
+        "ascension:spirit": 0.48,
+        "ascension:strength": 0.18
       },
       "minimum": 1.0,
       "classifications": [
@@ -78,6 +106,15 @@
       "volume": 0.65,
       "pitch": 0.9,
       "subject": "caster"
+    },
+    {
+      "type": "ascension:remove_manifested_item",
+      "id": "ascension:soul_implement"
+    },
+    {
+      "type": "ascension:apply_cooldown",
+      "skill": "ascension:castable/soul_forged_weapon_manual/soul_implement",
+      "duration": 1200
     }
   ],
   "cost": [
