@@ -2372,7 +2372,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.skyward_pulse.name", "Skyward Pulse");
         add("ascension.skill.soul_forged_meditation.desc", "Temper soul force until intent itself takes on the edge, weight, and permanence of a weapon.");
         add("ascension.skill.soul_forged_meditation.name", "Soul-Forged Meditation");
-        add("ascension.skill.soul_implement.desc", "Shape soul force into a temporary weapon-edge and drive it through the target.");
+        add("ascension.skill.soul_implement.desc", "Manifest a temporary spiritual sword in your empty main hand. Cast again to dismiss it.");
         add("ascension.skill.soul_implement.name", "Soul Implement");
         add("ascension.skill.soul_needle.desc", "Compress soul force into a needle-thin spiritual attack.");
         add("ascension.skill.soul_needle.name", "Soul Needle");
@@ -2382,7 +2382,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.soul_suppression.name", "Soul Suppression");
         add("ascension.skill.soul_tempered_edge.desc", "Weapon intent bleeds into each attack, reinforcing your physical force with soul pressure.");
         add("ascension.skill.soul_tempered_edge.name", "Soul-Tempered Edge");
-        add("ascension.skill.soul_weapon_immolation.desc", "Burn the forged soul-weapon into a single violent release, sacrificing efficiency for overwhelming spiritual force.");
+        add("ascension.skill.soul_weapon_immolation.desc", "Sacrifice your manifested Soul Implement to unleash a wave of spiritual force.");
         add("ascension.skill.soul_weapon_immolation.name", "Soul Weapon Immolation");
         add("ascension.skill.spatial_crossing.desc", "An Enderman folds a short distance and strikes its target.");
         add("ascension.skill.spatial_crossing.name", "Spatial Crossing");

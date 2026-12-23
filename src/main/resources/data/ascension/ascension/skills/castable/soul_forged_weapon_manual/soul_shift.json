@@ -1,8 +1,32 @@
 {
-  "type": "ascension:active",
-  "name": {"translate": "ascension.skill.soul_shift.name"},
-  "description": {"translate": "ascension.skill.castable.soul_forged_weapon_manual.soul_shift.desc"},
+  "type": "ascension:active_advanced",
+  "name": {
+    "translate": "ascension.skill.soul_shift.name"
+  },
+  "description": {
+    "translate": "ascension.skill.castable.soul_forged_weapon_manual.soul_shift.desc"
+  },
   "actions": [
+    {
+      "type": "ascension:render",
+      "kind": "wave",
+      "subject": "caster",
+      "follow": false,
+      "duration": 18,
+      "fade_in": 1,
+      "fade_out": 8,
+      "size": {
+        "radius": 1.2
+      },
+      "style": {
+        "color": "#B6A0F5",
+        "air": true
+      },
+      "wave_speed": 9.0,
+      "audience": {
+        "targets": "tracking"
+      }
+    },
     {
       "type": "ascension:move",
       "mode": "directional",
