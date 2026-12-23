@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/bow",
+  "textures": {
+    "layer0": "ascension:item/soul_implement/bow_pulling_0"
+  }
+}
