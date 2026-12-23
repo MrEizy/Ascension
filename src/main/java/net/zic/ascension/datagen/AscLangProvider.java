@@ -1212,7 +1212,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.technique.martial_transcendence_vol_1.name", "Martial Transcendence, Volume I");
         add("ascension.technique.martial_transcendence_vol_1.desc", "The first volume of a progressive body scripture, stripping weakness from the mortal frame and establishing the foundation required for transcendence. Later volumes replace this one.");
         add("ascension.technique.nine_paths_of_truth.name", "Nine Paths of Truth");
-        add("ascension.technique.nine_paths_of_truth.desc", "An eccentric essence scripture that seeks truth through refinements of the first realm, widening the same foundation again and again rather than rushing forward.");
+        add("ascension.technique.nine_paths_of_truth.desc", "An eccentric essence scripture that pursues truth through nine stages of Qi Gathering, refining and widening its practitioner's cultivation pathways before advancing to the 27 stages of Foundation Building.");
         add("ascension.technique.shadowless_art.name", "Shadowless Art");
         add("ascension.technique.shadowless_art.desc", "A qigong essence art that threads qi through each step until motion seems to outrun its own shadow.");
         add("ascension.technique.sword_draw_manual.name", "Sword Draw Manual");

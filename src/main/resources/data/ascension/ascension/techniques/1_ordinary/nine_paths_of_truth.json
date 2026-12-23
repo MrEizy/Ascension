@@ -22,7 +22,6 @@
   },
   "path": "ascension:foundation/essence",
   "max_realm": 2,
-  "max_minor_realm": 2,
   "on_added": [
     {
       "type": "ascension:grant_skills",
