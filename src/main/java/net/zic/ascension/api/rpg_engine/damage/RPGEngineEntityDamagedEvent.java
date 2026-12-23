@@ -26,6 +26,19 @@ public abstract class RPGEngineEntityDamagedEvent extends LivingEvent {
     }
 
     public static class Pre extends RPGEngineEntityDamagedEvent {
+        private double authorityMultiplier = 1.0D;
+
+        public void setAuthorityMultiplier(double multiplier) {
+            if (!Double.isFinite(multiplier) || multiplier <= 0.0D) {
+                throw new IllegalArgumentException("Authority multiplier must be positive and finite");
+            }
+            authorityMultiplier = multiplier;
+        }
+
+        public double getAuthorityMultiplier() {
+            return authorityMultiplier;
+        }
+
         public Pre(LivingEntity entity, DamageContainer container, RPGEngineDamageSource source) {
             super(entity, container, source, container.getNewDamage());
         }
@@ -72,10 +85,27 @@ public abstract class RPGEngineEntityDamagedEvent extends LivingEvent {
 
     public static class Post extends RPGEngineEntityDamagedEvent {
         private final LivingDamageEvent.Post original;
+        private final double authorityMultiplier;
 
         public Post(LivingDamageEvent.Post event, RPGEngineDamageSource source) {
+            this(event, source, Double.NaN);
+        }
+
+        public Post(LivingDamageEvent.Post event, RPGEngineDamageSource source, double authorityMultiplier) {
             super(event.getEntity(), null, source, event.getHealthDamage());
             original = event;
+            this.authorityMultiplier = authorityMultiplier;
+        }
+
+        public double getAuthorityMultiplier() {
+            return authorityMultiplier;
+        }
+
+        public double getAuthorityAdjustedDamage() {
+            double damage = getDamage();
+            if (!Double.isFinite(authorityMultiplier) || authorityMultiplier <= 0.0D
+                    || !Double.isFinite(damage) || damage <= 0.0D) return 0.0D;
+            return damage / Math.max(1.0D, authorityMultiplier);
         }
 
         @Override
