@@ -89,7 +89,7 @@ public class SimpleTechnique implements Technique<SimpleTechnique.Data> {
         return getCultivationLimit(path.getPathId(), path.getPath());
     }
 
-    protected @Nullable Realm getCultivationLimit(Identifier pathId, Path<?> path) {
+    public @Nullable Realm getCultivationLimit(Identifier pathId, Path<?> path) {
         if (maxRealm.isEmpty() || !cultivationPaths.contains(pathId)) return null;
         int major = maxRealm.get();
         if (major >= path.getMaxMajorRealm()) return null;

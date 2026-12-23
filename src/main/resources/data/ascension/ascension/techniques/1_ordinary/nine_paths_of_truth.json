@@ -64,6 +64,22 @@
   },
   "item_tooltip": {
     "theme": "ascension:technique_manual",
+    "theme_overrides": {
+      "colors": {
+        "accent": "#C5DDB0FF",
+        "border_top": "#E6D5A3FF",
+        "border_bottom": "#3B6854FF",
+        "background": "#0B1813EE",
+        "text": "#EDF0DFFF",
+        "muted": "#8FA99AFF"
+      },
+      "background_style": {
+        "pattern": "stars",
+        "color": "accent",
+        "alpha": 8,
+        "spacing": 9
+      }
+    },
     "template": "ascension:default_cultivation_technique",
     "rank": "ascension:ordinary"
   }

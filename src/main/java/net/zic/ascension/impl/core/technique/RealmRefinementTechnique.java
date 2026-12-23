@@ -44,7 +44,7 @@ public class RealmRefinementTechnique extends SimpleTechnique {
     public List<Refinement> refinements() { return refinements; }
 
     @Override
-    protected @Nullable Realm getCultivationLimit(Identifier pathId, Path<?> path) {
+    public @Nullable Realm getCultivationLimit(Identifier pathId, Path<?> path) {
         Realm limit = super.getCultivationLimit(pathId, path);
         if (limit == null || !(path instanceof SimplePath)) return limit;
         for (Refinement refinement : refinements) {

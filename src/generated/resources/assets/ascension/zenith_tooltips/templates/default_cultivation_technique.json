@@ -45,6 +45,14 @@
         {
           "type": "zenithlib:dynamic",
           "source": "ascension:technique_max_realm"
+        },
+        {
+          "type": "zenithlib:divider",
+          "inset": 2
+        },
+        {
+          "type": "zenithlib:dynamic",
+          "source": "ascension:technique_refinements"
         }
       ],
       "title": {
