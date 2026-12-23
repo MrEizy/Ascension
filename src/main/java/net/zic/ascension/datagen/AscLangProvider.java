@@ -825,6 +825,8 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.tooltip.technique.gains", "Gains");
         add("ascension.tooltip.technique.paths", "Cultivates");
         add("ascension.tooltip.technique.maximum_realm", "Maximum Realm");
+        add("ascension.tooltip.technique.refinements", "Realm Refinements");
+        add("ascension.tooltip.technique.refinement_stages", "%s stages");
         add("ascension.tooltip.technique.realm_limit", "Major %s, Minor %s");
         add("ascension.tooltip.technique.stat_path", "%s (%s)");
 

@@ -1629,6 +1629,8 @@
   "ascension.tooltip.technique.maximum_realm": "Maximum Realm",
   "ascension.tooltip.technique.paths": "Cultivates",
   "ascension.tooltip.technique.realm_limit": "Major %s, Minor %s",
+  "ascension.tooltip.technique.refinement_stages": "%s stages",
+  "ascension.tooltip.technique.refinements": "Realm Refinements",
   "ascension.tooltip.technique.stat_path": "%s (%s)",
   "ascension.tooltip.value.percent": "%s%%",
   "ascension.voidmarking.dimension_invalid": "§cThe marked dimension no longer exists.",
