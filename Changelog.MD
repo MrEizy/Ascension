@@ -27,6 +27,7 @@
 ### Fixes
 * Storm Scripture item is now lightning resistant
 * Added a check to stamina upkeep drain for when dual wielding skill is toggled but inactive
+* Decreased excess weapon cultivation progress gain from authority based damage scaling
 
 ### Technical Changes
 * Technique evolution can replace an existing technique even when all technique slots are occupied, preserving cultivation progress and transferring applicable skill mastery and tempering
