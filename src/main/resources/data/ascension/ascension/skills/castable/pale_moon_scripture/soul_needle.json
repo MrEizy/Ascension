@@ -1,52 +1,27 @@
 {
   "type": "ascension:active",
-  "name": {"translate": "ascension.skill.soul_needle.name"},
-  "description": {"translate": "ascension.skill.soul_needle.desc"},
+  "name": {
+    "translate": "ascension.skill.soul_needle.name"
+  },
+  "description": {
+    "translate": "ascension.skill.soul_needle.desc"
+  },
   "target": {
-    "type": "ascension:ray",
-    "range": 12.0,
-    "width": 0.3,
-    "filter": {
-      "relations": [
-        "neutral",
-        "hostile"
-      ]
-    }
+    "type": "ascension:self"
   },
   "actions": [
     {
-      "type": "ascension:damage",
-      "base": {
-        "base": 5.0,
-        "per_mastery": 0.9
-      },
-      "stats": {
-        "ascension:spirit": 0.24
-      },
-      "minimum": 1.0,
-      "maximum": 35.0,
-      "classifications": [
-        "ascension:skill",
-        "ascension:ranged",
-        "ascension:soul"
-      ],
-      "path": "ascension:foundation/soul",
-      "subject": "target"
-    },
-    {
-      "type": "ascension:particles",
-      "particle": "minecraft:soul_fire_flame",
-      "count": 16,
-      "spread": 0.4,
-      "speed": 0.05,
-      "subject": "target"
-    },
-    {
       "type": "ascension:sound",
-      "sound": "minecraft:block.amethyst_block.hit",
-      "volume": 0.6,
-      "pitch": 1.0,
-      "subject": "target"
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.55,
+      "pitch": 1.65,
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:projectile",
+      "subject": "caster",
+      "definition": "#needle",
+      "direction": "look"
     }
   ],
   "cost": {
@@ -54,8 +29,95 @@
     "amount": 5.0
   },
   "cooldown": {
-    "base": 58,
+    "base": 52,
     "per_mastery": -3,
     "minimum": 36
-  }
+  },
+  "definitions": {
+    "projectiles": {
+      "needle": {
+        "speed": {
+          "base": 1.65,
+          "per_mastery": 0.12,
+          "maximum": 2.15
+        },
+        "range": {
+          "base": 12,
+          "per_mastery": 1.5,
+          "maximum": 18
+        },
+        "gravity": 0.0,
+        "hit_radius": 0.24,
+        "pierces": 0,
+        "filter": {
+          "relations": [
+            "neutral",
+            "hostile"
+          ]
+        },
+        "flight_particle": "minecraft:end_rod",
+        "on_entity_hit": [
+          {
+            "type": "ascension:damage",
+            "base": {
+              "base": 6.0,
+              "per_mastery": 1.3
+            },
+            "stats": {
+              "ascension:spirit": {
+                "base": 0.34,
+                "per_mastery": 0.025,
+                "maximum": 0.44
+              }
+            },
+            "minimum": 1.0,
+            "classifications": [
+              "ascension:skill",
+              "ascension:projectile",
+              "ascension:ranged",
+              "ascension:soul"
+            ],
+            "path": "ascension:foundation/soul",
+            "subject": "target",
+            "damage_type": "minecraft:indirect_magic",
+            "technique": "ascension:1_ordinary/pale_moon_scripture"
+          },
+          {
+            "type": "ascension:particles",
+            "particle": "minecraft:soul_fire_flame",
+            "count": 8,
+            "spread": 0.18,
+            "speed": 0.035,
+            "subject": "target"
+          },
+          {
+            "type": "ascension:sound",
+            "sound": "minecraft:block.amethyst_block.hit",
+            "volume": 0.6,
+            "pitch": 1.45,
+            "subject": "target"
+          }
+        ],
+        "on_block_hit": [
+          {
+            "type": "ascension:particles",
+            "particle": "minecraft:end_rod",
+            "count": 5,
+            "spread": 0.14,
+            "speed": 0.025,
+            "subject": "position"
+          },
+          {
+            "type": "ascension:sound",
+            "sound": "minecraft:block.amethyst_block.hit",
+            "volume": 0.35,
+            "pitch": 1.6,
+            "subject": "position"
+          }
+        ],
+        "visual": "ascension:skill/castable/pale_moon_scripture/soul_needle/visual/needle"
+      }
+    }
+  },
+  "require_targets": false
 }
