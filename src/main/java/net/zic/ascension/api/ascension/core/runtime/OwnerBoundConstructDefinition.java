@@ -23,7 +23,8 @@ public record OwnerBoundConstructDefinition(
         List<VisualStage> visualStages,
         Optional<Interception> interception,
         List<SkillAction> onBreak,
-        List<SkillAction> onExpire
+        List<SkillAction> onExpire,
+        Optional<Movement> movement
 ) {
     public static final Codec<OwnerBoundConstructDefinition> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ScaledValue.COMPACT_CODEC.fieldOf("duration").forGetter(OwnerBoundConstructDefinition::duration),
@@ -34,10 +35,12 @@ public record OwnerBoundConstructDefinition(
             VisualStage.CODEC.listOf().optionalFieldOf("visual_stages", List.of()).forGetter(OwnerBoundConstructDefinition::visualStages),
             Interception.CODEC.optionalFieldOf("interception").forGetter(OwnerBoundConstructDefinition::interception),
             SkillAction.CODEC.listOf().optionalFieldOf("on_break", List.of()).forGetter(OwnerBoundConstructDefinition::onBreak),
-            SkillAction.CODEC.listOf().optionalFieldOf("on_expire", List.of()).forGetter(OwnerBoundConstructDefinition::onExpire)
+            SkillAction.CODEC.listOf().optionalFieldOf("on_expire", List.of()).forGetter(OwnerBoundConstructDefinition::onExpire),
+            Movement.CODEC.optionalFieldOf("movement").forGetter(OwnerBoundConstructDefinition::movement)
     ).apply(instance, OwnerBoundConstructDefinition::new));
 
     public OwnerBoundConstructDefinition {
+        movement = movement == null ? Optional.empty() : movement;
         visual = visual == null ? Optional.empty() : visual;
         visualStages = visualStages == null
                 ? List.of()
@@ -47,6 +50,15 @@ public record OwnerBoundConstructDefinition(
         interception = interception == null ? Optional.empty() : interception;
         onBreak = onBreak == null ? List.of() : List.copyOf(onBreak);
         onExpire = onExpire == null ? List.of() : List.copyOf(onExpire);
+    }
+
+    public record Movement(double followSpeed, double recallDistance, double interceptDistance, int interceptDuration) {
+        public static final Codec<Movement> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+                Codec.doubleRange(0.01D, 4.0D).optionalFieldOf("follow_speed", 0.35D).forGetter(Movement::followSpeed),
+                Codec.doubleRange(1.0D, 64.0D).optionalFieldOf("recall_distance", 12.0D).forGetter(Movement::recallDistance),
+                Codec.doubleRange(0.0D, 8.0D).optionalFieldOf("intercept_distance", 2.0D).forGetter(Movement::interceptDistance),
+                Codec.intRange(1, 40).optionalFieldOf("intercept_duration", 8).forGetter(Movement::interceptDuration)
+        ).apply(instance, Movement::new));
     }
 
     public record VisualStage(double maximumStabilityFraction, Identifier visual) {

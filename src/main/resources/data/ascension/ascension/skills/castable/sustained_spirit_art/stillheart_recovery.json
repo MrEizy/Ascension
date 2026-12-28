@@ -1,0 +1,284 @@
+{
+  "type": "ascension:active",
+  "name": {
+    "translate": "ascension.skill.stillheart_recovery.name"
+  },
+  "description": {
+    "translate": "ascension.skill.stillheart_recovery.desc"
+  },
+  "definitions": {
+    "effects": {
+      "stillheart": {
+        "stacking": "stronger_replaces",
+        "stacking_scope": "definition",
+        "max_stacks": 1,
+        "modules": [
+          {
+            "type": "ascension:resource_modifier",
+            "id": "ascension:sustained_spirit/stillheart_stamina",
+            "selector": {
+              "resources": [
+                "ascension:stamina"
+              ],
+              "operations": [
+                "ascension:consume",
+                "ascension:drain"
+              ],
+              "source": {
+                "source_tags": [
+                  "ascension:movement",
+                  "ascension:combat"
+                ]
+              }
+            },
+            "operation": "multiply_total",
+            "value": {
+              "base": -0.05,
+              "terms": [
+                {
+                  "source": {
+                    "type": "ascension:context",
+                    "key": "ascension:effect_potency"
+                  },
+                  "scale": -0.15
+                }
+              ],
+              "minimum": -0.2,
+              "maximum": 0
+            },
+            "priority": 100
+          },
+          {
+            "type": "ascension:resource_modifier",
+            "id": "ascension:sustained_spirit/stillheart_exhaustion",
+            "selector": {
+              "resources": [
+                "ascension:exhaustion"
+              ],
+              "operations": [
+                "ascension:accumulate"
+              ],
+              "source": {
+                "source_tags": [
+                  "ascension:movement",
+                  "ascension:combat"
+                ]
+              }
+            },
+            "operation": "multiply_total",
+            "value": {
+              "base": -0.04,
+              "terms": [
+                {
+                  "source": {
+                    "type": "ascension:context",
+                    "key": "ascension:effect_potency"
+                  },
+                  "scale": -0.1
+                }
+              ],
+              "minimum": -0.14,
+              "maximum": 0
+            },
+            "priority": 100
+          }
+        ]
+      }
+    }
+  },
+  "cast": {
+    "mode": "charge",
+    "minimum_ticks": 20,
+    "maximum_ticks": 60,
+    "cost": {
+      "resource": "ascension:qi",
+      "cumulative_cost": {
+        "base": 4,
+        "charge": 6
+      }
+    },
+    "movement": {
+      "horizontal_drag": 0.35,
+      "disable_sprinting": true
+    },
+    "interruption": {
+      "damage_threshold": 6,
+      "accumulation_window": 20,
+      "release_after_minimum": false
+    },
+    "stages": [
+      {
+        "particle_field": {
+          "style": "breath_flow",
+          "particles": [
+            {
+              "weight": 5,
+              "particle": "ascension:particle_field_wisp"
+            },
+            {
+              "weight": 3,
+              "particle": "ascension:particle_field_mote"
+            },
+            {
+              "weight": 1,
+              "particle": "ascension:particle_field_thread"
+            }
+          ],
+          "colours": [
+            "#C0EBF2",
+            "#E9FCFF",
+            "#91C7D8"
+          ],
+          "density": 8,
+          "radius": {
+            "min": 0.35,
+            "max": 0.75
+          },
+          "height": {
+            "min": -0.05,
+            "max": 0.12
+          },
+          "speed": {
+            "min": 0.025,
+            "max": 0.045
+          },
+          "size": {
+            "min": 0.025,
+            "max": 0.05
+          },
+          "lifetime": {
+            "min": 12,
+            "max": 20
+          },
+          "full_bright": true
+        }
+      }
+    ]
+  },
+  "target": {
+    "type": "ascension:self"
+  },
+  "require_targets": false,
+  "actions": [
+    {
+      "type": "ascension:resource",
+      "resource": "ascension:stamina",
+      "operation": "ascension:restore",
+      "source": "ascension:skill_casting",
+      "amount": {
+        "base": 8,
+        "charge": 12,
+        "per_mastery": 3,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:stat",
+              "stat": "ascension:spirit"
+            },
+            "scale": 0.45
+          }
+        ]
+      },
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:resource",
+      "resource": "ascension:exhaustion",
+      "operation": "ascension:drain",
+      "source": "ascension:skill_casting",
+      "amount": {
+        "base": 0.5,
+        "charge": 1.5
+      },
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:effect",
+      "definition": "#stillheart",
+      "duration": {
+        "base": 100,
+        "charge": 80,
+        "per_mastery": 10,
+        "maximum": 220
+      },
+      "potency": {
+        "base": 0.5,
+        "charge": 0.5,
+        "maximum": 1
+      },
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:render",
+      "kind": "ring",
+      "subject": "caster",
+      "follow": true,
+      "duration": {
+        "base": 100,
+        "charge": 80,
+        "per_mastery": 10,
+        "maximum": 220
+      },
+      "fade_in": 1,
+      "fade_out": 6,
+      "size": {
+        "radius": 0.85,
+        "width": 0.085
+      },
+      "style": {
+        "color": "#BCE9EF",
+        "alpha": 0.5
+      },
+      "audience": {
+        "targets": "tracking"
+      },
+      "offset": [
+        0,
+        0.06,
+        0
+      ],
+      "pulse": {
+        "speed": 0.12,
+        "amplitude": 0.06
+      }
+    },
+    {
+      "type": "ascension:render",
+      "kind": "column",
+      "subject": "caster",
+      "follow": true,
+      "duration": 18,
+      "fade_in": 1,
+      "fade_out": 6,
+      "size": {
+        "radius": 0.58,
+        "width": 0.08,
+        "height": 1.65
+      },
+      "style": {
+        "color": "#D9F8FF",
+        "alpha": 0.35
+      },
+      "audience": {
+        "targets": "tracking"
+      },
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.55,
+      "pitch": 0.9,
+      "subject": "caster"
+    }
+  ],
+  "cooldown": {
+    "base": 360,
+    "per_mastery": -20,
+    "minimum": 280
+  }
+}

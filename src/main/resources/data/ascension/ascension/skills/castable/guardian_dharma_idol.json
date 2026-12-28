@@ -11,8 +11,8 @@
       "idol": {
         "duration": {
           "base": 160,
-          "maximum": 340,
-          "mastery": 40.0
+          "maximum": 540,
+          "mastery": 60.0
         },
         "stability": {
           "base": 50.0,
@@ -37,11 +37,17 @@
           "mastery": 25.0
         },
         "offset": [
-          0.0,
-          0.8,
+          0.95,
+          0.35,
           -1.15
         ],
         "rotate_with_owner": true,
+        "movement": {
+          "follow_speed": 0.42,
+          "recall_distance": 12.0,
+          "intercept_distance": 1.8,
+          "intercept_duration": 8
+        },
         "interception": {
           "absorption": {
             "base": 0.65,
@@ -64,7 +70,7 @@
               "path": "ascension:foundation/soul",
               "technique": "ascension:3_heaven/guardian_dharma_manual",
               "base": {
-                "base": 1.0,
+                "base": 2,
                 "terms": [
                   {
                     "source": {
@@ -72,17 +78,16 @@
                       "key": "ascension:construct_intercepted",
                       "fallback": 0.0
                     },
-                    "scale": 0.35
+                    "scale": 0.45
                   }
                 ],
                 "mastery": 1.5
               },
               "stats": {
-                "ascension:spirit": 0.08,
+                "ascension:spirit": 0.12,
                 "ascension:strength": 0.12
               },
-              "minimum": 1.0,
-              "maximum": 45.0
+              "minimum": 1.0
             },
             {
               "type": "ascension:stagger",
@@ -142,7 +147,7 @@
           {
             "type": "ascension:particles",
             "particle": "minecraft:totem_of_undying",
-            "count": 42,
+            "count": 18,
             "spread": 1.1,
             "speed": 0.08
           },
@@ -251,7 +256,7 @@
       "type": "ascension:particles",
       "particle": "minecraft:totem_of_undying",
       "count": {
-        "base": 40.0,
+        "base": 12.0,
         "terms": [
           {
             "source": {
@@ -260,7 +265,7 @@
             "power": 2.0
           }
         ],
-        "mastery": 7.0
+        "mastery": 2.0
       },
       "spread": 1.25,
       "speed": 0.09,

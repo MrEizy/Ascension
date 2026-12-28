@@ -1,6 +1,7 @@
 package net.zic.ascension.impl.value.source;
 
 import net.zic.ascension.api.ascension.value.ScaledValue;
+import net.zic.ascension.impl.core.skill.castable.ItemManifestations;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.zic.ascension.AscensionCraft;
@@ -32,6 +33,9 @@ public final class AscensionScaledValueSourceTypes {
             TYPES.add("context", ScaledValueSources.ContextValue.CODEC);
     public static final DeferredHolder<CodecType<ScaledValue.Source>, CodecType<ScaledValue.Source>> SKILL_EFFECT =
             TYPES.add("skill_effect", ScaledValueSources.EffectValue.CODEC);
+
+    public static final DeferredHolder<CodecType<ScaledValue.Source>, CodecType<ScaledValue.Source>> HELD_MANIFESTATION_PATH_REALM_MULTIPLIER =
+            TYPES.add("held_manifestation_path_realm_multiplier", ItemManifestations.HeldPathRealmMultiplier.CODEC);
 
     private AscensionScaledValueSourceTypes() {
     }

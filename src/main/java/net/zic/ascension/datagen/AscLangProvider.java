@@ -444,6 +444,15 @@ public class AscLangProvider extends LanguageProvider {
         add("item.ascension.frost_silver_chakram", "Frost Silver Chakram");
         add("item.ascension.spiritual_stone_chakram", "Spiritual Stone Chakram");
 
+        add("ascension.item.soul_implement.sword", "Soul Sword");
+        add("ascension.item.soul_implement.blade", "Soul Blade");
+        add("ascension.item.soul_implement.spear", "Soul Spear");
+        add("ascension.item.soul_implement.axe", "Soul Axe");
+        add("ascension.item.soul_implement.mace", "Soul Mace");
+        add("ascension.item.soul_implement.fist", "Soul Gauntlet");
+        add("ascension.item.soul_implement.scythe", "Soul Scythe");
+        add("ascension.item.soul_implement.bow", "Soul Bow");
+
 
 
         //Enchantments
@@ -1236,7 +1245,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.technique.mount_hua_sword_manual.name", "Plum Blossom Sword Manual");
         add("ascension.technique.mount_hua_sword_manual.desc", "A sword manual of Mount Hua that binds breath and sword as one, its gentle, falling-petal forms hiding a killing edge just a heartbeat behind");
         add("ascension.technique.sustained_spirit_art.name", "Sustained Spirit Art");
-        add("ascension.technique.sustained_spirit_art.desc", "An ordinary soul art that draws cold spiritual energy inward, quieting needless bodily activity to preserve nourishment and endurance");
+        add("ascension.technique.sustained_spirit_art.desc", "An ordinary soul art that draws cold spiritual energy inward to preserve nourishment, restore endurance and steady the body through inner stillness.");
         add("ascension.technique.qi_coatings_leftovers.name", "Qi Coatings Leftovers");
         add("ascension.technique.qi_coatings_leftovers.desc", "Leftover and extra skills and coatings with no home yet, kept here until we decide what to do with them.");
         add("ascension.technique.qi_coatings_dev.name", "Qi Coatings Dev");
@@ -1267,7 +1276,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.technique.groveheart_endless_spring_art.name", "Groveheart Endless Spring Art");
         add("ascension.technique.groveheart_endless_spring_art.desc", "A wood-elemental essence art that prizes growth and resilience.");
         add("ascension.technique.stillwinter_mirror_visualization.name", "Stillwinter Mirror Visualization");
-        add("ascension.technique.stillwinter_mirror_visualization.desc", "An soul scripture that cultivates by mirroring a winter lake within the mind.");
+        add("ascension.technique.stillwinter_mirror_visualization.desc", "A soul scripture that cultivates by reflecting a winter lake within the mind, turning stillness into a mirror against the world.");
         add("ascension.technique.inner_cosmos_visualization_scripture.name", "Inner Cosmos Visualization Scripture");
         add("ascension.technique.inner_cosmos_visualization_scripture.desc", "Visualise stars without end and temper the soul through the vastness of the heavens.");
         add("ascension.technique.piercing_dawn_spear_manual.name", "Piercing Dawn Spear Manual");
@@ -1419,8 +1428,10 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.dual_wield_modifier.desc", "Dual wield your goofy Fists or Blades (more to come)");
         add("ascension.skill.sustained_spirit.name", "Sustained Spirit");
         add("ascension.skill.sustained_spirit.desc", "Cold spiritual stillness suppresses wasteful movement, reducing exhaustion and stamina spent through travel");
+        add("ascension.skill.stillheart_recovery.name", "Stillheart Recovery");
+        add("ascension.skill.stillheart_recovery.desc", "Gather cold soul force before release to restore stamina, ease exhaustion and briefly reduce movement and combat costs.");
         add("ascension.skill.frostbound_stillness.name", "Frostbound Stillness");
-        add("ascension.skill.frostbound_stillness.desc", "Gather cold spiritual stillness before releasing it across nearby creatures, building frost and imposing Frozen Form.");
+        add("ascension.skill.frostbound_stillness.desc", "Unfurl a winter mirror before the soul, freezing nearby foes and catching part of the harm aimed your way.");
         add("ascension.skill.imperial_first_stance.name", "First Stance: Measured Draw");
         add("ascension.skill.imperial_first_stance.desc", "A disciplined opening cut taught to every recruit; quick, cheap, and deliberately unremarkable.");
         add("ascension.skill.imperial_second_stance.name", "Second Stance: Guarded Advance");
@@ -1444,7 +1455,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.hound_star_pursuit.name", "Canis Major: Hound-Star Pursuit");
         add("ascension.skill.hound_star_pursuit.desc", "Fix a Hound-Star mark upon a quarry; repeated marks make evasive movement increasingly demanding");
         add("ascension.skill.aquila_crossing.name", "Aquila Crossing");
-        add("ascension.skill.aquila_crossing.desc", "Follow a projected celestial line and cross rapidly toward the point held in your sight");
+        add("ascension.skill.aquila_crossing.desc", "Hold to ascend briefly and cross the heavens in successive astral steps toward your gaze");
         add("ascension.skill.scorpius_star_nail_formation.name", "Scorpius Star-Nail Formation");
         add("ascension.skill.scorpius_star_nail_formation.desc", "Plant three stellar anchors around a chosen point.");
         add("ascension.skill.sagittarius_heaven_piercing_arc.name", "Sagittarius Heaven-Piercing Arc");
@@ -1458,7 +1469,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.golden_bell_of_living_law.name", "Golden Bell of Living Law");
         add("ascension.skill.golden_bell_of_living_law.desc", "Manifest a durable Golden Bell that absorbs incoming damage.");
         add("ascension.skill.guardian_dharma_idol.name", "Guardian Dharma Idol");
-        add("ascension.skill.guardian_dharma_idol.desc", "Manifest a guardian Dharma.");
+        add("ascension.skill.guardian_dharma_idol.desc", "Manifest a guardian Dharma that follows you, intercepts incoming damage, and retaliates against attackers until its stability is exhausted.");
         add("ascension.skill.samsaras_witness.name", "Samsara's Witness");
         add("ascension.skill.samsaras_witness.desc", "The burdens witnessed along the six roads settle into an clarity of soul and body");
         add("ascension.skill.soul_reaping.name", "Soul Reaping");
@@ -1692,7 +1703,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.springwell_reserve.name", "Springwell Reserve");
         add("ascension.skill.springwell_reserve.desc", "Slow circulation reinforces the cultivator's vitality and spirit.");
         add("ascension.skill.winter_mirror_soul.name", "Winter-Mirror Soul");
-        add("ascension.skill.winter_mirror_soul.desc", "A quieted mind develops a stronger spiritual foundation.");
+        add("ascension.skill.winter_mirror_soul.desc", "A quieted mind reflects the world more clearly, reinforcing Spirit and Vitality.");
         add("ascension.skill.boundless_star_mind.name", "Boundless Star Mind");
         add("ascension.skill.boundless_star_mind.desc", "Visualising innumerable distant lights expands the reach of focus.");
         add("ascension.skill.stoneward_impact.name", "Stoneward Impact");
@@ -1704,7 +1715,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.verdant_grasp.name", "Verdant Grasp");
         add("ascension.skill.verdant_grasp.desc", "Send a wood pulse across nearby enemies.");
         add("ascension.skill.mirror_needle.name", "Mirror Needle");
-        add("ascension.skill.mirror_needle.desc", "Launch a keen sliver of spiritual force.");
+        add("ascension.skill.mirror_needle.desc", "Launch a sharp needle of frost-touched soul force.");
         add("ascension.skill.starfield_pulse.name", "Starfield Pulse");
         add("ascension.skill.starfield_pulse.desc", "Release a concentrated thread of stellar spiritual force.");
         add("ascension.skill.dawnline_thrust.name", "Dawnline Thrust");
@@ -2348,7 +2359,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.open_sky_breathing.name", "Open Sky Breathing");
         add("ascension.skill.pack_howl.desc", "A Wolf fortifies itself and nearby allies with a brief shared ward.");
         add("ascension.skill.pack_howl.name", "Pack Howl");
-        add("ascension.skill.pale_moon.desc", "Circulate soul force in cool lunar cycles.");
+        add("ascension.skill.pale_moon.desc", "Circulate soul force in moonlit spirals, refining spiritual clarity.");
         add("ascension.skill.pale_moon.name", "Pale Moon Meditation");
         add("ascension.skill.paralyzing_touch.desc", "Disrupts a target's movement for a brief moment using paralysis.");
         add("ascension.skill.paralyzing_touch.name", "Paralyzing Touch");
@@ -2372,17 +2383,17 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.skyward_pulse.name", "Skyward Pulse");
         add("ascension.skill.soul_forged_meditation.desc", "Temper soul force until intent itself takes on the edge, weight, and permanence of a weapon.");
         add("ascension.skill.soul_forged_meditation.name", "Soul-Forged Meditation");
-        add("ascension.skill.soul_implement.desc", "Shape soul force into a temporary weapon-edge and drive it through the target.");
+        add("ascension.skill.soul_implement.desc", "Manifest a spiritual weapon in your empty main hand. Cast again to dismiss it.");
         add("ascension.skill.soul_implement.name", "Soul Implement");
-        add("ascension.skill.soul_needle.desc", "Compress soul force into a needle-thin spiritual attack.");
+        add("ascension.skill.soul_needle.desc", "Launch a fine needle of soul force that strikes the first creature in its path.");
         add("ascension.skill.soul_needle.name", "Soul Needle");
-        add("ascension.skill.soul_shift.desc", "Slip a short distance as the soul briefly pulls the body around.");
+        add("ascension.skill.soul_shift.desc", "Slip a short distance in the direction of your gaze, leaving a fading lunar trace behind.");
         add("ascension.skill.soul_shift.name", "Soul Shift");
-        add("ascension.skill.soul_suppression.desc", "Press outward with spiritual pressure, bruising hostile souls and draining their stamina.");
+        add("ascension.skill.soul_suppression.desc", "Release a pulse of lunar pressure, damaging nearby souls, draining stamina and briefly hindering movement.");
         add("ascension.skill.soul_suppression.name", "Soul Suppression");
         add("ascension.skill.soul_tempered_edge.desc", "Weapon intent bleeds into each attack, reinforcing your physical force with soul pressure.");
         add("ascension.skill.soul_tempered_edge.name", "Soul-Tempered Edge");
-        add("ascension.skill.soul_weapon_immolation.desc", "Burn the forged soul-weapon into a single violent release, sacrificing efficiency for overwhelming spiritual force.");
+        add("ascension.skill.soul_weapon_immolation.desc", "Sacrifice your manifested Soul Implement to unleash a wave of spiritual force.");
         add("ascension.skill.soul_weapon_immolation.name", "Soul Weapon Immolation");
         add("ascension.skill.spatial_crossing.desc", "An Enderman folds a short distance and strikes its target.");
         add("ascension.skill.spatial_crossing.name", "Spatial Crossing");

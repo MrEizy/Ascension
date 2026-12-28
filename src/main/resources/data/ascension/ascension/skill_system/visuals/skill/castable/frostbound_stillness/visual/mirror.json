@@ -1,0 +1,111 @@
+{
+  "elements": [
+    {
+      "type": "ascension:ring",
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "radius": 0.6,
+      "segments": 48,
+      "tint": [
+        55,
+        100,
+        150,
+        28
+      ],
+      "secondary_tint": [
+        150,
+        215,
+        245,
+        55
+      ],
+      "line_width": 1.0,
+      "no_depth": false,
+      "filled": true,
+      "inner_radius": 0
+    },
+    {
+      "type": "ascension:ring",
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "radius": 0.65,
+      "segments": 48,
+      "tint": [
+        90,
+        135,
+        195,
+        160
+      ],
+      "secondary_tint": [
+        202,
+        244,
+        255,
+        235
+      ],
+      "line_width": 2.4,
+      "no_depth": false
+    },
+    {
+      "type": "ascension:ring",
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "radius": 0.53,
+      "segments": 48,
+      "tint": [
+        95,
+        145,
+        195,
+        90
+      ],
+      "secondary_tint": [
+        165,
+        225,
+        250,
+        185
+      ],
+      "line_width": 1.2,
+      "no_depth": false
+    },
+    {
+      "type": "ascension:ring",
+      "rotation": [
+        90,
+        0,
+        0
+      ],
+      "radius": 0.72,
+      "segments": 6,
+      "tint": [
+        85,
+        125,
+        170,
+        100
+      ],
+      "secondary_tint": [
+        220,
+        249,
+        255,
+        195
+      ],
+      "line_width": 1.4,
+      "no_depth": false
+    },
+    {
+      "type": "ascension:particles",
+      "radius": 0.38,
+      "height": 0.35,
+      "length": 0.05,
+      "count": 1,
+      "interval": 6,
+      "particle": "minecraft:snowflake"
+    }
+  ]
+}

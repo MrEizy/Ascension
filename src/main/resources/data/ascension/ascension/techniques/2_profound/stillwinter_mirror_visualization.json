@@ -59,6 +59,22 @@
   "item_tooltip": {
     "theme": "ascension:technique_manual",
     "template": "ascension:default_cultivation_technique",
-    "rank": "ascension:profound"
+    "rank": "ascension:profound",
+    "theme_overrides": {
+      "colors": {
+        "accent": "#C4ECFFFF",
+        "border_top": "#F1FCFFFF",
+        "border_bottom": "#527DA6FF",
+        "background": "#0B1929EE",
+        "text": "#E9F5FFFF",
+        "muted": "#91B1C8FF"
+      },
+      "background_style": {
+        "pattern": "stars",
+        "color": "accent",
+        "alpha": 10,
+        "spacing": 11
+      }
+    }
   }
 }

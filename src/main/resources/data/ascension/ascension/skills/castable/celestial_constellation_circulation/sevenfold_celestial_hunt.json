@@ -23,13 +23,6 @@
         },
         "on_enter": [
           {
-            "type": "ascension:particles",
-            "particle": "minecraft:enchant",
-            "count": 18,
-            "spread": 0.7,
-            "speed": 0.05
-          },
-          {
             "type": "ascension:sound",
             "sound": "minecraft:block.beacon.ambient",
             "volume": 0.6,
@@ -102,24 +95,9 @@
             "duration": 30,
             "potency": 1.5,
             "definition": "ascension:skill/castable/celestial_constellation_circulation/scorpius_star_nail_formation/effect/star_nail_drag"
-          },
-          {
-            "type": "ascension:particles",
-            "particle": "minecraft:end_rod",
-            "count": 6,
-            "spread": 0.35,
-            "speed": 0.02
           }
         ],
-        "on_exit": [
-          {
-            "type": "ascension:particles",
-            "particle": "minecraft:reverse_portal",
-            "count": 10,
-            "spread": 0.4,
-            "speed": 0.03
-          }
-        ],
+        "on_exit": [],
         "visual": "ascension:skill/castable/celestial_constellation_circulation/sevenfold_celestial_hunt/visual/field_visual",
         "on_expire": [
           {
@@ -185,18 +163,6 @@
             "duration": 24,
             "subject": "target",
             "visual": "ascension:skill/castable/celestial_constellation_circulation/sevenfold_celestial_hunt/visual/collapse"
-          },
-          {
-            "type": "ascension:particles",
-            "particle": "minecraft:flash",
-            "count": 1.0
-          },
-          {
-            "type": "ascension:particles",
-            "particle": "minecraft:end_rod",
-            "count": 34.0,
-            "spread": 1.1,
-            "speed": 0.12
           },
           {
             "type": "ascension:sound",
@@ -384,14 +350,6 @@
       "type": "ascension:network",
       "action": "apply",
       "definition": "#network",
-      "subject": "position"
-    },
-    {
-      "type": "ascension:particles",
-      "particle": "minecraft:enchant",
-      "count": 96,
-      "spread": 3.0,
-      "speed": 0.08,
       "subject": "position"
     },
     {

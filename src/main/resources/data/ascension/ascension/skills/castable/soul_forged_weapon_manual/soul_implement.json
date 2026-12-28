@@ -1,54 +1,641 @@
 {
-  "type": "ascension:active",
-  "name": {"translate": "ascension.skill.soul_implement.name"},
-  "description": {"translate": "ascension.skill.soul_implement.desc"},
+  "type": "ascension:active_advanced",
+  "name": {
+    "translate": "ascension.skill.soul_implement.name"
+  },
+  "description": {
+    "translate": "ascension.skill.soul_implement.desc"
+  },
   "target": {
-    "type": "ascension:ray",
-    "range": 7.0,
-    "width": 0.7,
-    "filter": {
-      "relations": [
-        "neutral",
-        "hostile"
-      ]
-    }
+    "type": "ascension:self"
   },
   "actions": [
     {
-      "type": "ascension:damage",
-      "base": {
-        "base": 10.0,
-        "per_mastery": 1.5
+      "type": "ascension:conditional",
+      "condition": {
+        "type": "ascension:holding_manifested_item",
+        "id": "ascension:soul_implement"
       },
-      "stats": {
-        "ascension:spirit": 0.24,
-        "ascension:strength": 0.12
-      },
-      "minimum": 1.0,
-      "maximum": 70.0,
-      "classifications": [
-        "ascension:skill",
-        "ascension:melee",
-        "ascension:soul",
-        "ascension:weapon"
+      "if_true": [
+        {
+          "type": "ascension:remove_manifested_item",
+          "id": "ascension:soul_implement"
+        }
       ],
-      "path": "ascension:foundation/soul",
-      "subject": "target"
+      "if_false": [
+        {
+          "type": "ascension:manifest_item",
+          "id": "ascension:soul_implement",
+          "item": {
+            "id": "minecraft:diamond_sword",
+            "count": 1,
+            "components": {
+              "minecraft:item_model": "ascension:soul_implement/sword",
+              "minecraft:custom_name": {
+                "translate": "ascension.item.soul_implement.sword",
+                "color": "light_purple",
+                "italic": false
+              },
+              "minecraft:unbreakable": {}
+            }
+          },
+          "modifiers": [
+            {
+              "attribute": "minecraft:attack_damage",
+              "id": "ascension:manifestation/weapon_damage",
+              "amount": {
+                "base": 12,
+                "terms": [
+                  {
+                    "source": {
+                      "type": "ascension:stat",
+                      "stat": "ascension:spirit"
+                    },
+                    "scale": 1.2
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:stat",
+                      "stat": "ascension:strength"
+                    },
+                    "scale": 0.35
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:path_realm_multiplier",
+                      "path": "ascension:weapon/sword",
+                      "bonus_per_major_realm": 0.65,
+                      "bonus_per_minor_realm": 0.15
+                    },
+                    "operation": "multiply"
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:mastery"
+                    },
+                    "scale": 0.015,
+                    "offset": 0.985,
+                    "operation": "multiply"
+                  }
+                ],
+                "minimum": 0
+              }
+            }
+          ],
+          "variants": [
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/blade_cultivation"
+              },
+              "item": {
+                "id": "ascension:diamond_blade",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/blade",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.blade",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 12,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/blade",
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
+                        },
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
+                      }
+                    ],
+                    "minimum": 0
+                  }
+                }
+              ],
+              "path": "ascension:weapon/blade"
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/spear_cultivation"
+              },
+              "item": {
+                "id": "minecraft:diamond_spear",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/spear",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.spear",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 12,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/spear",
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
+                        },
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
+                      }
+                    ],
+                    "minimum": 0
+                  }
+                }
+              ],
+              "path": "ascension:weapon/spear"
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/axe_cultivation"
+              },
+              "item": {
+                "id": "minecraft:diamond_axe",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/axe",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.axe",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 12,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/axe",
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
+                        },
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
+                      }
+                    ],
+                    "minimum": 0
+                  }
+                }
+              ],
+              "path": "ascension:weapon/axe"
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/mace_cultivation"
+              },
+              "item": {
+                "id": "minecraft:mace",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/mace",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.mace",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 12,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/mace",
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
+                        },
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
+                      }
+                    ],
+                    "minimum": 0
+                  }
+                }
+              ],
+              "path": "ascension:weapon/mace"
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/fist_cultivation"
+              },
+              "item": {
+                "id": "ascension:cloth_fist_wraps",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/fist",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.fist",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 16,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/fist",
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
+                        },
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
+                      }
+                    ],
+                    "minimum": 0
+                  }
+                }
+              ],
+              "path": "ascension:weapon/fist"
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/scythe_cultivation"
+              },
+              "item": {
+                "id": "ascension:diamond_scythe",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/scythe",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.scythe",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 12,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/scythe",
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
+                        },
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
+                      }
+                    ],
+                    "minimum": 0
+                  }
+                }
+              ],
+              "path": "ascension:weapon/scythe"
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/bow_cultivation"
+              },
+              "item": {
+                "id": "minecraft:bow",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/bow",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.bow",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "enchantments": [
+                {
+                  "enchantment": "minecraft:power",
+                  "level": {
+                    "base": 1,
+                    "per_mastery": 0.15,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/bow",
+                          "bonus_per_major_realm": 0.2,
+                          "bonus_per_minor_realm": 0.08
+                        },
+                        "operation": "add",
+                        "scale": 3,
+                        "offset": -3
+                      }
+                    ],
+                    "minimum": 1,
+                    "maximum": 5
+                  }
+                }
+              ],
+              "path": "ascension:weapon/bow",
+              "projectile_bonus": {
+                "base": 12,
+                "terms": [
+                  {
+                    "source": {
+                      "type": "ascension:stat",
+                      "stat": "ascension:spirit"
+                    },
+                    "scale": 1.2
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:stat",
+                      "stat": "ascension:strength"
+                    },
+                    "scale": 0.15
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:path_realm_multiplier",
+                      "path": "ascension:weapon/bow",
+                      "bonus_per_major_realm": 0.65,
+                      "bonus_per_minor_realm": 0.15
+                    },
+                    "operation": "multiply"
+                  },
+                  {
+                    "source": {
+                      "type": "ascension:mastery"
+                    },
+                    "scale": 0.015,
+                    "offset": 0.985,
+                    "operation": "multiply"
+                  }
+                ],
+                "minimum": 0
+              }
+            },
+            {
+              "condition": {
+                "type": "ascension:skill_enabled",
+                "skill": "ascension:passive/sword_cultivation"
+              },
+              "item": {
+                "id": "minecraft:diamond_sword",
+                "count": 1,
+                "components": {
+                  "minecraft:item_model": "ascension:soul_implement/sword",
+                  "minecraft:custom_name": {
+                    "translate": "ascension.item.soul_implement.sword",
+                    "color": "light_purple",
+                    "italic": false
+                  },
+                  "minecraft:unbreakable": {}
+                }
+              },
+              "modifiers": [
+                {
+                  "attribute": "minecraft:attack_damage",
+                  "id": "ascension:manifestation/weapon_damage",
+                  "amount": {
+                    "base": 12,
+                    "terms": [
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:spirit"
+                        },
+                        "scale": 1.2
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:stat",
+                          "stat": "ascension:strength"
+                        },
+                        "scale": 0.35
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:path_realm_multiplier",
+                          "path": "ascension:weapon/sword",
+                          "bonus_per_major_realm": 0.65,
+                          "bonus_per_minor_realm": 0.15
+                        },
+                        "operation": "multiply"
+                      },
+                      {
+                        "source": {
+                          "type": "ascension:mastery"
+                        },
+                        "scale": 0.015,
+                        "offset": 0.985,
+                        "operation": "multiply"
+                      }
+                    ],
+                    "minimum": 0
+                  }
+                }
+              ],
+              "path": "ascension:weapon/sword"
+            }
+          ],
+          "path": "ascension:weapon/sword"
+        }
+      ]
     },
     {
-      "type": "ascension:particles",
-      "particle": "minecraft:soul_fire_flame",
-      "count": 16,
-      "spread": 0.4,
-      "speed": 0.05,
-      "subject": "target"
+      "type": "ascension:render",
+      "kind": "wave",
+      "subject": "caster",
+      "follow": false,
+      "duration": 18,
+      "fade_in": 1,
+      "fade_out": 8,
+      "size": {
+        "radius": 1.5
+      },
+      "style": {
+        "color": "#B6A0F5",
+        "air": true
+      },
+      "wave_speed": 9.0,
+      "audience": {
+        "targets": "tracking"
+      }
     },
     {
       "type": "ascension:sound",
-      "sound": "minecraft:entity.player.attack.sweep",
-      "volume": 0.6,
-      "pitch": 1.0,
-      "subject": "target"
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.7,
+      "pitch": 0.8,
+      "subject": "caster"
     }
   ],
   "cost": {
@@ -56,8 +643,31 @@
     "amount": 9.0
   },
   "cooldown": {
-    "base": 76,
-    "per_mastery": -4,
-    "minimum": 48
-  }
+    "base": 20
+  },
+  "cast_requirements": [
+    {
+      "condition": {
+        "type": "ascension:any_of",
+        "conditions": [
+          {
+            "type": "ascension:holding_manifested_item",
+            "id": "ascension:soul_implement"
+          },
+          {
+            "type": "ascension:empty_main_hand"
+          }
+        ]
+      },
+      "message": {
+        "text": "Empty your main hand to manifest a soul weapon."
+      }
+    }
+  ],
+  "on_remove": [
+    {
+      "type": "ascension:remove_manifested_item",
+      "id": "ascension:soul_implement"
+    }
+  ]
 }

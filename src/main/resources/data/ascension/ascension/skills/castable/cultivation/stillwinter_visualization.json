@@ -29,10 +29,11 @@
             }
           ],
           "colours": [
-            "#86D8FF",
-            "#E5F7FF"
+            "#A1CEE9",
+            "#F0FCFF",
+            "#759FCA"
           ],
-          "density": 11,
+          "density": 10,
           "radius": {
             "min": 0.55,
             "max": 1.05

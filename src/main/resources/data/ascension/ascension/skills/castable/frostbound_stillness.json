@@ -79,6 +79,179 @@
           }
         ],
         "max_stacks": 1
+      },
+      "mirror_resonance": {
+        "stacking": "stack",
+        "stacking_scope": "source_entity_and_skill",
+        "max_stacks": 3,
+        "modules": [
+          {
+            "type": "ascension:particle_aura",
+            "particle": "minecraft:snowflake",
+            "count": 2,
+            "spread": 0.4,
+            "speed": 0.015,
+            "interval": 10
+          }
+        ]
+      }
+    },
+    "constructs": {
+      "winter_mirror": {
+        "duration": {
+          "base": 90,
+          "charge": 100,
+          "per_mastery": 8,
+          "terms": [
+            {
+              "source": {
+                "type": "ascension:stat",
+                "stat": "ascension:spirit"
+              },
+              "scale": 0.12
+            }
+          ],
+          "maximum": 260
+        },
+        "stability": {
+          "base": 24,
+          "charge": 22,
+          "per_mastery": 7,
+          "terms": [
+            {
+              "source": {
+                "type": "ascension:stat",
+                "stat": "ascension:spirit"
+              },
+              "scale": 0.95
+            },
+            {
+              "source": {
+                "type": "ascension:stat",
+                "stat": "ascension:vitality"
+              },
+              "scale": 0.6
+            }
+          ],
+          "minimum": 24
+        },
+        "offset": [
+          0.7,
+          1.15,
+          0.95
+        ],
+        "rotate_with_owner": true,
+        "movement": {
+          "follow_speed": 0.55,
+          "recall_distance": 10.0,
+          "intercept_distance": 0.8,
+          "intercept_duration": 6
+        },
+        "visual": "ascension:stillwinter_mirror",
+        "interception": {
+          "absorption": {
+            "base": 0.3,
+            "charge": 0.18,
+            "per_mastery": 0.028,
+            "maximum": 0.58
+          },
+          "stability_cost": 1,
+          "overflow": true,
+          "priority": 50,
+          "filter": {
+            "exclude_classifications": [
+              "ascension:construct"
+            ],
+            "exclude_damage_types": [
+              "minecraft:fall",
+              "minecraft:freeze",
+              "minecraft:drown",
+              "minecraft:starve",
+              "minecraft:out_of_world",
+              "minecraft:in_wall",
+              "minecraft:cramming",
+              "minecraft:in_fire",
+              "minecraft:on_fire",
+              "minecraft:lava",
+              "minecraft:hot_floor"
+            ]
+          },
+          "projectile_response": "deflect",
+          "on_intercept": [
+            {
+              "type": "ascension:effect",
+              "subject": "caster",
+              "definition": "#mirror_resonance",
+              "duration": 140,
+              "potency": 1
+            },
+            {
+              "type": "ascension:render",
+              "kind": "ring",
+              "subject": "caster",
+              "duration": 12,
+              "fade_in": 1,
+              "fade_out": 8,
+              "size": {
+                "radius": 0.83,
+                "width": 0.075
+              },
+              "style": {
+                "color": "#D6F7FF",
+                "alpha": 0.65
+              },
+              "audience": {
+                "targets": "tracking"
+              },
+              "offset": [
+                0,
+                0.13,
+                0
+              ]
+            },
+            {
+              "type": "ascension:sound",
+              "sound": "minecraft:block.amethyst_block.hit",
+              "volume": 0.45,
+              "pitch": 1.55,
+              "subject": "caster"
+            }
+          ]
+        },
+        "on_break": [
+          {
+            "type": "ascension:particles",
+            "particle": "minecraft:snowflake",
+            "count": 16,
+            "spread": 0.42,
+            "speed": 0.07,
+            "subject": "position"
+          },
+          {
+            "type": "ascension:sound",
+            "sound": "minecraft:block.glass.break",
+            "volume": 0.65,
+            "pitch": 1.2,
+            "subject": "position"
+          }
+        ],
+        "on_expire": [
+          {
+            "type": "ascension:particles",
+            "particle": "minecraft:snowflake",
+            "count": 6,
+            "spread": 0.3,
+            "speed": 0.025,
+            "subject": "position"
+          },
+          {
+            "type": "ascension:sound",
+            "sound": "minecraft:block.amethyst_block.chime",
+            "volume": 0.35,
+            "pitch": 0.8,
+            "subject": "position"
+          }
+        ]
       }
     }
   },
@@ -109,7 +282,51 @@
       "damage_threshold": 8.0,
       "accumulation_window": 20,
       "release_after_minimum": false
-    }
+    },
+    "stages": [
+      {
+        "particle_field": {
+          "style": "breath_flow",
+          "particles": [
+            {
+              "weight": 6,
+              "particle": "ascension:particle_field_mote"
+            },
+            {
+              "weight": 4,
+              "particle": "ascension:particle_field_wisp"
+            }
+          ],
+          "colours": [
+            "#ABDDF7",
+            "#E5F7FF",
+            "#769FCA"
+          ],
+          "density": 8,
+          "radius": {
+            "min": 0.55,
+            "max": 1.05
+          },
+          "height": {
+            "min": -0.1,
+            "max": 0.12
+          },
+          "speed": {
+            "min": 0.035,
+            "max": 0.055
+          },
+          "size": {
+            "min": 0.025,
+            "max": 0.07
+          },
+          "lifetime": {
+            "min": 12,
+            "max": 22
+          },
+          "full_bright": true
+        }
+      }
+    ]
   },
   "target": {
     "type": "ascension:radial",
@@ -128,15 +345,55 @@
   "require_targets": false,
   "actions": [
     {
+      "type": "ascension:construct",
+      "action": "remove",
+      "definition": "#winter_mirror",
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:construct",
+      "action": "apply",
+      "definition": "#winter_mirror",
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:render",
+      "kind": "wave",
+      "subject": "caster",
+      "duration": 20,
+      "fade_in": 1,
+      "fade_out": 6,
+      "size": {
+        "radius": {
+          "base": 3.5,
+          "maximum": 7.0,
+          "charge": 3.5
+        },
+        "width": 0.12
+      },
+      "style": {
+        "color": "#B5E8FF",
+        "alpha": 0.7
+      },
+      "audience": {
+        "targets": "tracking"
+      },
+      "offset": [
+        0,
+        0.06,
+        0
+      ]
+    },
+    {
       "type": "ascension:particles",
       "particle": "minecraft:snowflake",
       "count": {
-        "base": 30.0,
-        "charge": 50.0
+        "base": 12,
+        "charge": 22
       },
       "spread": {
-        "base": 1.5,
-        "charge": 2.0
+        "base": 0.6,
+        "charge": 1.1
       },
       "speed": 0.08,
       "subject": "caster"
@@ -178,8 +435,8 @@
     }
   ],
   "cooldown": {
-    "base": 100,
-    "per_mastery": -2,
-    "minimum": 90
+    "base": 360,
+    "per_mastery": -20,
+    "minimum": 280
   }
 }

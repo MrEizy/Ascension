@@ -36,6 +36,7 @@ import net.zic.ascension.client.visual.runtime.BarrierShellVisualController;
 import net.zic.ascension.client.visual.runtime.QiBarrierVisualController;
 import net.zic.ascension.client.visual.runtime.ClientRuntimeVisuals;
 import net.zic.ascension.client.visual.runtime.GuardianDharmaVisualController;
+import net.zic.ascension.client.visual.runtime.StillwinterMirrorVisualController;
 import net.zic.ascension.client.visual.runtime.WeaponSwingVisualController;
 import net.zic.ascension.client.tooltip.AscensionClientTooltipProviders;
 import net.zic.ascension.common.AscensionCreativeSections;
@@ -188,6 +189,7 @@ public class AscensionCraftClient {
                 BarrierShellVisualController.registerDefaults();
                 QiBarrierVisualController.registerDefault();
                 GuardianDharmaVisualController.registerDefault();
+                StillwinterMirrorVisualController.registerDefault();
                 WeaponSwingVisualController.registerDefault();
                 AscensionCreativeSections.register();
                 PlayerAnimations.register();

@@ -14,72 +14,35 @@
         255,
         240
       ],
-      "line_width": 3.2,
+      "line_width": 1.5,
       "no_depth": false
     },
     {
-      "type": "ascension:decal",
-      "position": "each_point",
+      "type": "ascension:sprite",
       "offset": [
         0,
-        0.035,
+        0.12,
         0
       ],
       "tint": [
-        90,
-        155,
+        175,
+        210,
         255,
-        145
+        235
       ],
       "secondary_tint": [
         255,
-        230,
-        150,
-        230
+        245,
+        210,
+        245
       ],
-      "line_width": 2.0,
-      "no_depth": false,
-      "radius": 0.52,
-      "inner_radius": 0.22,
-      "segments": 28,
-      "count": 7,
-      "spin": 0.85,
-      "pulse": 0.07,
-      "pulse_speed": 0.18
-    },
-    {
-      "type": "ascension:shell",
-      "position": "each_point",
-      "tint": [
-        100,
-        175,
-        255,
-        16
-      ],
-      "secondary_tint": [
-        255,
-        240,
-        175,
-        80
-      ],
-      "line_width": 1.0,
-      "filled": true,
-      "no_depth": false,
-      "radius": 0.38,
-      "height": 0.7,
-      "segments": 14,
-      "pulse": 0.12,
-      "pulse_speed": 0.25
-    },
-    {
-      "type": "ascension:particles",
-      "position": "each_point",
-      "radius": 0.22,
-      "height": 0.5,
-      "length": 0.018,
-      "count": 1,
-      "interval": 3,
-      "particle": "minecraft:end_rod"
+      "width": 0.42,
+      "height": 0.42,
+      "spin": 0,
+      "pulse": 0.045,
+      "pulse_speed": 0.19,
+      "texture": "ascension:vfx/constellation/star",
+      "position": "each_point"
     }
   ]
 }
