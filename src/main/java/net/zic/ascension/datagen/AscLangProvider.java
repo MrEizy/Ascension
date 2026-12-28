@@ -1281,7 +1281,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.technique.groveheart_endless_spring_art.name", "Groveheart Endless Spring Art");
         add("ascension.technique.groveheart_endless_spring_art.desc", "A wood-elemental essence art that prizes growth and resilience.");
         add("ascension.technique.stillwinter_mirror_visualization.name", "Stillwinter Mirror Visualization");
-        add("ascension.technique.stillwinter_mirror_visualization.desc", "An esoteric soul scripture that mirrors a frozen lake within the mind. Spiritual stillness becomes a mirror, and every blow it intercepts sharpens the reflection.");
+        add("ascension.technique.stillwinter_mirror_visualization.desc", "A soul scripture that cultivates by reflecting a winter lake within the mind, turning stillness into a mirror against the world.");
         add("ascension.technique.inner_cosmos_visualization_scripture.name", "Inner Cosmos Visualization Scripture");
         add("ascension.technique.inner_cosmos_visualization_scripture.desc", "Visualise stars without end and temper the soul through the vastness of the heavens.");
         add("ascension.technique.piercing_dawn_spear_manual.name", "Piercing Dawn Spear Manual");
@@ -1436,7 +1436,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.stillheart_recovery.name", "Stillheart Recovery");
         add("ascension.skill.stillheart_recovery.desc", "Gather cold soul force before release to restore stamina, ease exhaustion and briefly reduce movement and combat costs.");
         add("ascension.skill.frostbound_stillness.name", "Frostbound Stillness");
-        add("ascension.skill.frostbound_stillness.desc", "Gather winter stillness, then release a wave of frost to manifest a spiritual mirror.");
+        add("ascension.skill.frostbound_stillness.desc", "Unfurl a winter mirror before the soul, freezing nearby foes and catching part of the harm aimed your way.");
         add("ascension.skill.imperial_first_stance.name", "First Stance: Measured Draw");
         add("ascension.skill.imperial_first_stance.desc", "A disciplined opening cut taught to every recruit; quick, cheap, and deliberately unremarkable.");
         add("ascension.skill.imperial_second_stance.name", "Second Stance: Guarded Advance");
@@ -1708,7 +1708,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.springwell_reserve.name", "Springwell Reserve");
         add("ascension.skill.springwell_reserve.desc", "Slow circulation reinforces the cultivator's vitality and spirit.");
         add("ascension.skill.winter_mirror_soul.name", "Winter-Mirror Soul");
-        add("ascension.skill.winter_mirror_soul.desc", "A quieted mind develops a stronger spiritual foundation.");
+        add("ascension.skill.winter_mirror_soul.desc", "A quieted mind reflects the world more clearly, reinforcing Spirit and Vitality.");
         add("ascension.skill.boundless_star_mind.name", "Boundless Star Mind");
         add("ascension.skill.boundless_star_mind.desc", "Visualising innumerable distant lights expands the reach of focus.");
         add("ascension.skill.stoneward_impact.name", "Stoneward Impact");
@@ -1720,7 +1720,7 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.skill.verdant_grasp.name", "Verdant Grasp");
         add("ascension.skill.verdant_grasp.desc", "Send a wood pulse across nearby enemies.");
         add("ascension.skill.mirror_needle.name", "Mirror Needle");
-        add("ascension.skill.mirror_needle.desc", "Launch a sliver of frozen spiritual force. Each stack of mirror resonance empowers its damage and frost buildup for a short time.");
+        add("ascension.skill.mirror_needle.desc", "Launch a sharp needle of frost-touched soul force.");
         add("ascension.skill.starfield_pulse.name", "Starfield Pulse");
         add("ascension.skill.starfield_pulse.desc", "Release a concentrated thread of stellar spiritual force.");
         add("ascension.skill.dawnline_thrust.name", "Dawnline Thrust");

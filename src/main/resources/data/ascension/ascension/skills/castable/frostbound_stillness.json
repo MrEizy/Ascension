@@ -99,52 +99,61 @@
     "constructs": {
       "winter_mirror": {
         "duration": {
-          "base": 60,
-          "charge": 60,
-          "per_mastery": 5,
-          "maximum": 140
-        },
-        "stability": {
-          "base": 18,
-          "charge": 18,
-          "per_mastery": 6,
+          "base": 90,
+          "charge": 100,
+          "per_mastery": 8,
           "terms": [
             {
               "source": {
                 "type": "ascension:stat",
                 "stat": "ascension:spirit"
               },
-              "scale": 0.75
+              "scale": 0.12
+            }
+          ],
+          "maximum": 260
+        },
+        "stability": {
+          "base": 24,
+          "charge": 22,
+          "per_mastery": 7,
+          "terms": [
+            {
+              "source": {
+                "type": "ascension:stat",
+                "stat": "ascension:spirit"
+              },
+              "scale": 0.95
             },
             {
               "source": {
                 "type": "ascension:stat",
                 "stat": "ascension:vitality"
               },
-              "scale": 0.45
+              "scale": 0.6
             }
           ],
-          "minimum": 18
+          "minimum": 24
         },
         "offset": [
-          0.95,
-          1.1,
-          0.15
+          0.7,
+          1.15,
+          0.95
         ],
         "rotate_with_owner": true,
         "movement": {
-          "follow_speed": 0.6,
-          "recall_distance": 10,
-          "intercept_distance": 0.65,
-          "intercept_duration": 5
+          "follow_speed": 0.55,
+          "recall_distance": 10.0,
+          "intercept_distance": 0.8,
+          "intercept_duration": 6
         },
-        "visual": "ascension:skill/castable/frostbound_stillness/visual/mirror",
+        "visual": "ascension:stillwinter_mirror",
         "interception": {
           "absorption": {
-            "base": 0.25,
-            "charge": 0.15,
-            "per_mastery": 0.025,
-            "maximum": 0.5
+            "base": 0.3,
+            "charge": 0.18,
+            "per_mastery": 0.028,
+            "maximum": 0.58
           },
           "stability_cost": 1,
           "overflow": true,
@@ -173,16 +182,16 @@
               "type": "ascension:effect",
               "subject": "caster",
               "definition": "#mirror_resonance",
-              "duration": 120,
+              "duration": 140,
               "potency": 1
             },
             {
               "type": "ascension:render",
               "kind": "ring",
               "subject": "caster",
-              "duration": 9,
+              "duration": 12,
               "fade_in": 1,
-              "fade_out": 6,
+              "fade_out": 8,
               "size": {
                 "radius": 0.83,
                 "width": 0.075
