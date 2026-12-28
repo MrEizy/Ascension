@@ -7,51 +7,43 @@
     "translate": "ascension.skill.mirror_needle.desc"
   },
   "target": {
-    "type": "ascension:ray",
-    "range": 15,
-    "width": 0.55,
-    "filter": {
-      "relations": [
-        "neutral",
-        "hostile"
-      ]
-    }
+    "type": "ascension:self"
   },
   "actions": [
     {
-      "type": "ascension:damage",
-      "base": {
-        "base": 10,
-        "per_mastery": 0.65
-      },
-      "stats": {
-        "ascension:spirit": 0.22
-      },
-      "minimum": 1,
-      "maximum": 48,
-      "classifications": [
-        "ascension:skill",
-        "ascension:ranged",
-        "ascension:soul",
-        "ascension:ice"
-      ],
-      "path": "ascension:foundation/soul",
-      "subject": "target"
-    },
-    {
-      "type": "ascension:particles",
-      "particle": "minecraft:snowflake",
-      "count": 16,
-      "spread": 0.55,
-      "speed": 0.045,
-      "subject": "target"
+      "type": "ascension:variable",
+      "variable": "ascension:stillwinter_resonance",
+      "operation": "set",
+      "value": {
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:skill_effect",
+              "effect": "ascension:skill/castable/frostbound_stillness/effect/mirror_resonance",
+              "source_skill": "ascension:castable/frostbound_stillness",
+              "owner_scoped": true,
+              "metric": "stacks",
+              "aggregation": "sum"
+            },
+            "scale": 1
+          }
+        ],
+        "minimum": 0,
+        "maximum": 3
+      }
     },
     {
       "type": "ascension:sound",
-      "sound": "minecraft:block.glass.break",
+      "sound": "minecraft:block.amethyst_block.chime",
       "volume": 0.6,
-      "pitch": 1.0,
-      "subject": "target"
+      "pitch": 1.15,
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:projectile",
+      "subject": "caster",
+      "definition": "#needle",
+      "direction": "look"
     }
   ],
   "cost": {
@@ -59,8 +51,136 @@
     "amount": 9
   },
   "cooldown": {
-    "base": 92,
+    "base": 80,
     "per_mastery": -3,
-    "minimum": 74
-  }
+    "minimum": 68
+  },
+  "definitions": {
+    "projectiles": {
+      "needle": {
+        "speed": {
+          "base": 1.75,
+          "per_mastery": 0.12,
+          "maximum": 2.23
+        },
+        "range": {
+          "base": 15,
+          "per_mastery": 1.5,
+          "maximum": 21
+        },
+        "gravity": 0.0,
+        "hit_radius": 0.28,
+        "pierces": 0,
+        "filter": {
+          "relations": [
+            "neutral",
+            "hostile"
+          ]
+        },
+        "flight_particle": "minecraft:snowflake",
+        "on_entity_hit": [
+          {
+            "type": "ascension:damage",
+            "base": {
+              "base": 10,
+              "per_mastery": 1.8,
+              "terms": [
+                {
+                  "source": {
+                    "type": "ascension:context",
+                    "key": "ascension:stillwinter_resonance",
+                    "fallback": 0
+                  },
+                  "scale": 3
+                }
+              ]
+            },
+            "stats": {
+              "ascension:spirit": {
+                "base": 0.42,
+                "per_mastery": 0.025,
+                "terms": [
+                  {
+                    "source": {
+                      "type": "ascension:context",
+                      "key": "ascension:stillwinter_resonance",
+                      "fallback": 0
+                    },
+                    "scale": 0.1
+                  }
+                ],
+                "maximum": 0.82
+              }
+            },
+            "minimum": 1.0,
+            "classifications": [
+              "ascension:skill",
+              "ascension:projectile",
+              "ascension:ranged",
+              "ascension:soul",
+              "ascension:ice"
+            ],
+            "path": "ascension:foundation/soul",
+            "subject": "target",
+            "damage_type": "minecraft:indirect_magic",
+            "technique": "ascension:2_profound/stillwinter_mirror_visualization"
+          },
+          {
+            "type": "ascension:particles",
+            "particle": "minecraft:snowflake",
+            "count": 10,
+            "spread": 0.23,
+            "speed": 0.045,
+            "subject": "target"
+          },
+          {
+            "type": "ascension:sound",
+            "sound": "minecraft:block.glass.break",
+            "volume": 0.45,
+            "pitch": 1.5,
+            "subject": "target"
+          },
+          {
+            "type": "ascension:buildup",
+            "channel": "ascension:frozen",
+            "amount": {
+              "base": 0.1,
+              "terms": [
+                {
+                  "source": {
+                    "type": "ascension:context",
+                    "key": "ascension:stillwinter_resonance",
+                    "fallback": 0
+                  },
+                  "scale": 0.045
+                }
+              ],
+              "maximum": 0.235
+            },
+            "decay_delay": 40,
+            "subject": "target"
+          }
+        ],
+        "on_block_hit": [
+          {
+            "type": "ascension:particles",
+            "particle": "minecraft:snowflake",
+            "count": 7,
+            "spread": 0.15,
+            "speed": 0.035,
+            "subject": "position"
+          },
+          {
+            "type": "ascension:sound",
+            "sound": "minecraft:block.amethyst_block.hit",
+            "volume": 0.35,
+            "pitch": 1.6,
+            "subject": "position"
+          }
+        ],
+        "visual": "ascension:skill/castable/new_techniques/mirror_needle/visual/needle"
+      }
+    }
+  },
+  "require_targets": false
 }
