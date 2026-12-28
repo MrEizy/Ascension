@@ -109,6 +109,11 @@ public class ModCreativeModeTabs {
             () -> CreativeModeTab.builder().icon(() -> new ItemStack(ModBlocks.BLACK_IRON_BLOCK.get()))
                     .title(Component.translatable("creativetab.ascension.blocks"))
                     .displayItems((_, output) -> {
+                        output.accept(ModBlocks.BLOODLINE_STELE);
+                        output.accept(ModBlocks.PHYSIQUE_STELE);
+                        output.accept(ModBlocks.TECHNIQUE_STELE);
+
+
                         output.accept(ModBlocks.SPIRITUAL_STONE_CLUSTER);
                         output.accept(ModBlocks.SPIRIT_VEIN);
                         output.accept(ModBlocks.JADE_BLOCK);

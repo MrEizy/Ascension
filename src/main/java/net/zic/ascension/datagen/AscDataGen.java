@@ -30,6 +30,8 @@ public class AscDataGen {
         generator.addProvider(true, new LootTableProvider(packOutput, Collections.emptySet(),
                 List.of(
                         new LootTableProvider.SubProviderEntry(AscBlockLootTableProvider::new, LootContextParamSets.BLOCK),
+                        new LootTableProvider.SubProviderEntry(AscSteleLootProvider.Blocks::new, LootContextParamSets.BLOCK),
+                        new LootTableProvider.SubProviderEntry(_ -> new AscSteleLootProvider.Tiers(), LootContextParamSets.CHEST),
                         new LootTableProvider.SubProviderEntry(AscEntityLootTableProvider::new, LootContextParamSets.ENTITY),
                         new LootTableProvider.SubProviderEntry(AscChestLootTableProvider::new, LootContextParamSets.CHEST),
                         new LootTableProvider.SubProviderEntry(_ -> new AscAddedLootTableProvider(), LootContextParamSets.ENTITY)),

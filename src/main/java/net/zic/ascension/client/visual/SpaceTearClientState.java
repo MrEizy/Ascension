@@ -11,10 +11,14 @@ import java.util.UUID;
 
 public final class SpaceTearClientState {
     private static final SpaceTearClientState INSTANCE = new SpaceTearClientState();
+
     public static final float RIP_SECONDS = 3.6F;
+
     public static final float CLOSE_SECONDS = 3.6F;
     private static final float FADE_SECONDS = 0.12F;
     private static final int MAX_TRACKED_TEARS = 32;
+
+    private static final float LONG_OPEN_SECONDS = 10.0F;
 
     private final List<Tear> tears = new ArrayList<>();
     private Identifier currentDimension;
@@ -37,9 +41,24 @@ public final class SpaceTearClientState {
 
     public void open(UUID id, Identifier dimension, Vec3 center, Vec3 facing, Vec3 upHint,
                      float radius, float durationSeconds) {
+        openGate(id, dimension, center, facing, upHint, radius, RIP_SECONDS, 0.0F, durationSeconds, false);
+    }
+
+    public void openGate(UUID id, Identifier dimension, Vec3 center, Vec3 facing, Vec3 upHint, float radius,
+                         float ripSeconds, float elapsedSeconds, float durationSeconds) {
+        openGate(id, dimension, center, facing, upHint, radius, ripSeconds, elapsedSeconds, durationSeconds, true);
+    }
+
+    private void openGate(UUID id, Identifier dimension, Vec3 center, Vec3 facing, Vec3 upHint, float radius,
+                          float ripSeconds, float elapsedSeconds, float durationSeconds, boolean resync) {
         syncDimension(dimension);
-        for (Tear tear : tears) {
+        float rip = Math.max(ripSeconds, 0.5F);
+        for (int index = 0; index < tears.size(); index++) {
+            Tear tear = tears.get(index);
             if (tear.id.equals(id)) {
+                if (resync) {
+                    tears.set(index, tear.withTiming(rip, elapsedSeconds - (System.nanoTime() - tear.createdNanos) / 1.0E9F));
+                }
                 return;
             }
         }
@@ -52,9 +71,10 @@ public final class SpaceTearClientState {
                 : upHint;
         Vec3 right = reference.cross(normal).normalize();
         Vec3 up = normal.cross(right).normalize();
-        float closeAge = Math.max(durationSeconds, RIP_SECONDS);
+        float closeAge = Math.max(durationSeconds, rip);
         float seed = (float) (Math.random() * 97.0D);
-        tears.add(new Tear(id, center, right, up, Math.max(radius, 0.25F), closeAge, seed, System.nanoTime()));
+        tears.add(new Tear(id, center, right, up, Math.max(radius, 0.25F), closeAge, seed, System.nanoTime(),
+                rip, elapsedSeconds, 1.0F));
     }
 
     public Vec3 close(UUID id) {
@@ -63,9 +83,11 @@ public final class SpaceTearClientState {
             Tear tear = tears.get(index);
             if (tear.id.equals(id)) {
                 float age = (now - tear.createdNanos) / 1.0E9F;
-                float closeAge = Math.max(age, RIP_SECONDS);
+
+                float closeAge = tear.ripSeconds <= LONG_OPEN_SECONDS
+                        ? Math.max(age, tear.ripSeconds - tear.startOffset) : age;
                 if (closeAge < tear.closeAge) {
-                    tears.set(index, tear.withCloseAge(closeAge));
+                    tears.set(index, tear.withClose(closeAge));
                 }
                 return tear.center;
             }
@@ -97,16 +119,22 @@ public final class SpaceTearClientState {
     }
 
     private record Tear(UUID id, Vec3 center, Vec3 right, Vec3 up, float radius, float closeAge, float seed,
-                        long createdNanos) {
+                        long createdNanos, float ripSeconds, float startOffset, float closeFromRip) {
 
-        private Tear withCloseAge(float newCloseAge) {
-            return new Tear(id, center, right, up, radius, newCloseAge, seed, createdNanos);
+        private Tear withClose(float newCloseAge) {
+            float from = Mth.clamp((startOffset + newCloseAge) / ripSeconds, 0.0F, 1.0F);
+            return new Tear(id, center, right, up, radius, newCloseAge, seed, createdNanos, ripSeconds, startOffset, from);
+        }
+
+        private Tear withTiming(float newRipSeconds, float newStartOffset) {
+            return new Tear(id, center, right, up, radius, closeAge, seed, createdNanos, newRipSeconds,
+                    newStartOffset, closeFromRip);
         }
 
         private Snapshot snapshot(float age) {
             float rip = age < closeAge
-                    ? Mth.clamp(age / RIP_SECONDS, 0.0F, 1.0F)
-                    : 1.0F - Mth.clamp((age - closeAge) / CLOSE_SECONDS, 0.0F, 1.0F);
+                    ? Mth.clamp((startOffset + age) / ripSeconds, 0.0F, 1.0F)
+                    : closeFromRip * (1.0F - Mth.clamp((age - closeAge) / CLOSE_SECONDS, 0.0F, 1.0F));
             float fade = Mth.clamp((closeAge + CLOSE_SECONDS - age) / FADE_SECONDS, 0.0F, 1.0F);
             return new Snapshot(center, right, up, radius, age, seed, rip, fade);
         }

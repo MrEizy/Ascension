@@ -57,6 +57,9 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
         dropSelf(ModBlocks.AUCTION_BIDDER.get());
         ModBlocks.CUSHIONS.forEach(cushion -> dropSelf(cushion.get()));
 
+
+
+
         // Ore Drop Blocks
         add(ModBlocks.BLACK_IRON_ORE.get(),
                 createOreDrop(ModBlocks.BLACK_IRON_ORE.get(), ModItems.RAW_BLACK_IRON.get()));
@@ -346,6 +349,11 @@ public class AscBlockLootTableProvider extends BlockLootSubProvider {
 
     @Override
     protected Iterable<Block> getKnownBlocks() {
-        return ModBlocks.BLOCKS.getEntries().stream().map(Holder::value)::iterator;
+        return ModBlocks.BLOCKS.getEntries().stream()
+                .map(Holder::value)
+                .filter(b -> b != ModBlocks.TECHNIQUE_STELE.get()
+                        && b != ModBlocks.PHYSIQUE_STELE.get()
+                        && b != ModBlocks.BLOODLINE_STELE.get())
+                ::iterator;
     }
 }

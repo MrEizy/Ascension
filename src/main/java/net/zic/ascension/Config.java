@@ -4,7 +4,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 
 public class Config {
-    public static AscensionCommonConfig COMMON;
+    public static AscCommonConfig COMMON;
     public static AscensionClientConfig CLIENT;
     public static AlchemyServerConfig ALCHEMY_SERVER;
     public static MobCultivationServerConfig MOB_CULTIVATION_SERVER;
@@ -21,7 +21,7 @@ public class Config {
         CULTIVATION_SPEC = cultivationBuilder.build();
 
         ModConfigSpec.Builder commonBuilder = new ModConfigSpec.Builder();
-        COMMON = new AscensionCommonConfig(commonBuilder);
+        COMMON = new AscCommonConfig(commonBuilder);
         COMMON_SPEC = commonBuilder.build();
 
 

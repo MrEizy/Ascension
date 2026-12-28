@@ -200,6 +200,9 @@ public class AscensionCraft {
         modContainer.registerConfig(ModConfig.Type.SERVER, Config.MOB_CULTIVATION_SERVER_SPEC, "ascension/Ascension-Mob-Cultivation.toml");
         modContainer.registerConfig(ModConfig.Type.SERVER, WorldProtectionConfig.SPEC, "ascension/Ascension-World-Protection.toml");
 
+        modContainer.registerConfig(ModConfig.Type.COMMON, AscCommonConfig.SPEC, "ascension/AscCommonConfig.toml");
+
+
     }
 
 
@@ -502,6 +505,11 @@ public class AscensionCraft {
                     SpaceTearClosePayload.TYPE,
                     SpaceTearClosePayload.CODEC,
                     SpaceTearClosePayload::handle
+            );
+            registrar.playToClient(
+                    InheritanceGatePayload.TYPE,
+                    InheritanceGatePayload.CODEC,
+                    InheritanceGatePayload::handle
             );
 
 

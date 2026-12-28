@@ -11,6 +11,7 @@ public class AscLangProvider extends LanguageProvider {
 
     @Override
     protected void addTranslations() {
+        addInheritance();
 
         // World preset
         add("generator.ascension.ascension", "Jianghu");
@@ -2405,5 +2406,65 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.technique.soul_forged_weapon_manual.name", "Soul Forged Weapon Manual");
         add("ascension.technique.white_lightning_ten_stage_technique.desc", "A body method that drives white martial lightning through the nervous system, burning away sluggishness while sharpening unarmed combat.");
         add("ascension.technique.white_lightning_ten_stage_technique.name", "White Lightning Ten Stages");
+    }
+
+    private void addInheritance() {
+        add("block.ascension.technique_stele", "Technique Stele");
+        add("block.ascension.physique_stele", "Physique Stele");
+        add("block.ascension.bloodline_stele", "Bloodline Stele");
+        add("ascension.inheritance.tier.ordinary", "Ordinary");
+        add("ascension.inheritance.tier.profound", "Profound");
+        add("ascension.inheritance.tier.heaven", "Heaven");
+        add("ascension.inheritance.tier.saint", "Saint");
+        add("ascension.inheritance.tier.god", "God");
+        add("ascension.inheritance.tier.heavens_path", "Heaven's Path");
+        add("ascension.inheritance.structure.example_shrine", "Ruined Shrine");
+        add("ascension.inheritance.bossbar", "[%1$s] %2$s   %3$s   Opens in %4$s");
+        add("ascension.inheritance.gate_appeared", "An Inheritance gate has appeared: [%1$s] %2$s  %3$s %4$s");
+        add("ascension.inheritance.gate_opens_in", "(opens in %1$s)");
+        add("ascension.inheritance.gate_open", "The gate to %1$s is now open!  %2$s");
+        add("ascension.inheritance.gate_collapsed", "The gate to %1$s has collapsed.");
+        add("ascension.inheritance.gate_still_opening", "The gate is still opening... %1$s remaining");
+        add("ascension.inheritance.gate_leads_nowhere", "This gate leads nowhere.");
+        add("ascension.inheritance.gate_sealed", "The dungeon is sealed.");
+        add("ascension.inheritance.dimension_full", "The Inheritance dimension is full.");
+        add("ascension.inheritance.dungeon_collapses", "The dungeon collapses around you.");
+        add("ascension.inheritance.blocker.gate_exists", "A gate already exists. Only one Inheritance gate can exist at a time.");
+        add("ascension.inheritance.blocker.rebuilding", "That structure is still being rebuilt.");
+        add("ascension.inheritance.rule.too_high", "Your cultivation is too high for this dungeon (Major Realm %1$s, limit %2$s)");
+        add("ascension.inheritance.rule.too_low", "Your cultivation is too low for this dungeon (Major Realm %1$s, needs %2$s)");
+        add("ascension.inheritance.rule.full", "This dungeon is full (%1$s players)");
+        add("ascension.inheritance.stele.silent", "The stele is silent.");
+        add("ascension.inheritance.stele.dormant", "The stele lies dormant.");
+        add("ascension.inheritance.stele.nothing_left", "The stele has nothing left to give you.");
+        add("ascension.inheritance.stele.claimed", "%1$s has claimed the inheritance of %2$s. Leave through the exit to seal it.");
+        add("ascension.inheritance.stele.received", "You have received %1$s.");
+        add("ascension.inheritance.grant.unknown_technique", "Unknown technique %1$s");
+        add("ascension.inheritance.grant.already_technique", "You already know this technique");
+        add("ascension.inheritance.grant.technique_failed", "The technique could not be learned");
+        add("ascension.inheritance.grant.no_data", "No cultivation data");
+        add("ascension.inheritance.grant.already_physique", "You already hold this physique");
+        add("ascension.inheritance.grant.physique_blocked", "Your physique cannot evolve into this one");
+        add("ascension.inheritance.grant.physique_failed", "The physique could not be taken");
+        add("ascension.inheritance.grant.unknown_bloodline", "Unknown bloodline %1$s");
+        add("ascension.inheritance.grant.bloodline_failed", "The bloodline could not be awakened");
+        add("ascension.inheritance.command.unknown_structure", "Unknown structure '%1$s'");
+        add("ascension.inheritance.command.none_ready", "No ready structure is listed under any tier");
+        add("ascension.inheritance.command.spawned_open", "Gate to %1$s opened: %2$s (open)");
+        add("ascension.inheritance.command.spawned_opening", "Gate to %1$s opened: %2$s (opens in %3$s)");
+        add("ascension.inheritance.command.no_gate", "No active gate");
+        add("ascension.inheritance.command.list_gate_open", "%1$s  %2$s  OPEN");
+        add("ascension.inheritance.command.list_gate_opening", "%1$s  %2$s  opens in %3$s");
+        add("ascension.inheritance.command.list_structure", "  %1$s [%2$s%3$s] %4$s");
+        add("ascension.inheritance.command.unlisted", ", not listed in any tier");
+        add("ascension.inheritance.command.state.ready", "ready");
+        add("ascension.inheritance.command.state.rebuilding", "rebuilding");
+        add("ascension.inheritance.command.state.unprepared", "not prepared");
+        add("ascension.inheritance.command.no_opening_gate", "No opening gate");
+        add("ascension.inheritance.command.collapsed", "Collapsed %1$s gate(s)");
+        add("ascension.inheritance.command.random_failed", "Could not place a gate (one already exists, no eligible player, or no ready structure)");
+        add("ascension.inheritance.command.reloaded", "Loaded %1$s structure definition(s)");
+        add("ascension.inheritance.command.rebuilding", "Rebuilding %1$s");
+        add("ascension.inheritance.command.cannot_enter", "Unknown, unprepared or rebuilding structure");
     }
 }

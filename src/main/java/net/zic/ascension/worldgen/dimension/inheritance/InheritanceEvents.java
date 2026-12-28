@@ -1,25 +1,17 @@
-package net.zic.ascension.worldgen.events;
+package net.zic.ascension.worldgen.dimension.inheritance;
 
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.zic.ascension.AscensionCraft;
-import net.zic.ascension.worldgen.dimension.InheritanceDimension;
+import net.zic.ascension.common.spacetear.SpaceTearService;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
-
-/**
- * Entering the Inheritance dimension puts survival players in adventure mode; leaving puts them back in survival.
- * Creative and spectator players (admins building there) are left alone.
- */
 @EventBusSubscriber(modid = AscensionCraft.MOD_ID)
 public final class InheritanceEvents {
-    private static final Set<UUID> FORCED = new HashSet<>();
-
     private InheritanceEvents() {
     }
 
@@ -44,28 +36,27 @@ public final class InheritanceEvents {
 
     @SubscribeEvent
     public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && InheritanceDimension.is(player.level())) {
-            enter(player);
+        if (!(event.getEntity() instanceof ServerPlayer player) || !InheritanceDimension.is(player.level())) {
+            return;
         }
+        MinecraftServer server = player.level().getServer();
+        Vec3 spawn = InheritanceCompat.worldSpawnStanding(server);
+        SpaceTearService.teleport(player, server.overworld(), spawn, player.getYRot(), 0.0F);
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        FORCED.remove(event.getEntity().getUUID());
+        InheritanceGates.playerLeft(event.getEntity().getUUID());
     }
 
     private static void enter(ServerPlayer player) {
-        GameType mode = player.gameMode.getGameModeForPlayer();
-        if (mode == GameType.SURVIVAL) {
+        if (player.gameMode.getGameModeForPlayer() == GameType.SURVIVAL) {
             player.setGameMode(GameType.ADVENTURE);
-            FORCED.add(player.getUUID());
-        } else if (mode == GameType.ADVENTURE) {
-            FORCED.add(player.getUUID());
         }
     }
 
     private static void leave(ServerPlayer player) {
-        FORCED.remove(player.getUUID());
+        InheritanceGates.playerLeft(player.getUUID());
         if (player.gameMode.getGameModeForPlayer() == GameType.ADVENTURE) {
             player.setGameMode(GameType.SURVIVAL);
         }

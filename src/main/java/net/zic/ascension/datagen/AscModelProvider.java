@@ -42,6 +42,7 @@ import net.zic.ascension.common.blocks.custom.SpiritualStoneClusterBlock;
 import net.zic.ascension.common.item.ModItems;
 import net.zic.ascension.common.item.geckolibblockitems.AlchemyFurnaceItem;
 import net.zic.ascension.common.item.weapons.ChakramTier;
+import net.zic.ascension.datagen.model.AscSteleModels;
 import org.jspecify.annotations.NullMarked;
 
 import java.util.Optional;
@@ -54,6 +55,7 @@ public class AscModelProvider extends ModelProvider {
 
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
+        AscSteleModels.register(blockModels);
 
 
 
@@ -286,11 +288,11 @@ public class AscModelProvider extends ModelProvider {
         spiritualStoneClusterModel2(blockModels);
         blockModels.blockStateOutput.accept(
                 MultiVariantGenerator.dispatch(ModBlocks.ALCHEMY_FURNACE.get(),
-                        BlockModelGenerators.plainVariant(AscensionCraft.prefix("block/alchemy_furnace")))
+                                BlockModelGenerators.plainVariant(AscensionCraft.prefix("block/alchemy_furnace")))
                         .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
         blockModels.blockStateOutput.accept(
                 MultiVariantGenerator.dispatch(ModBlocks.INSIGHT_ALCHEMY_FURNACE.get(),
-                        BlockModelGenerators.plainVariant(AscensionCraft.prefix("block/alchemy_furnace")))
+                                BlockModelGenerators.plainVariant(AscensionCraft.prefix("block/alchemy_furnace")))
                         .with(BlockModelGenerators.ROTATION_HORIZONTAL_FACING));
 
         //Fluids
@@ -632,7 +634,7 @@ public class AscModelProvider extends ModelProvider {
                 .requiredTextureSlot(TextureSlot.LAYER0)
                 .build();
         template.create(model, new TextureMapping().put(TextureSlot.LAYER0,
-                new Material(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/scythes/" + name))),
+                        new Material(Identifier.fromNamespaceAndPath(AscensionCraft.MOD_ID, "item/scythes/" + name))),
                 itemModels.modelOutput);
         itemModels.itemModelOutput.accept(item, ItemModelUtils.plainModel(model),
                 new ClientItem.Properties(true, false, 1.95F));

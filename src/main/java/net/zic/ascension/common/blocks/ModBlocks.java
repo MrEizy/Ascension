@@ -30,6 +30,7 @@ import net.zic.ascension.common.blocks.crops.herbs.LilyPadHerbCropBlock;
 import net.zic.ascension.common.blocks.crops.herbs.LotusPadSupportBlock;
 import net.zic.ascension.common.blocks.crops.herbs.PodHerbBlock;
 import net.zic.ascension.common.blocks.crops.mushrooms.LingzhiMushroomBlock;
+import net.zic.ascension.common.blocks.inheritance.InheritanceSteleBlock;
 import net.zic.ascension.common.fluids.AscFluids;
 import net.zic.ascension.common.herbs.ModHerbs;
 import net.zic.ascension.common.item.ModItems;
@@ -496,6 +497,18 @@ public class ModBlocks {
     private static DeferredBlock<CushionBlockBase> registerCushion(String name) {
         return registerBlock(name, properties -> new CushionBlockBase(properties.strength(0.8f)
                 .sound(SoundType.WOOL).ignitedByLava().noOcclusion()));
+    }
+
+
+    public static final DeferredBlock<InheritanceSteleBlock> TECHNIQUE_STELE = registerStele("technique_stele", InheritanceSteleBlock.Kind.TECHNIQUE);
+    public static final DeferredBlock<InheritanceSteleBlock> PHYSIQUE_STELE = registerStele("physique_stele", InheritanceSteleBlock.Kind.PHYSIQUE);
+    public static final DeferredBlock<InheritanceSteleBlock> BLOODLINE_STELE = registerStele("bloodline_stele", InheritanceSteleBlock.Kind.BLOODLINE);
+
+    private static DeferredBlock<InheritanceSteleBlock> registerStele(String name, InheritanceSteleBlock.Kind kind) {
+        return registerBlock(name, properties -> new InheritanceSteleBlock(properties.strength(5.0f, 6.0f)
+                .sound(SoundType.DEEPSLATE).noOcclusion()
+                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                .lightLevel(state -> state.getValue(InheritanceSteleBlock.ACTIVE) ? 7 : 0), kind));
     }
 
     private static <T extends Block> DeferredBlock<T> registerBlock(String name, Function<BlockBehaviour.Properties, T> function) {
