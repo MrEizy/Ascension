@@ -1,0 +1,22 @@
+{
+  "elements": [
+    {
+      "type": "ascension:trail",
+      "tint": [
+        100,
+        165,
+        220,
+        45
+      ],
+      "secondary_tint": [
+        230,
+        250,
+        255,
+        245
+      ],
+      "line_width": 2.5,
+      "no_depth": false,
+      "history": 9
+    }
+  ]
+}
