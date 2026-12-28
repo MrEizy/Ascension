@@ -1,15 +1,71 @@
 {
   "type": "ascension:active",
-  "name": {"translate": "ascension.skill.soul_shift.name"},
-  "description": {"translate": "ascension.skill.soul_shift.desc"},
+  "name": {
+    "translate": "ascension.skill.soul_shift.name"
+  },
+  "description": {
+    "translate": "ascension.skill.soul_shift.desc"
+  },
   "actions": [
+    {
+      "type": "ascension:render",
+      "kind": "column",
+      "subject": "caster",
+      "follow": false,
+      "duration": 10,
+      "fade_in": 1,
+      "fade_out": 6,
+      "size": {
+        "radius": 0.48,
+        "width": 0.08,
+        "height": 1.7
+      },
+      "style": {
+        "color": "#A8B8FF",
+        "alpha": 0.42
+      },
+      "audience": {
+        "targets": "tracking"
+      },
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "type": "ascension:render",
+      "kind": "ring",
+      "subject": "caster",
+      "follow": false,
+      "duration": 12,
+      "fade_in": 1,
+      "fade_out": 6,
+      "size": {
+        "radius": 0.72,
+        "width": 0.08
+      },
+      "style": {
+        "color": "#DCE4FF",
+        "alpha": 0.65
+      },
+      "audience": {
+        "targets": "tracking"
+      },
+      "offset": [
+        0,
+        0.06,
+        0
+      ]
+    },
     {
       "type": "ascension:move",
       "mode": "directional",
       "direction": "look",
       "distance": {
         "base": 4.0,
-        "per_mastery": 0.35
+        "per_mastery": 0.35,
+        "maximum": 6
       },
       "include_vertical": true,
       "collision": "stop_before_collision",
@@ -17,11 +73,43 @@
       "subject": "caster"
     },
     {
+      "type": "ascension:render",
+      "kind": "ring",
+      "subject": "caster",
+      "follow": false,
+      "duration": 12,
+      "fade_in": 1,
+      "fade_out": 6,
+      "size": {
+        "radius": 0.7,
+        "width": 0.08
+      },
+      "style": {
+        "color": "#C5D4FF",
+        "alpha": 0.65
+      },
+      "audience": {
+        "targets": "tracking"
+      },
+      "offset": [
+        0,
+        0.06,
+        0
+      ]
+    },
+    {
       "type": "ascension:particles",
       "particle": "minecraft:soul",
-      "count": 12,
-      "spread": 0.4,
-      "speed": 0.04,
+      "count": 7,
+      "spread": 0.25,
+      "speed": 0.025,
+      "subject": "caster"
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:block.amethyst_block.chime",
+      "volume": 0.4,
+      "pitch": 1.35,
       "subject": "caster"
     }
   ],

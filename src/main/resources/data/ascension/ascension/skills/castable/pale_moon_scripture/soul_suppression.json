@@ -1,10 +1,18 @@
 {
   "type": "ascension:active",
-  "name": {"translate": "ascension.skill.soul_suppression.name"},
-  "description": {"translate": "ascension.skill.soul_suppression.desc"},
+  "name": {
+    "translate": "ascension.skill.soul_suppression.name"
+  },
+  "description": {
+    "translate": "ascension.skill.soul_suppression.desc"
+  },
   "target": {
     "type": "ascension:radial",
-    "radius": 4.5,
+    "radius": {
+      "base": 4.5,
+      "per_mastery": 0.35,
+      "maximum": 6
+    },
     "maximum_targets": 0,
     "sort": "nearest",
     "filter": {
@@ -17,46 +25,125 @@
   "require_targets": false,
   "actions": [
     {
+      "type": "ascension:render",
+      "kind": "wave",
+      "subject": "caster",
+      "follow": false,
+      "duration": 20,
+      "fade_in": 1,
+      "fade_out": 6,
+      "size": {
+        "radius": {
+          "base": 4.5,
+          "per_mastery": 0.35,
+          "maximum": 6
+        },
+        "width": 0.08
+      },
+      "style": {
+        "color": "#B1C3FF",
+        "alpha": 0.62,
+        "air": true
+      },
+      "audience": {
+        "targets": "tracking"
+      },
+      "offset": [
+        0,
+        0.6,
+        0
+      ],
+      "wave_speed": 8
+    },
+    {
+      "type": "ascension:sound",
+      "sound": "minecraft:block.respawn_anchor.deplete",
+      "volume": 0.5,
+      "pitch": 1.2,
+      "subject": "caster"
+    },
+    {
       "type": "ascension:damage",
       "base": {
-        "base": 4.5,
-        "per_mastery": 0.7
+        "base": 5,
+        "per_mastery": 1
       },
       "stats": {
-        "ascension:spirit": 0.16
+        "ascension:spirit": {
+          "base": 0.23,
+          "per_mastery": 0.015,
+          "maximum": 0.29
+        }
       },
       "minimum": 1.0,
-      "maximum": 31.5,
       "classifications": [
         "ascension:skill",
         "ascension:area",
         "ascension:soul"
       ],
       "path": "ascension:foundation/soul",
-      "subject": "target"
+      "subject": "target",
+      "technique": "ascension:1_ordinary/pale_moon_scripture"
     },
     {
       "type": "ascension:resource",
       "resource": "ascension:stamina",
       "operation": "ascension:drain",
       "source": "ascension:skill_casting",
-      "amount": 3.0,
+      "amount": {
+        "base": 3,
+        "per_mastery": 1,
+        "terms": [
+          {
+            "source": {
+              "type": "ascension:stat",
+              "stat": "ascension:spirit"
+            },
+            "scale": 0.025
+          }
+        ]
+      },
       "subject": "target"
     },
     {
-      "type": "ascension:particles",
-      "particle": "minecraft:soul",
-      "count": 20,
-      "spread": 0.8,
-      "speed": 0.07,
-      "subject": "caster"
+      "type": "ascension:effect",
+      "definition": "#lunar_pressure",
+      "duration": {
+        "base": 35,
+        "per_mastery": 5,
+        "maximum": 55
+      },
+      "potency": 1,
+      "subject": "target"
     },
     {
-      "type": "ascension:sound",
-      "sound": "minecraft:block.respawn_anchor.deplete",
-      "volume": 0.65,
-      "pitch": 0.9,
-      "subject": "caster"
+      "type": "ascension:render",
+      "kind": "ring",
+      "subject": "target",
+      "follow": true,
+      "duration": {
+        "base": 35,
+        "per_mastery": 5,
+        "maximum": 55
+      },
+      "fade_in": 1,
+      "fade_out": 6,
+      "size": {
+        "radius": 0.65,
+        "width": 0.065
+      },
+      "style": {
+        "color": "#A8B6F5",
+        "alpha": 0.48
+      },
+      "audience": {
+        "targets": "tracking"
+      },
+      "offset": [
+        0,
+        0.08,
+        0
+      ]
     }
   ],
   "cost": {
@@ -67,5 +154,60 @@
     "base": 110,
     "per_mastery": -5,
     "minimum": 72
+  },
+  "definitions": {
+    "effects": {
+      "lunar_pressure": {
+        "stacking": "stronger_replaces",
+        "stacking_scope": "definition",
+        "max_stacks": 1,
+        "modules": [
+          {
+            "type": "ascension:movement_restriction",
+            "horizontal_reduction": 0.12,
+            "vertical_reduction": 0,
+            "stop_sprinting": false,
+            "profile": {
+              "player_multiplier": 0.65
+            }
+          },
+          {
+            "type": "ascension:resource_modifier",
+            "id": "ascension:pale_moon/lunar_pressure",
+            "selector": {
+              "resources": [
+                "ascension:stamina"
+              ],
+              "operations": [
+                "ascension:consume",
+                "ascension:drain"
+              ],
+              "source": {
+                "source_tags": [
+                  "ascension:movement",
+                  "ascension:combat"
+                ]
+              }
+            },
+            "operation": "multiply_total",
+            "value": {
+              "base": 0.05,
+              "terms": [
+                {
+                  "source": {
+                    "type": "ascension:context",
+                    "key": "ascension:effect_potency"
+                  },
+                  "scale": 0.07
+                }
+              ],
+              "minimum": 0,
+              "maximum": 0.12
+            },
+            "priority": 100
+          }
+        ]
+      }
+    }
   }
 }
