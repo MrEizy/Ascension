@@ -25,6 +25,9 @@
 * Copper golems now have a 1/3 chance of dropping the scripture item when struck by lightning, effective once
 * Yield in alchemy techniques actually work, allowing batches of up to three pills being created at once, with diminishing potency
 * Reworked Nine Paths of Truth to allow additional minor realm breakthroughs across its first three major realms
+* Reworked Pale Moon Scripture, Sustained Spirit Art and Stillwinter Mirror Visualization
+* Reworked three Heaven-ranked Soul cultivation techniques
+* Improved damage scaling and mastery progression across various Soul skills
 
 ### Fixes
 * Storm Scripture item is now lightning resistant
@@ -37,6 +40,11 @@
 * Moved Damage Tracing into Ascension Logging File
 * Updated EasyGui to 3.0.0
 * Updated technique tooltips to read correct max realms from techniques, including new realm_refinement_technique type limits
+* Added reusable, datapack-configurable item manifestation actions and conditions, supporting conditional item variants, scaled attributes and enchantments
+* Extended owner-bound constructs with configurable following, interception movement and recall behaviour
+* Added the reusable ascension:apply_cooldown skill action
+* Added support for checking enabled skills through datapack conditions
+* Extended scaling support to use the cultivation path associated with a manifested item
 
 ---
 
