@@ -1,0 +1,36 @@
+{
+  "background_style": {
+    "alpha": 9,
+    "pattern": "runes",
+    "spacing": 9
+  },
+  "colors": {
+    "accent": "#A6E3BDFF",
+    "background": "#080F0DE8",
+    "border_bottom": "#244B3AFF",
+    "border_top": "#70C7A0FF",
+    "muted": "#8DAC9DFF",
+    "negative": "#F06B5FFF",
+    "positive": "#7EE08EFF",
+    "text": "#D0E2D7FF",
+    "warning": "#E8C86BFF"
+  },
+  "divider_style": {
+    "decoration": "center_rune"
+  },
+  "frame_style": {
+    "corner_decoration": "rune",
+    "inner_border": true,
+    "inner_border_alpha": 104,
+    "inner_border_color": "border_bottom"
+  },
+  "icon_holder": {
+    "fill_alpha": 88,
+    "shape": "gem"
+  },
+  "layout": {
+    "max_height": 216,
+    "max_width": 246,
+    "padding": 7
+  }
+}

@@ -94,6 +94,25 @@ public final class AscTooltipThemes {
                 .backgroundStyle(ZenithTooltipTheme.Pattern.RUNES, "accent", 11, 9);
     }
 
+    public static void jadeSlip(ZenithTooltipThemeBuilder theme) {
+        theme.colors(
+                        "#080F0DE8",
+                        "#70C7A0FF",
+                        "#244B3AFF",
+                        "#D0E2D7FF",
+                        "#A6E3BDFF",
+                        "#8DAC9DFF",
+                        "#7EE08EFF",
+                        "#E8C86BFF",
+                        "#F06B5FFF"
+                )
+                .layout(7, 246, 216, 3, 1)
+                .iconHolder(ZenithTooltipTheme.Shape.GEM, 30, 2, 8, "accent", "background", 88)
+                .dividerStyle(1, 2, 3, "accent", ZenithTooltipTheme.Decoration.CENTER_RUNE)
+                .frameStyle(ZenithTooltipTheme.CornerDecoration.RUNE, 6, 2, "accent", true, 2, "border_bottom", 104)
+                .backgroundStyle(ZenithTooltipTheme.Pattern.RUNES, "accent", 9, 9);
+    }
+
     public static void techniqueManual(ZenithTooltipThemeBuilder theme) {
         theme.colors(
                         "#0B0A0FE6",

@@ -24,6 +24,7 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
     protected void addTooltips() {
         addThemes();
         addDefaultTransferItemTooltips();
+        addEmptySteleRecorderTooltip();
         addArtifactsTooltips();
         addArtifactsRules();
         addDefaultHerbTooltip();
@@ -131,6 +132,17 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
         addDefaultCultivationTechniqueTooltip();
         addDefaultAlchemyTechniqueTooltip();
         addDefaultBattleStyleTooltip();
+    }
+
+    private void addEmptySteleRecorderTooltip() {
+        template(id("empty_stele_recorder"))
+                .page(page(sourced("zenithlib:subject_name"))
+                        .add(titleIcon(sourced("zenithlib:subject_name")))
+                        .add(divider())
+                        .add(text(
+                                translated("ascension.inheritance.record.empty"),
+                                ZenithTooltipColor.MUTED
+                        )));
     }
 
     private void addDefaultBloodlineEssenceTooltip() {
@@ -252,6 +264,7 @@ public final class AscTooltipDataProvider extends ZenithTooltipDataProvider {
         AscTooltipThemes.physiqueEssence(theme("physique_essence"));
         AscTooltipThemes.bloodlineEssence(theme("bloodline_essence"));
         AscTooltipThemes.techniqueManual(theme("technique_manual"));
+        AscTooltipThemes.jadeSlip(theme("jade_slip"));
         AscTooltipThemes.herb(theme("herb"));
     }
 

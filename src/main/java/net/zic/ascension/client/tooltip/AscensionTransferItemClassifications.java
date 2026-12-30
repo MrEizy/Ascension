@@ -58,21 +58,21 @@ public final class AscensionTransferItemClassifications {
 
         RegistryAccess access = level.registryAccess();
 
-        if (stack.getItem() == ModItems.BLOODLINE_ESSENCE.get()) {
+        if (stack.getItem() == ModItems.BLOODLINE_ESSENCE.get() || stack.getItem() == ModItems.BLOOD_ESSENCE_VIAL.get()) {
             Bloodline<?> bloodline = CoreRegistries.safeAccess(CoreRegistries.BLOODLINE_REGISTRY, registryId, access);
             return bloodline == null
                     ? Optional.empty()
                     : classification(BLOODLINE_ESSENCE, bloodline.itemTooltip());
         }
 
-        if (stack.getItem() == ModItems.PHYSIQUE_ESSENCE.get()) {
+        if (stack.getItem() == ModItems.PHYSIQUE_ESSENCE.get() || stack.getItem() == ModItems.MARROW_BONE.get()) {
             Physique<?> physique = CoreRegistries.safeAccess(CoreRegistries.PHYSIQUE_REGISTRY, registryId, access);
             return physique == null
                     ? Optional.empty()
                     : classification(PHYSIQUE_ESSENCE, physique.itemTooltip());
         }
 
-        if (stack.getItem() == ModItems.TECHNIQUE_MANUAL.get()) {
+        if (stack.getItem() == ModItems.TECHNIQUE_MANUAL.get() || stack.getItem() == ModItems.JADE_SLIP.get()) {
             Technique<?> technique = CoreRegistries.safeAccess(CoreRegistries.TECHNIQUE_REGISTRY, registryId, access);
             return technique == null
                     ? Optional.empty()
