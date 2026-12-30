@@ -15,6 +15,8 @@ import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.RangeSelectItemModel;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
+import net.minecraft.client.renderer.item.properties.conditional.HasComponent;
+import net.zic.ascension.common.item.components.AscensionComponents;
 import net.minecraft.client.renderer.item.properties.conditional.IsUsingItem;
 import net.minecraft.client.renderer.item.properties.conditional.HasComponent;
 import net.zic.ascension.common.item.components.AscensionComponents;
