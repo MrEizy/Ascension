@@ -2409,6 +2409,14 @@ public class AscLangProvider extends LanguageProvider {
     }
 
     private void addInheritance() {
+        add("item.ascension.jade_slip", "Jade Slip");
+        add("item.ascension.marrow_bone", "Marrow Bone");
+        add("item.ascension.blood_essence_vial", "Blood Essence Vial");
+        add("ascension.inheritance.record.empty", "Empty. Hold right click on a matching stele to record it.");
+        add("ascension.inheritance.record.wrong_stele", "This stele cannot be recorded with that item");
+        add("ascension.inheritance.record.interrupted", "Recording interrupted");
+        add("ascension.inheritance.record.done", "You have recorded %1$s.");
+        add("ascension.inheritance.record.purity", "Purity: %1$s");
         add("block.ascension.technique_stele", "Technique Stele");
         add("block.ascension.physique_stele", "Physique Stele");
         add("block.ascension.bloodline_stele", "Bloodline Stele");
@@ -2429,6 +2437,9 @@ public class AscLangProvider extends LanguageProvider {
         add("ascension.inheritance.gate_sealed", "The dungeon is sealed.");
         add("ascension.inheritance.dimension_full", "The Inheritance dimension is full.");
         add("ascension.inheritance.dungeon_collapses", "The dungeon collapses around you.");
+        add("ascension.inheritance.claimant_exited", "The inheritance has been taken. Leave before the dungeon collapses.");
+        add("ascension.inheritance.claimant_died", "The inheritor has fallen. The dungeon is collapsing.");
+        add("ascension.inheritance.collapse_bar", "Dungeon collapses in %1$s");
         add("ascension.inheritance.blocker.gate_exists", "A gate already exists. Only one Inheritance gate can exist at a time.");
         add("ascension.inheritance.blocker.rebuilding", "That structure is still being rebuilt.");
         add("ascension.inheritance.rule.too_high", "Your cultivation is too high for this dungeon (Major Realm %1$s, limit %2$s)");

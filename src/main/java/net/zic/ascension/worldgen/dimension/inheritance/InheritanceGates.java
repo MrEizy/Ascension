@@ -83,12 +83,12 @@ public final class InheritanceGates {
     private InheritanceGates() {
     }
 
-    public static String spawnBlocker(InheritanceStructure structure) {
+    public static Component spawnBlocker(InheritanceStructure structure) {
         if (!GATES.isEmpty()) {
-            return "A gate already exists. Only one Inheritance gate can exist at a time.";
+            return Component.translatable("ascension.inheritance.blocker.gate_exists");
         }
-        if (!InheritanceStructures.isReady(structure.id())) {
-            return "That structure is still being rebuilt.";
+        if (!InheritanceStructures.isReady(structure.id()) || InheritanceState.isClaimed(structure.id())) {
+            return Component.translatable("ascension.inheritance.blocker.rebuilding");
         }
         return null;
     }
@@ -111,11 +111,13 @@ public final class InheritanceGates {
         GATES.put(gate.id, gate);
         openTear(level, gate);
 
-        server.getPlayerList().broadcastSystemMessage(Component.literal("An Inheritance gate has appeared: ")
-                .append(Component.literal("[" + structure.tier().label + "] " + structure.displayName())
-                        .withStyle(structure.tier().textColor))
-                .append(Component.literal("  " + describe(gate) + (gate.opened ? "" : "  (opens in " + format(openTicks) + ")"))
-                        .withStyle(ChatFormatting.GRAY)), false);
+        Component opensIn = gate.opened ? Component.empty()
+                : Component.translatable("ascension.inheritance.gate_opens_in", format(openTicks)).withStyle(ChatFormatting.GRAY);
+        server.getPlayerList().broadcastSystemMessage(Component.translatable("ascension.inheritance.gate_appeared",
+                structure.tier().displayComponent().copy().withStyle(structure.tier().textColor),
+                structure.displayComponent().copy().withStyle(structure.tier().textColor),
+                Component.literal(describe(gate)).withStyle(ChatFormatting.GRAY),
+                opensIn), false);
         if (!gate.opened) {
             updateBar(server, gate, structure, 0L);
         }
@@ -224,8 +226,8 @@ public final class InheritanceGates {
                 }
             } else if (structure != null && structure.stayOpenMinutes() > 0.0D
                     && now - gate.openedTick >= Math.round(structure.stayOpenMinutes() * 1200.0D)) {
-                server.getPlayerList().broadcastSystemMessage(Component.literal("The gate to "
-                        + structure.displayName() + " has collapsed.").withStyle(ChatFormatting.GRAY), false);
+                server.getPlayerList().broadcastSystemMessage(Component.translatable("ascension.inheritance.gate_collapsed",
+                        structure.displayComponent()).withStyle(ChatFormatting.GRAY), false);
                 collapse(server, gate);
             }
         }
@@ -235,11 +237,9 @@ public final class InheritanceGates {
         gate.opened = true;
         gate.openedTick = now;
         removeBar(gate);
-        String name = structure != null ? structure.displayName() : gate.structureId;
         ChatFormatting color = structure != null ? structure.tier().textColor : ChatFormatting.WHITE;
-        server.getPlayerList().broadcastSystemMessage(Component.literal("The gate to ")
-                .append(Component.literal(name).withStyle(color))
-                .append(Component.literal(" is now open!  " + describe(gate))), false);
+        server.getPlayerList().broadcastSystemMessage(Component.translatable("ascension.inheritance.gate_open",
+                nameOf(structure, gate.structureId).copy().withStyle(color), describe(gate)), false);
         saveGates(server);
     }
 
@@ -248,14 +248,17 @@ public final class InheritanceGates {
         if (gate.bar == null) {
             gate.bar = new ServerBossEvent(UUID.randomUUID(),  Component.empty(), tier.barColor, BossEvent.BossBarOverlay.PROGRESS);
         }
-        String name = structure != null ? structure.displayName() : gate.structureId;
         long remaining = Math.max(0L, gate.openTicks - elapsed);
-        gate.bar.setName(Component.literal("[" + tier.label + "] " + name + "   " + describe(gate)
-                + "   Opens in " + format(remaining)).withStyle(tier.textColor));
+        gate.bar.setName(Component.translatable("ascension.inheritance.bossbar", tier.displayComponent(),
+                nameOf(structure, gate.structureId), describe(gate), format(remaining)).withStyle(tier.textColor));
         gate.bar.setProgress(gate.openTicks <= 0 ? 1.0F : Math.min(1.0F, Math.max(0.0F, (float) elapsed / gate.openTicks)));
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             gate.bar.addPlayer(player);
         }
+    }
+
+    private static Component nameOf(InheritanceStructure structure, String id) {
+        return structure != null ? structure.displayComponent() : Component.literal(id);
     }
 
     private static void removeBar(Gate gate) {
@@ -285,24 +288,25 @@ public final class InheritanceGates {
         Vec3 cameFrom = tearNormal.scale(Math.signum(previousSide));
         InheritanceStructure structure = InheritanceStructures.get(gate.structureId);
         if (structure == null) {
-            InheritanceCompat.actionBar(player, Component.literal("This gate leads nowhere."));
+            InheritanceCompat.actionBar(player, Component.translatable("ascension.inheritance.gate_leads_nowhere"));
             SpaceTearService.repel(player, cameFrom);
             return;
         }
         if (!gate.opened) {
             long remaining = Math.max(0L, gate.openTicks - (server.overworld().getGameTime() - gate.startTick));
-            InheritanceCompat.actionBar(player, Component.literal("The gate is still opening... " + format(remaining) + " remaining"));
+            InheritanceCompat.actionBar(player, Component.translatable("ascension.inheritance.gate_still_opening", format(remaining)));
             SpaceTearService.repel(player, cameFrom);
             return;
         }
         ServerLevel to = server.getLevel(InheritanceDimension.KEY);
-        if (to == null || !InheritanceStructures.isReady(structure.id())) {
-            InheritanceCompat.actionBar(player, Component.literal("The dungeon is sealed."));
+        if (to == null || !InheritanceStructures.isReady(structure.id())
+                || InheritanceState.isClaimed(structure.id())) {
+            InheritanceCompat.actionBar(player, Component.translatable("ascension.inheritance.gate_sealed"));
             SpaceTearService.repel(player, cameFrom);
             return;
         }
         if (to.players().size() >= AscCommonConfig.maxPlayersInDimension()) {
-            InheritanceCompat.actionBar(player, Component.literal("The Inheritance dimension is full.").withStyle(ChatFormatting.RED));
+            InheritanceCompat.actionBar(player, Component.translatable("ascension.inheritance.dimension_full").withStyle(ChatFormatting.RED));
             SpaceTearService.repel(player, cameFrom);
             return;
         }
@@ -322,26 +326,31 @@ public final class InheritanceGates {
     }
 
     public static void exit(MinecraftServer server, ServerPlayer player, String structureId) {
-        if (InheritanceState.hasMark(structureId, player.getUUID())) {
-            expelOthers(server, structureId, player.getUUID());
+        boolean completed = InheritanceState.hasMark(structureId, player.getUUID());
+        if (completed) {
             collapseFor(server, structureId);
-            SpaceTearService.closeReturnTears(server, structureId);
         }
         SpaceTearService.leaveInheritance(server, player);
+        if (completed) {
+            InheritanceStructure structure = InheritanceStructures.get(structureId);
+            int seconds = structure != null ? structure.tier().collapseSeconds() : 0;
+            InheritanceCollapse.start(server, structureId, seconds, "ascension.inheritance.claimant_exited");
+        }
     }
 
-    private static void expelOthers(MinecraftServer server, String structureId, UUID except) {
-        for (Map.Entry<UUID, String> entry : new ArrayList<>(INSIDE.entrySet())) {
-            if (!entry.getValue().equals(structureId) || entry.getKey().equals(except)) {
-                continue;
+    public static List<ServerPlayer> playersInside(MinecraftServer server, String structureId) {
+        List<ServerPlayer> result = new ArrayList<>();
+        for (Map.Entry<UUID, String> entry : INSIDE.entrySet()) {
+            ServerPlayer player = server.getPlayerList().getPlayer(entry.getKey());
+            if (player != null && entry.getValue().equals(structureId) && InheritanceDimension.is(player.level())) {
+                result.add(player);
             }
-            ServerPlayer other = server.getPlayerList().getPlayer(entry.getKey());
-            if (other != null) {
-                other.sendSystemMessage(Component.literal("The dungeon collapses around you.").withStyle(ChatFormatting.RED));
-                SpaceTearService.leaveInheritance(server, other);
-            }
-            INSIDE.remove(entry.getKey());
         }
+        return result;
+    }
+
+    public static String structureOf(UUID player) {
+        return INSIDE.get(player);
     }
 
     private static int countInside(String structureId) {
@@ -376,6 +385,7 @@ public final class InheritanceGates {
         if (structureId == null || current == null || countInside(structureId) > 0) {
             return;
         }
+        InheritanceCollapse.cancel(structureId);
         InheritanceState.clearMarks(structureId);
         if (InheritanceState.isClaimed(structureId)) {
             InheritanceStructure structure = InheritanceStructures.get(structureId);
@@ -542,10 +552,10 @@ public final class InheritanceGates {
         GATES.clear();
         INSIDE.clear();
         InheritanceJobs.clear();
+        InheritanceCollapse.clear();
         InheritanceStructures.reset();
         InheritanceState.clearAll();
         SpaceTearService.reset();
         current = null;
     }
 }
-

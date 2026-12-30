@@ -2,6 +2,8 @@ package net.zic.ascension.worldgen.dimension.inheritance;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
@@ -10,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -94,7 +97,7 @@ public final class InheritanceStructures {
         List<InheritanceStructure> result = new ArrayList<>();
         for (String id : tier.structureIds()) {
             InheritanceStructure structure = structures.get(id);
-            if (structure != null && structure.weight() > 0 && isReady(id) && seen.add(id)) {
+            if (structure != null && structure.weight() > 0 && isReady(id) && !InheritanceState.isClaimed(id) && seen.add(id)) {
                 result.add(structure);
             }
         }
@@ -165,11 +168,15 @@ public final class InheritanceStructures {
             return;
         }
         for (InheritanceStructure structure : structures.values()) {
-            if (isReady(structure.id())) {
+            if (isReady(structure.id()) && !InheritanceState.isClaimed(structure.id())) {
                 InheritanceJobs.submit(() -> {
                     SteleSite site = find(level, structure);
                     if (site != null) {
                         SITES.put(structure.id(), site);
+                    } else {
+                        InheritanceState.unready(structure.id());
+                        InheritanceState.save(server);
+                        AscConsole.log("Inheritance: no stele found in {}, marked not ready", structure.id());
                     }
                 });
             } else {
@@ -183,6 +190,8 @@ public final class InheritanceStructures {
         if (level == null || !RESETTING.add(structure.id())) {
             return;
         }
+        InheritanceCollapse.cancel(structure.id());
+        SpaceTearService.closeReturnTears(server, structure.id());
         InheritanceState.unready(structure.id());
         SITES.remove(structure.id());
         InheritanceState.save(server);
@@ -198,7 +207,9 @@ public final class InheritanceStructures {
                 InheritanceJobs.submit(() -> clearChunk(level, structure, chunkX, chunkZ));
             }
         }
-        InheritanceJobs.submit(() -> place(level, structure));
+        for (Runnable job : placementJobs(level, structure)) {
+            InheritanceJobs.submit(job);
+        }
         InheritanceJobs.submit(() -> finish(server, level, structure));
     }
 
@@ -242,28 +253,68 @@ public final class InheritanceStructures {
         }
     }
 
-    private static void place(ServerLevel level, InheritanceStructure structure) {
-        if (structure.template() != null) {
-            Optional<StructureTemplate> template = level.getServer().getStructureManager().get(parseId(structure.template()));
-            if (template.isPresent()) {
-                template.get().placeInWorld(level, structure.origin(), structure.origin(),
-                        new StructurePlaceSettings().setIgnoreEntities(true), RandomSource.create(), 2);
-                return;
+    private static List<Runnable> placementJobs(ServerLevel level, InheritanceStructure structure) {
+        List<Runnable> jobs = new ArrayList<>();
+        BlockPos origin = structure.origin();
+        if (structure.jigsawPool() != null) {
+            jobs.add(() -> runPlace(level, structure, "place jigsaw " + structure.jigsawPool() + " " + structure.jigsawTarget() + " "
+                    + structure.jigsawDepth() + " " + origin.getX() + " " + origin.getY() + " " + origin.getZ()));
+        } else if (structure.worldgenStructure() != null) {
+            jobs.add(() -> runPlace(level, structure, "place structure " + structure.worldgenStructure() + " "
+                    + origin.getX() + " " + origin.getY() + " " + origin.getZ()));
+        } else if (!structure.pieces().isEmpty()) {
+            for (InheritanceStructure.Piece piece : structure.pieces()) {
+                jobs.add(() -> placeTemplate(level, piece.template(), origin.offset(piece.offset()), piece.rotation()));
             }
-            AscConsole.log("Inheritance: template {} for {} not found, using the built-in fallback",
-                    structure.template(), structure.id());
+        } else if (structure.template() != null) {
+            jobs.add(() -> {
+                if (!placeTemplate(level, structure.template(), origin, Rotation.NONE)) {
+                    InheritanceBuiltin.place(level, structure);
+                }
+            });
+        } else {
+            jobs.add(() -> InheritanceBuiltin.place(level, structure));
         }
-        InheritanceBuiltin.place(level, structure);
+        return jobs;
+    }
+
+    private static boolean placeTemplate(ServerLevel level, String id, BlockPos at, Rotation rotation) {
+        Optional<StructureTemplate> template = level.getServer().getStructureManager().get(parseId(id));
+        if (template.isEmpty()) {
+            AscConsole.log("Inheritance: template {} was not found", id);
+            return false;
+        }
+        template.get().placeInWorld(level, at, at,
+                new StructurePlaceSettings().setIgnoreEntities(true).setRotation(rotation), RandomSource.create(), 2);
+        return true;
+    }
+
+    private static void runPlace(ServerLevel level, InheritanceStructure structure, String command) {
+        BlockPos origin = structure.origin();
+        for (int cx = origin.getX() >> 4; cx <= (origin.getX() + structure.size().getX() - 1) >> 4; cx++) {
+            for (int cz = origin.getZ() >> 4; cz <= (origin.getZ() + structure.size().getZ() - 1) >> 4; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
+        MinecraftServer server = level.getServer();
+        CommandSourceStack source = server.createCommandSourceStack().withSuppressedOutput();
+        String full = "execute in " + InheritanceDimension.KEY.identifier() + " run " + command;
+        try {
+            server.getCommands().getDispatcher().execute(full, source);
+        } catch (CommandSyntaxException exception) {
+            AscConsole.log("Inheritance: '{}' failed: {}", full, exception.getMessage());
+        }
     }
 
     private static void finish(MinecraftServer server, ServerLevel level, InheritanceStructure structure) {
         SteleSite site = find(level, structure);
-        if (site != null) {
-            SITES.put(structure.id(), site);
-        } else {
-            AscConsole.log("Inheritance: no stele found in {}, exit tear falls back to the JSON position", structure.id());
-        }
         RESETTING.remove(structure.id());
+        if (site == null) {
+            AscConsole.log("Inheritance: build of {} failed, no stele found. It stays not ready; fix it and run /inheritance refresh {}",
+                    structure.id(), structure.id());
+            return;
+        }
+        SITES.put(structure.id(), site);
         InheritanceState.ready(structure.id());
         InheritanceState.save(server);
         AscConsole.log("Inheritance: {} is fresh and ready", structure.id());
@@ -303,7 +354,7 @@ public final class InheritanceStructures {
     private static void writeSample(Path dir) throws IOException {
         Files.writeString(dir.resolve("example_shrine.json"), """
                 {
-                  "display_name": "Ruined Shrine",
+                  "display_name": "ascension.inheritance.structure.example_shrine",
                   "weight": 10,
                   "origin": [0, 64, 0],
                   "size": [21, 12, 29],

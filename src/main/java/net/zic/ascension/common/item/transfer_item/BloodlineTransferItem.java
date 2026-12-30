@@ -30,6 +30,10 @@ public class BloodlineTransferItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        return transfer(level, player, hand);
+    }
+
+    public static InteractionResult transfer(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
 
         if (level.isClientSide()) return InteractionResult.PASS;

@@ -15,6 +15,8 @@ import net.minecraft.client.renderer.item.ClientItem;
 import net.minecraft.client.renderer.item.ItemModel;
 import net.minecraft.client.renderer.item.RangeSelectItemModel;
 import net.minecraft.client.renderer.item.SpecialModelWrapper;
+import net.minecraft.client.renderer.item.properties.conditional.HasComponent;
+import net.zic.ascension.common.item.components.AscensionComponents;
 import net.minecraft.client.renderer.item.properties.numeric.Count;
 import net.minecraft.client.renderer.item.properties.numeric.CompassAngle;
 import net.minecraft.client.renderer.item.properties.numeric.CompassAngleState;
@@ -56,6 +58,9 @@ public class AscModelProvider extends ModelProvider {
     @Override
     protected void registerModels(BlockModelGenerators blockModels, ItemModelGenerators itemModels) {
         AscSteleModels.register(blockModels);
+        recorderModel(itemModels, ModItems.JADE_SLIP.get());
+        recorderModel(itemModels, ModItems.MARROW_BONE.get());
+        recorderModel(itemModels, ModItems.BLOOD_ESSENCE_VIAL.get());
 
 
 
@@ -331,6 +336,14 @@ public class AscModelProvider extends ModelProvider {
         itemModels.itemModelOutput.accept(item, ItemModelUtils.rangeSelect(
                 new CompassAngle(true, CompassAngleState.CompassTarget.LODESTONE),
                 32.0f, frames[16], entries));
+    }
+
+    private void recorderModel(ItemModelGenerators itemModels, Item item) {
+        String itemPath = BuiltInRegistries.ITEM.getKey(item).getPath();
+        itemModels.itemModelOutput.accept(item, ItemModelUtils.conditional(
+                new HasComponent(AscensionComponents.REGISTRY_ID_HOLDER.get(), false),
+                flatTierModel(itemModels, itemPath, "_recorded"),
+                flatTierModel(itemModels, itemPath, "")));
     }
 
     @SuppressWarnings("SameParameterValue")

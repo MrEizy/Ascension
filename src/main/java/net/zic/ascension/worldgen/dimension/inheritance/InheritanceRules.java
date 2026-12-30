@@ -23,15 +23,13 @@ public record InheritanceRules(int minMajorRealm, int maxMajorRealm, int maxPlay
     public Component check(ServerPlayer player, int playersInside) {
         int realm = InheritanceRealm.highestMajorRealm(player);
         if (maxMajorRealm >= 0 && realm > maxMajorRealm) {
-            return Component.literal("Your cultivation is too high for this dungeon (Major Realm " + realm
-                    + ", limit " + maxMajorRealm + ")");
+            return Component.translatable("ascension.inheritance.rule.too_high", realm, maxMajorRealm);
         }
         if (minMajorRealm > 0 && realm < minMajorRealm) {
-            return Component.literal("Your cultivation is too low for this dungeon (Major Realm " + realm
-                    + ", needs " + minMajorRealm + ")");
+            return Component.translatable("ascension.inheritance.rule.too_low", realm, minMajorRealm);
         }
         if (maxPlayers > 0 && playersInside >= maxPlayers) {
-            return Component.literal("This dungeon is full (" + maxPlayers + " players)");
+            return Component.translatable("ascension.inheritance.rule.full", maxPlayers);
         }
         return null;
     }

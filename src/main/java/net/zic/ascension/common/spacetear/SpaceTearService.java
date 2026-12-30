@@ -20,6 +20,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.zic.ascension.AscCommonConfig;
 import net.zic.ascension.AscConsole;
 import net.zic.ascension.AscensionCraft;
 import net.zic.ascension.network.InheritanceGatePayload;
@@ -320,9 +321,7 @@ public final class SpaceTearService {
         ServerLevel level = server.getLevel(tear.dimension);
         if (level != null) {
             for (ServerPlayer viewer : level.players()) {
-                if (tear.viewers.contains(viewer.getUUID())) {
-                    PacketDistributor.sendToPlayer(viewer, new SpaceTearClosePayload(tear.id));
-                }
+                PacketDistributor.sendToPlayer(viewer, new SpaceTearClosePayload(tear.id));
             }
         }
         if (tear.destination == Destination.GATE) {
@@ -364,7 +363,7 @@ public final class SpaceTearService {
         ReturnPoint point = RETURN_POINTS.remove(player.getUUID());
         ServerLevel target = point != null ? server.getLevel(point.dimension()) : null;
         if (point != null && target != null) {
-            teleport(player, target, point.pos(), point.yRot(), point.xRot());
+            teleport(player, target, scatter(target, point.pos()), point.yRot(), point.xRot());
             return;
         }
 
@@ -372,7 +371,51 @@ public final class SpaceTearService {
         if (overworld == null) {
             return;
         }
-        teleport(player, overworld, InheritanceCompat.worldSpawnStanding(server), player.getYRot(), 0.0F);
+        teleport(player, overworld, scatter(overworld, InheritanceCompat.worldSpawnStanding(server)), player.getYRot(), 0.0F);
+    }
+
+    private static Vec3 scatter(ServerLevel level, Vec3 center) {
+        int radius = AscCommonConfig.exitScatterRadius();
+        if (radius <= 0) {
+            return center;
+        }
+        for (int attempt = 0; attempt < 24; attempt++) {
+            double angle = level.getRandom().nextDouble() * Math.PI * 2.0D;
+            double distance = Math.sqrt(level.getRandom().nextDouble()) * radius;
+            int x = (int) Math.floor(center.x + Math.cos(angle) * distance);
+            int z = (int) Math.floor(center.z + Math.sin(angle) * distance);
+            level.getChunk(x >> 4, z >> 4);
+            if (level.dimensionType().hasCeiling()) {
+                int base = (int) Math.floor(center.y);
+                for (int y = base + 16; y >= base - 16; y--) {
+                    BlockPos feet = new BlockPos(x, y, z);
+                    if (isSafe(level, feet)) {
+                        return Vec3.atBottomCenterOf(feet);
+                    }
+                }
+            } else {
+                BlockPos feet = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(x, 0, z));
+                if (isSafe(level, feet)) {
+                    return Vec3.atBottomCenterOf(feet);
+                }
+            }
+        }
+        return center;
+    }
+
+    private static boolean isSafe(ServerLevel level, BlockPos feet) {
+        BlockPos ground = feet.below();
+        BlockState state = level.getBlockState(ground);
+        if (!state.isFaceSturdy(level, ground, Direction.UP) || !state.getFluidState().isEmpty()
+                || state.is(Blocks.MAGMA_BLOCK)) {
+            return false;
+        }
+        for (BlockPos pos : new BlockPos[] {feet, feet.above()}) {
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty() || !level.getFluidState(pos).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static void closeReturnTears(MinecraftServer server, String structureId) {

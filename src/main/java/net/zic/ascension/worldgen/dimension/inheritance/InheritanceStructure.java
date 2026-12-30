@@ -5,6 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Vec3i;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.Vec3;
 import net.zic.ascension.common.blocks.inheritance.InheritanceSteleBlock;
 
@@ -14,9 +16,15 @@ import java.util.List;
 public record InheritanceStructure(String id, String displayName, InheritanceTier tier, boolean listed, int weight,
                                    double openMinutesOverride, BlockPos origin, Vec3i size, Vec3 arrival,
                                    float arrivalYaw, Vec3 exitTear, Vec3 exitNormal, String builtin, String template,
+                                   List<Piece> pieces, String jigsawPool, String jigsawTarget, int jigsawDepth,
+                                   String worldgenStructure,
                                    String lootTable, InheritanceSteleBlock.Kind steleKind, List<String> techniques,
                                    List<String> physiques, List<String> bloodlines, int bloodlinePurity,
                                    InheritanceRules rules) {
+
+    public Component displayComponent() {
+        return Component.translatableWithFallback(displayName, displayName);
+    }
 
     public double openMinutes() {
         return openMinutesOverride >= 0.0D ? openMinutesOverride : tier.openMinutes();
@@ -70,6 +78,13 @@ public record InheritanceStructure(String id, String displayName, InheritanceTie
                 vec(json, "exit_normal", new Vec3(0.0D, 0.0D, -1.0D)),
                 json.has("builtin") ? json.get("builtin").getAsString() : null,
                 json.has("template") ? json.get("template").getAsString() : null,
+                pieces(json),
+                json.has("jigsaw") ? json.getAsJsonObject("jigsaw").get("pool").getAsString() : null,
+                json.has("jigsaw") && json.getAsJsonObject("jigsaw").has("target")
+                        ? json.getAsJsonObject("jigsaw").get("target").getAsString() : "minecraft:empty",
+                json.has("jigsaw") && json.getAsJsonObject("jigsaw").has("depth")
+                        ? json.getAsJsonObject("jigsaw").get("depth").getAsInt() : 7,
+                json.has("worldgen_structure") ? json.get("worldgen_structure").getAsString() : null,
                 json.has("loot_table") ? json.get("loot_table").getAsString() : null,
                 InheritanceSteleBlock.Kind.parse(json.has("stele") ? json.get("stele").getAsString() : null),
                 techniques,
@@ -77,6 +92,31 @@ public record InheritanceStructure(String id, String displayName, InheritanceTie
                 bloodlines,
                 json.has("bloodline_purity") ? json.get("bloodline_purity").getAsInt() : 1,
                 InheritanceRules.fromJson(json.has("rules") ? json.getAsJsonObject("rules") : null));
+    }
+
+    private static List<Piece> pieces(JsonObject json) {
+        List<Piece> result = new ArrayList<>();
+        if (json.has("pieces")) {
+            for (JsonElement element : json.getAsJsonArray("pieces")) {
+                JsonObject piece = element.getAsJsonObject();
+                Vec3 offset = piece.has("offset") ? vec(piece, "offset", Vec3.ZERO) : Vec3.ZERO;
+                result.add(new Piece(piece.get("template").getAsString(), BlockPos.containing(offset),
+                        rotation(piece.has("rotation") ? piece.get("rotation").getAsString() : "none")));
+            }
+        }
+        return List.copyOf(result);
+    }
+
+    private static Rotation rotation(String name) {
+        return switch (name.trim().toLowerCase()) {
+            case "90", "clockwise_90" -> Rotation.CLOCKWISE_90;
+            case "180", "clockwise_180" -> Rotation.CLOCKWISE_180;
+            case "270", "counterclockwise_90" -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
+        };
+    }
+
+    public record Piece(String template, BlockPos offset, Rotation rotation) {
     }
 
     private static List<String> strings(JsonObject json, String key) {
@@ -97,4 +137,3 @@ public record InheritanceStructure(String id, String displayName, InheritanceTie
         return new Vec3(array.get(0).getAsDouble(), array.get(1).getAsDouble(), array.get(2).getAsDouble());
     }
 }
-

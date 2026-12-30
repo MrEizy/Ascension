@@ -61,13 +61,14 @@ public final class InheritanceCommand {
         ServerPlayer player = context.getSource().getPlayerOrException();
         InheritanceStructure structure = id != null ? InheritanceStructures.get(id) : InheritanceGates.pickStructure();
         if (structure == null) {
-            context.getSource().sendFailure(Component.literal(id != null ? "Unknown structure '" + id + "'"
-                    : "No ready structure is listed under any tier"));
+            context.getSource().sendFailure(id != null
+                    ? Component.translatable("ascension.inheritance.command.unknown_structure", id)
+                    : Component.translatable("ascension.inheritance.command.none_ready"));
             return 0;
         }
-        String blocker = InheritanceGates.spawnBlocker(structure);
+        Component blocker = InheritanceGates.spawnBlocker(structure);
         if (blocker != null) {
-            context.getSource().sendFailure(Component.literal(blocker));
+            context.getSource().sendFailure(blocker);
             return 0;
         }
         ServerLevel level = (ServerLevel) player.level();
@@ -76,9 +77,12 @@ public final class InheritanceCommand {
         forward = forward.lengthSqr() > 1.0E-4D ? forward.normalize() : new Vec3(0.0D, 0.0D, 1.0D);
         Vec3 center = player.position().add(forward.scale(3.0D)).add(0.0D, SpaceTearService.FLOOR_TO_CENTER, 0.0D);
         InheritanceGates.Gate gate = InheritanceGates.spawn(level, center, forward.reverse(), structure, minutes);
-        context.getSource().sendSuccess(() -> Component.literal("Gate to " + structure.displayName() + " opened: "
-                + InheritanceGates.describe(gate) + (gate.opened ? " (open)" : " (opens in "
-                                                                               + InheritanceGates.format(gate.openTicks) + ")")), false);
+        context.getSource().sendSuccess(() -> gate.opened
+                ? Component.translatable("ascension.inheritance.command.spawned_open",
+                structure.displayComponent(), InheritanceGates.describe(gate))
+                : Component.translatable("ascension.inheritance.command.spawned_opening",
+                structure.displayComponent(), InheritanceGates.describe(gate),
+                InheritanceGates.format(gate.openTicks)), false);
         return 1;
     }
 
@@ -86,18 +90,24 @@ public final class InheritanceCommand {
         long now = context.getSource().getServer().overworld().getGameTime();
         List<InheritanceGates.Gate> gates = InheritanceGates.gates();
         if (gates.isEmpty()) {
-            context.getSource().sendSuccess(() -> Component.literal("No active gate"), false);
+            context.getSource().sendSuccess(() -> Component.translatable("ascension.inheritance.command.no_gate"), false);
         }
         for (InheritanceGates.Gate gate : gates) {
-            String state = gate.opened ? "OPEN" : "opens in " + InheritanceGates.format(gate.openTicks - (now - gate.startTick));
-            context.getSource().sendSuccess(() -> Component.literal(gate.structureId + "  "
-                    + InheritanceGates.describe(gate) + "  " + state), false);
+            String left = InheritanceGates.format(gate.openTicks - (now - gate.startTick));
+            context.getSource().sendSuccess(() -> gate.opened
+                    ? Component.translatable("ascension.inheritance.command.list_gate_open",
+                    gate.structureId, InheritanceGates.describe(gate))
+                    : Component.translatable("ascension.inheritance.command.list_gate_opening",
+                    gate.structureId, InheritanceGates.describe(gate), left), false);
         }
         for (InheritanceStructure structure : InheritanceStructures.all()) {
             String state = InheritanceStructures.isResetting(structure.id()) ? "rebuilding"
-                    : InheritanceStructures.isReady(structure.id()) ? "ready" : "not prepared";
-            context.getSource().sendSuccess(() -> Component.literal("  " + structure.id() + " ["
-                    + structure.tier().label + (structure.listed() ? "" : ", not listed in any tier") + "] " + state), false);
+                    : InheritanceStructures.isReady(structure.id()) ? "ready" : "unprepared";
+            Component unlisted = structure.listed() ? Component.empty()
+                    : Component.translatable("ascension.inheritance.command.unlisted");
+            context.getSource().sendSuccess(() -> Component.translatable("ascension.inheritance.command.list_structure",
+                    structure.id(), structure.tier().displayComponent(), unlisted,
+                    Component.translatable("ascension.inheritance.command.state." + state)), false);
         }
         return gates.size();
     }
@@ -109,38 +119,38 @@ public final class InheritanceCommand {
                 return 1;
             }
         }
-        context.getSource().sendFailure(Component.literal("No opening gate"));
+        context.getSource().sendFailure(Component.translatable("ascension.inheritance.command.no_opening_gate"));
         return 0;
     }
 
     private static int clear(CommandContext<CommandSourceStack> context) {
         int count = InheritanceGates.collapseAll(context.getSource().getServer());
-        context.getSource().sendSuccess(() -> Component.literal("Collapsed " + count + " gate(s)"), false);
+        context.getSource().sendSuccess(() -> Component.translatable("ascension.inheritance.command.collapsed", count), false);
         return count;
     }
 
     private static int random(CommandContext<CommandSourceStack> context) {
         boolean spawned = InheritanceGates.trySpawnRandom(context.getSource().getServer());
         if (!spawned) {
-            context.getSource().sendFailure(Component.literal("Could not place a gate (one already exists, no eligible player, or no ready structure)"));
+            context.getSource().sendFailure(Component.translatable("ascension.inheritance.command.random_failed"));
         }
         return spawned ? 1 : 0;
     }
 
     private static int reload(CommandContext<CommandSourceStack> context) {
         int count = InheritanceStructures.reload();
-        context.getSource().sendSuccess(() -> Component.literal("Loaded " + count + " structure definition(s)"), false);
+        context.getSource().sendSuccess(() -> Component.translatable("ascension.inheritance.command.reloaded", count), false);
         return count;
     }
 
     private static int refresh(CommandContext<CommandSourceStack> context, String id) {
         InheritanceStructure structure = InheritanceStructures.get(id);
         if (structure == null) {
-            context.getSource().sendFailure(Component.literal("Unknown structure '" + id + "'"));
+            context.getSource().sendFailure(Component.translatable("ascension.inheritance.command.unknown_structure", id));
             return 0;
         }
         InheritanceStructures.refresh(context.getSource().getServer(), structure);
-        context.getSource().sendSuccess(() -> Component.literal("Rebuilding " + id), false);
+        context.getSource().sendSuccess(() -> Component.translatable("ascension.inheritance.command.rebuilding", id), false);
         return 1;
     }
 
@@ -148,8 +158,9 @@ public final class InheritanceCommand {
         ServerPlayer player = context.getSource().getPlayerOrException();
         InheritanceStructure structure = InheritanceStructures.get(id);
         ServerLevel to = context.getSource().getServer().getLevel(InheritanceDimension.KEY);
-        if (structure == null || to == null || !InheritanceStructures.isReady(id)) {
-            context.getSource().sendFailure(Component.literal("Unknown, unprepared or rebuilding structure"));
+        if (structure == null || to == null || !InheritanceStructures.isReady(id)
+                || InheritanceState.isClaimed(id)) {
+            context.getSource().sendFailure(Component.translatable("ascension.inheritance.command.cannot_enter"));
             return 0;
         }
         SpaceTearService.rememberReturn(player, player.position());

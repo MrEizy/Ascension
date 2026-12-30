@@ -46,6 +46,10 @@ public class ModCreativeModeTabs {
                         output.accept(ModItems.VOID_MARKING_TALISMAN);
                         output.accept(ModItems.SOULBOUND_PACT_TALISMAN);
 
+                        output.accept(ModItems.MARROW_BONE);
+                        output.accept(ModItems.BLOOD_ESSENCE_VIAL);
+                        output.accept(ModItems.JADE_SLIP);
+
                         output.accept(ModItems.JADE_BOTTLE);
                         output.accept(ModItems.QI_COMPASS);
                         output.accept(ModItems.ADVANCED_QI_COMPASS);

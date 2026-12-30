@@ -10,6 +10,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zic.ascension.AscensionCraft;
+import net.zic.ascension.common.blocks.inheritance.InheritanceSteleBlock;
 import net.zic.ascension.common.entities.AscEntities;
 import net.zic.ascension.common.fluids.AscFluids;
 import net.zic.ascension.common.item.artifacts.QiCompassItem;
@@ -81,6 +82,17 @@ public class ModItems {
                     .setId(RegistryHelper.key(Registries.ITEM, AscensionCraft.MOD_ID, "technique_binder"))
                     .stacksTo(1)
             ));
+
+    public static final DeferredItem<SteleRecorderItem> JADE_SLIP =
+            recorder("jade_slip", InheritanceSteleBlock.Kind.TECHNIQUE);
+    public static final DeferredItem<SteleRecorderItem> MARROW_BONE =
+            recorder("marrow_bone", InheritanceSteleBlock.Kind.PHYSIQUE);
+    public static final DeferredItem<SteleRecorderItem> BLOOD_ESSENCE_VIAL =
+            recorder("blood_essence_vial", InheritanceSteleBlock.Kind.BLOODLINE);
+
+    private static DeferredItem<SteleRecorderItem> recorder(String name, InheritanceSteleBlock.Kind kind) {
+        return ITEMS.registerItem(name, properties -> new SteleRecorderItem(properties.stacksTo(1), kind));
+    }
 
     public static final DeferredItem<Item> STORM_WIND_SCRIPTURE = ITEMS.registerItem("storm_wind_scripture",
             properties -> new Item(properties.rarity(Rarity.RARE)));

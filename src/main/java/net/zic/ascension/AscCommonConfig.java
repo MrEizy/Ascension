@@ -27,6 +27,12 @@ public final class AscCommonConfig {
     private static final Map<InheritanceTier, ModConfigSpec.IntValue> WEIGHTS = new EnumMap<>(InheritanceTier.class);
     private static final Map<InheritanceTier, ModConfigSpec.ConfigValue<String>> STRUCTURES = new EnumMap<>(InheritanceTier.class);
 
+    private static final ModConfigSpec.IntValue EXIT_SCATTER_RADIUS;
+    private static final ModConfigSpec.IntValue DEATH_COLLAPSE_SECONDS;
+    private static final Map<InheritanceTier, ModConfigSpec.IntValue> COLLAPSE_SECONDS = new EnumMap<>(InheritanceTier.class);
+
+    private static final Map<InheritanceTier, ModConfigSpec.IntValue> RECORD_SECONDS = new EnumMap<>(InheritanceTier.class);
+
     // ===== Merged sections (kept public for direct access) =====
     public static final ModConfigSpec.BooleanValue ARMOR_DURABILITY_LIMIT_ENABLED;
     public static final ModConfigSpec.DoubleValue ARMOR_DURABILITY_MAX_LOSS_PERCENT;
@@ -56,6 +62,14 @@ public final class AscCommonConfig {
                 .defineInRange("max_players_in_dimension", 8, 1, 1000);
         builder.pop();
 
+        // ===== Exits =====
+        builder.comment("Leaving and collapsing dungeons.").push("exits");
+        EXIT_SCATTER_RADIUS = builder.comment("Players leaving a dungeon land at a random safe spot within this many blocks of their return point. 0 = exact point.")
+                .defineInRange("scatter_radius", 50, 0, 500);
+        DEATH_COLLAPSE_SECONDS = builder.comment("Seconds before everyone else is thrown out after the Completion Mark holder dies inside.")
+                .defineInRange("death_collapse_seconds", 20, 0, 3600);
+        builder.pop();
+
         // ===== Performance =====
         builder.comment("Server load limits for dungeon resets.").push("performance");
         WORK_BUDGET_MS = builder.comment("Milliseconds per tick spent clearing and rebuilding dungeons. Lower is smoother, higher is faster.")
@@ -76,6 +90,10 @@ public final class AscCommonConfig {
                     .defineInRange("spawn_weight", tier.defaultWeight, 0, 100000));
             STRUCTURES.put(tier, builder.comment("Comma separated structure ids (file names in config/ascension/inheritance/structures) this tier may spawn.")
                     .define("structures", tier == InheritanceTier.ORDINARY ? "example_shrine" : ""));
+            COLLAPSE_SECONDS.put(tier, builder.comment("Seconds the other players have left after the Completion Mark holder exits.")
+                    .defineInRange("collapse_seconds", tier.defaultCollapseSeconds, 0, 3600));
+            RECORD_SECONDS.put(tier, builder.comment("Seconds of holding right click needed to record a stele of this tier.")
+                    .defineInRange("record_seconds", 10 + tier.ordinal() * 4, 1, 600));
             builder.pop();
         }
         builder.pop();
@@ -164,6 +182,22 @@ public final class AscCommonConfig {
 
     public static int maxPlayersInDimension() {
         return MAX_PLAYERS_IN_DIMENSION.get();
+    }
+
+    public static int exitScatterRadius() {
+        return EXIT_SCATTER_RADIUS.get();
+    }
+
+    public static int deathCollapseSeconds() {
+        return DEATH_COLLAPSE_SECONDS.get();
+    }
+
+    public static int collapseSeconds(InheritanceTier tier) {
+        return COLLAPSE_SECONDS.get(tier).get();
+    }
+
+    public static int recordSeconds(InheritanceTier tier) {
+        return RECORD_SECONDS.get(tier).get();
     }
 
     public static long workBudgetNanos() {

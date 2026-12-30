@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -25,6 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.zic.ascension.common.item.transfer_item.SteleRecorderItem;
 import net.zic.ascension.worldgen.dimension.inheritance.InheritanceRewards;
 
 public final class InheritanceSteleBlock extends HorizontalDirectionalBlock {
@@ -115,7 +117,24 @@ public final class InheritanceSteleBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+                                          InteractionHand hand, BlockHitResult hit) {
+        if (stack.getItem() instanceof SteleRecorderItem recorder) {
+            if (SteleRecorderItem.isRecorded(stack)) {
+                return InteractionResult.PASS;
+            }
+            recorder.startRecording(level, pos, player, hand);
+            return InteractionResult.CONSUME;
+        }
+        return super.useItemOn(stack, state, level, pos, player, hand, hit);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        ItemStack offhand = player.getOffhandItem();
+        if (offhand.getItem() instanceof SteleRecorderItem && !SteleRecorderItem.isRecorded(offhand)) {
+            return InteractionResult.PASS;
+        }
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             InheritanceRewards.claim(serverPlayer, pos);
         }
