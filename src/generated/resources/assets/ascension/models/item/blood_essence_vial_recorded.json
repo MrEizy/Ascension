@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "ascension:item/blood_essence_vial_recorded"
+  }
+}

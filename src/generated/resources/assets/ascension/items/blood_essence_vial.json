@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "component": "ascension:registry_id_holder",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "ascension:item/blood_essence_vial"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "ascension:item/blood_essence_vial_recorded"
+    },
+    "property": "minecraft:has_component"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "model": {
+    "type": "minecraft:condition",
+    "component": "ascension:registry_id_holder",
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "ascension:item/jade_slip"
+    },
+    "on_true": {
+      "type": "minecraft:model",
+      "model": "ascension:item/jade_slip_recorded"
+    },
+    "property": "minecraft:has_component"
+  }
+}
