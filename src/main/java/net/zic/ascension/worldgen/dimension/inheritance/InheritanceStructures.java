@@ -104,6 +104,14 @@ public final class InheritanceStructures {
         return result;
     }
 
+    public static Vec3 arrival(InheritanceStructure structure) {
+        SteleSite site = SITES.get(structure.id());
+        if (!structure.testStele() || site == null) {
+            return structure.arrivalPos();
+        }
+        return Vec3.atBottomCenterOf(site.lower().relative(site.facing(), 10));
+    }
+
     public static ExitTear exitTear(InheritanceStructure structure) {
         SteleSite site = SITES.get(structure.id());
         if (site == null) {
@@ -256,12 +264,13 @@ public final class InheritanceStructures {
     private static List<Runnable> placementJobs(ServerLevel level, InheritanceStructure structure) {
         List<Runnable> jobs = new ArrayList<>();
         BlockPos origin = structure.origin();
+        BlockPos at = origin.offset(structure.placeOffset());
         if (structure.jigsawPool() != null) {
             jobs.add(() -> runPlace(level, structure, "place jigsaw " + structure.jigsawPool() + " " + structure.jigsawTarget() + " "
-                    + structure.jigsawDepth() + " " + origin.getX() + " " + origin.getY() + " " + origin.getZ()));
+                    + structure.jigsawDepth() + " " + at.getX() + " " + at.getY() + " " + at.getZ()));
         } else if (structure.worldgenStructure() != null) {
             jobs.add(() -> runPlace(level, structure, "place structure " + structure.worldgenStructure() + " "
-                    + origin.getX() + " " + origin.getY() + " " + origin.getZ()));
+                    + at.getX() + " " + at.getY() + " " + at.getZ()));
         } else if (!structure.pieces().isEmpty()) {
             for (InheritanceStructure.Piece piece : structure.pieces()) {
                 jobs.add(() -> placeTemplate(level, piece.template(), origin.offset(piece.offset()), piece.rotation()));
@@ -308,6 +317,10 @@ public final class InheritanceStructures {
 
     private static void finish(MinecraftServer server, ServerLevel level, InheritanceStructure structure) {
         SteleSite site = find(level, structure);
+        if (site == null && structure.testStele()) {
+            InheritanceBuiltin.testStele(level, structure);
+            site = find(level, structure);
+        }
         RESETTING.remove(structure.id());
         if (site == null) {
             AscConsole.log("Inheritance: build of {} failed, no stele found. It stays not ready; fix it and run /inheritance refresh {}",

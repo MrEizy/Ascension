@@ -165,7 +165,7 @@ public final class InheritanceCommand {
         }
         SpaceTearService.rememberReturn(player, player.position());
         InheritanceGates.markInside(player.getUUID(), structure.id());
-        SpaceTearService.teleport(player, to, structure.arrivalPos(), structure.arrivalYaw(), 0.0F);
+        SpaceTearService.teleport(player, to, InheritanceStructures.arrival(structure), structure.arrivalYaw(), 0.0F);
         return 1;
     }
 }

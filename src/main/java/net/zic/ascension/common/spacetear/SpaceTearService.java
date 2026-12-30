@@ -289,7 +289,7 @@ public final class SpaceTearService {
             }
             boolean playerNear = false;
             for (ServerPlayer player : level.players()) {
-                if (player.distanceToSqr(structure.arrivalPos()) <= EXIT_TEAR_ACTIVATION_SQR) {
+                if (player.distanceToSqr(InheritanceStructures.arrival(structure)) <= EXIT_TEAR_ACTIVATION_SQR) {
                     playerNear = true;
                     break;
                 }

@@ -318,7 +318,7 @@ public final class InheritanceGates {
         }
         SpaceTearService.rememberReturn(player, player.position().add(cameFrom.scale(2.0D)));
         INSIDE.put(player.getUUID(), structure.id());
-        SpaceTearService.teleport(player, to, structure.arrivalPos(), structure.arrivalYaw(), 0.0F);
+        SpaceTearService.teleport(player, to, InheritanceStructures.arrival(structure), structure.arrivalYaw(), 0.0F);
         AscConsole.log("{} entered Inheritance structure {}", player.getName().getString(), structure.id());
         if (structure.rules().singleUse()) {
             collapse(server, gate);

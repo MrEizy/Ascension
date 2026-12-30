@@ -25,6 +25,26 @@ public final class InheritanceBuiltin {
         placeholder(level, structure.origin(), structure.steleKind());
     }
 
+    // Test only: puts a stele on the deck of the crossing that a nether fortress starts from.
+    public static void testStele(ServerLevel level, InheritanceStructure structure) {
+        BlockPos at = structure.origin().offset(structure.placeOffset());
+        int x = ((at.getX() >> 4) << 4) + 11;
+        int z = ((at.getZ() >> 4) << 4) + 11;
+        for (int y = structure.origin().getY() + structure.size().getY() - 1; y >= structure.origin().getY(); y--) {
+            BlockPos floor = new BlockPos(x, y, z);
+            if (!level.getBlockState(floor).is(Blocks.NETHER_BRICKS)) {
+                continue;
+            }
+            BlockState stele = steleBlock(structure.steleKind()).defaultBlockState()
+                    .setValue(InheritanceSteleBlock.FACING, Direction.NORTH)
+                    .setValue(InheritanceSteleBlock.ACTIVE, true);
+            BlockPos lower = floor.offset(0, 1, 4);
+            level.setBlock(lower, stele.setValue(InheritanceSteleBlock.HALF, DoubleBlockHalf.LOWER), FLAGS);
+            level.setBlock(lower.above(), stele.setValue(InheritanceSteleBlock.HALF, DoubleBlockHalf.UPPER), FLAGS);
+            return;
+        }
+    }
+
     private static Block steleBlock(InheritanceSteleBlock.Kind kind) {
         return switch (kind) {
             case TECHNIQUE -> ModBlocks.TECHNIQUE_STELE.get();

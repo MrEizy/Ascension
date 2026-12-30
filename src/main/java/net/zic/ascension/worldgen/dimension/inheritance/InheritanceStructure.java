@@ -20,7 +20,7 @@ public record InheritanceStructure(String id, String displayName, InheritanceTie
                                    String worldgenStructure,
                                    String lootTable, InheritanceSteleBlock.Kind steleKind, List<String> techniques,
                                    List<String> physiques, List<String> bloodlines, int bloodlinePurity,
-                                   InheritanceRules rules) {
+                                   InheritanceRules rules, BlockPos placeOffset, boolean testStele) {
 
     public Component displayComponent() {
         return Component.translatableWithFallback(displayName, displayName);
@@ -91,7 +91,9 @@ public record InheritanceStructure(String id, String displayName, InheritanceTie
                 physiques,
                 bloodlines,
                 json.has("bloodline_purity") ? json.get("bloodline_purity").getAsInt() : 1,
-                InheritanceRules.fromJson(json.has("rules") ? json.getAsJsonObject("rules") : null));
+                InheritanceRules.fromJson(json.has("rules") ? json.getAsJsonObject("rules") : null),
+                BlockPos.containing(vec(json, "place_offset", Vec3.ZERO)),
+                json.has("test_stele") && json.get("test_stele").getAsBoolean());
     }
 
     private static List<Piece> pieces(JsonObject json) {
